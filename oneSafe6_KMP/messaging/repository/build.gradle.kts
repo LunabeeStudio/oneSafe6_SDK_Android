@@ -36,16 +36,13 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.lbcore)
             implementation(libs.lblogger)
+            implementation(libs.paging.common)
 
             implementation(project(":oneSafe6_KMP:bubbles-domain"))
             implementation(project(":oneSafe6_KMP:common"))
             implementation(project(":oneSafe6_KMP:crypto"))
             implementation(project(":oneSafe6_KMP:error"))
             implementation(project(":oneSafe6_KMP:messaging-domain"))
-        }
-
-        jvmMain.dependencies {
-            implementation(libs.paging.common.ktx)
         }
     }
 }

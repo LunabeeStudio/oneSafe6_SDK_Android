@@ -16,14 +16,15 @@
 
 package studio.lunabee.bubbles.domain.usecase
 
+import kotlin.uuid.Uuid
+
 import studio.lunabee.bubbles.domain.model.MessageSharingMode
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.di.Inject
 
 class DecryptContactSharingModeUseCase @Inject constructor(
     private val contactLocalDecryptUseCase: ContactLocalDecryptUseCase,
 ) {
-    suspend operator fun invoke(encSharingMode: ByteArray, contactId: DoubleRatchetUUID): MessageSharingMode? = contactLocalDecryptUseCase
+    suspend operator fun invoke(encSharingMode: ByteArray, contactId: Uuid): MessageSharingMode? = contactLocalDecryptUseCase
         .invoke(
             encSharingMode,
             contactId,

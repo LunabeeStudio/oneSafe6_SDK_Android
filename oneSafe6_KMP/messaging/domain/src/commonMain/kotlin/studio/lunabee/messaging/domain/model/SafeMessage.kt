@@ -19,14 +19,14 @@
 
 package studio.lunabee.messaging.domain.model
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
 
 /**
  * Encrypted message for storage
  */
 data class SafeMessage(
-    val id: DoubleRatchetUUID,
-    val fromContactId: DoubleRatchetUUID,
+    val id: Uuid,
+    val fromContactId: Uuid,
     val encSentAt: ByteArray,
     val encContent: ByteArray,
     val direction: MessageDirection,

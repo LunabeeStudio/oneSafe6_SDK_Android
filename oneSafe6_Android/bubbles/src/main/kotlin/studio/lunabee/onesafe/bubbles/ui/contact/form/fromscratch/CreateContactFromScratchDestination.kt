@@ -21,17 +21,20 @@ package studio.lunabee.onesafe.bubbles.ui.contact.form.fromscratch
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import studio.lunabee.compose.presenter.hilt.PresentScreen
 import studio.lunabee.onesafe.commonui.OSDestination
 
 object CreateContactFromScratchDestination : OSDestination {
     override val route: String = "create_contact"
 }
 
-context (CreateContactFromScratchNavScope)
+context(createContactFromScratchNavScope: CreateContactFromScratchNavScope)
 fun NavGraphBuilder.createContactFromScratchScreen() {
     composable(
         route = CreateContactFromScratchDestination.route,
     ) {
-        CreateContactFromScratchRoute()
+        PresentScreen<CreateContactFromScratchNavScope, CreateContactFromScratchPresenter>(
+            createContactFromScratchNavScope,
+        )
     }
 }

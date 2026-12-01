@@ -19,14 +19,13 @@
 
 package studio.lunabee.messaging.domain
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
-import studio.lunabee.doubleratchet.model.createRandomUUID
+import kotlin.uuid.Uuid
 
-val testUUID: List<DoubleRatchetUUID> = listOf(
-    createRandomUUID(),
-    createRandomUUID(),
-    createRandomUUID(),
-    createRandomUUID(),
-    createRandomUUID(),
-    createRandomUUID(),
+val testUUID: List<Uuid> = listOf(
+    Uuid.random(),
+    Uuid.random(),
+    Uuid.random(),
+    Uuid.random(),
+    Uuid.random(),
+    Uuid.random(),
 )

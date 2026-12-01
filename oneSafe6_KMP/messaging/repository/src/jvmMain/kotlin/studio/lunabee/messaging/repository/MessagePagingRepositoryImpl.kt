@@ -19,10 +19,11 @@
 
 package studio.lunabee.messaging.repository
 
+import kotlin.uuid.Uuid
+
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.model.SafeMessage
 import studio.lunabee.messaging.domain.repository.MessagePagingRepository
 import studio.lunabee.messaging.repository.datasource.MessagePagingLocalDataSource
@@ -31,6 +32,6 @@ import studio.lunabee.onesafe.di.Inject
 class MessagePagingRepositoryImpl @Inject constructor(
     private val messagePagingLocalDataSource: MessagePagingLocalDataSource,
 ) : MessagePagingRepository {
-    override fun getAllPaged(config: PagingConfig, contactId: DoubleRatchetUUID): Flow<PagingData<SafeMessage>> =
+    override fun getAllPaged(config: PagingConfig, contactId: Uuid): Flow<PagingData<SafeMessage>> =
         messagePagingLocalDataSource.getAllPaged(config, contactId)
 }

@@ -41,7 +41,6 @@ import studio.lunabee.onesafe.domain.usecase.authentication.IsSafeReadyUseCase
 import studio.lunabee.onesafe.error.OSImeError
 import studio.lunabee.onesafe.ime.model.ImeLoginUiState
 import studio.lunabee.onesafe.ime.repository.ImeBiometricResultRepository
-import studio.lunabee.onesafe.jvm.get
 import studio.lunabee.onesafe.login.state.CommonLoginUiState
 import studio.lunabee.onesafe.login.viewmodel.LoginFromPasswordDelegate
 import studio.lunabee.onesafe.login.viewmodel.LoginFromPasswordDelegateImpl
@@ -61,7 +60,9 @@ class ImeLoginViewModel(
         .map { isBiometricEnabledState ->
             when (isBiometricEnabledState) {
                 IsBiometricEnabledState.Disabled -> false
+
                 IsBiometricEnabledState.Enabled -> true
+
                 is IsBiometricEnabledState.Error -> {
                     imeBiometricResultRepository.setError(
                         isBiometricEnabledState.error ?: OSImeError.Code.IME_BIOMETRIC_LOGIN_ERROR.get(),

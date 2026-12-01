@@ -21,22 +21,21 @@ package studio.lunabee.onesafe.importexport.usecase
 
 import android.content.Context
 import android.net.Uri
-import com.lunabee.lbcore.model.LBFlowResult
+import studio.lunabee.core.model.LBFlowResult
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onStart
+import kotlinx.io.asSource
 import studio.lunabee.onesafe.commonui.utils.FileDetails
 import studio.lunabee.onesafe.domain.repository.SafeRepository
 import studio.lunabee.onesafe.error.OSImportExportError
 import studio.lunabee.onesafe.importexport.model.LocalBackup
 import studio.lunabee.onesafe.importexport.repository.LocalBackupRepository
 import studio.lunabee.onesafe.importexport.utils.isOsFile
-import studio.lunabee.onesafe.jvm.get
 import java.io.FileNotFoundException
-import java.time.Clock
-import java.time.Instant
 import javax.inject.Inject
+import kotlin.time.Clock
 
 /**
  * Cache an external backup file in internal storage
@@ -61,10 +60,10 @@ class StoreExternalBackupUseCase @Inject constructor(
                 emit(LBFlowResult.Failure(OSImportExportError.Code.CANNOT_OPEN_URI.get()))
             } else {
                 val backup = inputStream.use {
-                    val now = Instant.now(clock)
+                    val now = clock.now()
                     LocalBackup(
                         date = now,
-                        file = backupRepository.cacheBackup(it, now),
+                        file = backupRepository.cacheBackup(it.asSource(), now),
                         safeId = safeRepository.currentSafeId(),
                     )
                 }

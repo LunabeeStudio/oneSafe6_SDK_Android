@@ -26,28 +26,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import studio.lunabee.bubbles.domain.model.MessageSharingMode
 import studio.lunabee.compose.core.LbcTextSpec
 import studio.lunabee.onesafe.atom.OSScreen
 import studio.lunabee.onesafe.atom.lazyVerticalOSRegularSpacer
 import studio.lunabee.onesafe.bubbles.ui.commoninvitation.CommonInvitationFactory
-import studio.lunabee.onesafe.bubbles.ui.extension.getDeepLinkFromMessage
 import studio.lunabee.onesafe.bubbles.ui.extension.toBarcodeBitmap
 import studio.lunabee.onesafe.commonui.OSForcedLightScreen
 import studio.lunabee.onesafe.commonui.OSString
 import studio.lunabee.onesafe.commonui.action.topAppBarOptionNavBack
 import studio.lunabee.onesafe.commonui.dialog.DefaultAlertDialog
-import studio.lunabee.onesafe.commonui.extension.getTextSharingIntent
 import studio.lunabee.onesafe.molecule.OSTopAppBar
 import studio.lunabee.onesafe.ui.UiConstants
 import studio.lunabee.onesafe.ui.res.OSDimens
@@ -55,49 +49,34 @@ import studio.lunabee.onesafe.ui.theme.OSTheme
 import studio.lunabee.onesafe.utils.OsDefaultPreview
 
 @Composable
-context(InvitationNavScope)
-fun InvitationRoute(
-    viewModel: InvitationViewModel = hiltViewModel(),
+fun InvitationScreen(
+    uiState: InvitationUiState,
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val dialogState by viewModel.dialogState.collectAsStateWithLifecycle()
-    val hasClickedShare = rememberSaveable { mutableStateOf(false) }
-    val context = LocalContext.current
+    var hasClickedShare: Boolean by rememberSaveable { mutableStateOf(false) }
 
     OSForcedLightScreen {
-        dialogState?.DefaultAlertDialog()
-        when (val safeState = uiState) {
-            InvitationUiState.Exit -> {
-                LaunchedEffect(Unit) { navigateBack() }
-                OSScreen(testTag = "") { Box(modifier = Modifier.fillMaxSize()) }
-            }
-            null -> OSScreen(testTag = "") { Box(modifier = Modifier.fillMaxSize()) }
-            is InvitationUiState.Data -> {
-                val invitationLink = safeState.invitationString.getDeepLinkFromMessage(MessageSharingMode.Deeplink)
-                InvitationScreen(
-                    onBackClick = navigateBack,
-                    invitationLink = invitationLink,
-                    onShareInvitationClick = {
-                        hasClickedShare.value = true
-                        val intent = context.getTextSharingIntent(invitationLink)
-                        context.startActivity(intent)
-                    },
-                    contactName = safeState.contactName,
-                    onFinishClick = {
-                        if (hasClickedShare.value) {
-                            navigateToBubblesHome()
-                        } else {
-                            navigateToScanBarcode()
-                        }
-                    },
-                )
-            }
+        uiState.dialogState?.DefaultAlertDialog()
+
+        val invitationLink = uiState.invitationLink
+        if (invitationLink == null) {
+            OSScreen(testTag = "") { Box(modifier = Modifier.fillMaxSize()) }
+        } else {
+            InvitationScreen(
+                onBackClick = uiState.navigateBack,
+                invitationLink = invitationLink,
+                onShareInvitationClick = {
+                    hasClickedShare = true
+                    uiState.shareInvitation()
+                },
+                contactName = uiState.contactName.orEmpty(),
+                onFinishClick = { uiState.finish(hasClickedShare) },
+            )
         }
     }
 }
 
 @Composable
-fun InvitationScreen(
+private fun InvitationScreen(
     onBackClick: () -> Unit,
     onShareInvitationClick: () -> Unit,
     contactName: String,

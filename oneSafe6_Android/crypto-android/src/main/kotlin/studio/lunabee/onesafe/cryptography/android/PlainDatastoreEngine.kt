@@ -20,12 +20,12 @@
 package studio.lunabee.onesafe.cryptography.android
 
 import androidx.datastore.core.DataStore
-import com.google.protobuf.kotlin.toByteString
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import okio.ByteString.Companion.toByteString
 import studio.lunabee.onesafe.domain.qualifier.FileDispatcher
 import javax.inject.Inject
 
@@ -37,7 +37,7 @@ class PlainDatastoreEngine @Inject constructor(
         withContext(fileDispatcher) {
             super.insertValue(key, value, override)
             dataStore.updateData { data ->
-                data.toBuilder().putData(key, value.toByteString()).build()
+                data.copy(data_ = data.data_ + (key to value.toByteString()))
             }
         }
     }
@@ -45,7 +45,7 @@ class PlainDatastoreEngine @Inject constructor(
     override fun retrieveValue(key: String): Flow<ByteArray?> = dataStore.data
         .map { securedData ->
             val encValue = try {
-                securedData.dataMap[key]
+                securedData.data_[key]
             } catch (e: Exception) {
                 null
             }

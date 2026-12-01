@@ -23,8 +23,8 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import android.os.StatFs
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.core.model.LBResult
+import studio.lunabee.logger.LBLogger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import studio.lunabee.onesafe.domain.Constant
 import studio.lunabee.onesafe.domain.model.crypto.DecryptEntry
@@ -45,6 +45,7 @@ import studio.lunabee.onesafe.domain.repository.SafeRepository
 import studio.lunabee.onesafe.domain.utils.CrossSafeData
 import studio.lunabee.onesafe.error.OSError
 import java.io.File
+import kotlinx.io.files.Path
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.time.Clock
@@ -171,7 +172,7 @@ class BuildDiagnosticUseCase @Inject constructor(
         appendFiles(files)
     }
 
-    private fun StringBuilder.appendFiles(files: Set<File>) {
+    private fun StringBuilder.appendFiles(files: Set<Path>) {
         appendLine("\nFile count: ${files.size}")
         files.forEach {
             appendLine("\t${it.name}")

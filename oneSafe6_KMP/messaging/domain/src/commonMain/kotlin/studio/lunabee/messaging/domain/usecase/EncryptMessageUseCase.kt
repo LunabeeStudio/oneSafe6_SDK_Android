@@ -19,7 +19,7 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.encodeToByteArray
 import kotlinx.serialization.protobuf.ProtoBuf
@@ -27,7 +27,6 @@ import studio.lunabee.bubbles.domain.repository.BubblesCryptoRepository
 import studio.lunabee.bubbles.domain.repository.ContactKeyRepository
 import studio.lunabee.bubbles.domain.repository.ContactRepository
 import studio.lunabee.bubbles.domain.usecase.ContactLocalDecryptUseCase
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.doubleratchet.model.MessageHeader
 import studio.lunabee.doubleratchet.model.SendMessageData
 import studio.lunabee.messaging.domain.model.HandShakeData
@@ -41,6 +40,7 @@ import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.error.BubblesMessagingError
 import studio.lunabee.onesafe.error.OSError
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 /**
  * Encrypt a message for a contact and encode it on base64
@@ -56,7 +56,7 @@ class EncryptMessageUseCase @Inject constructor(
     @OptIn(ExperimentalSerializationApi::class)
     suspend operator fun invoke(
         plainMessage: String,
-        contactId: DoubleRatchetUUID,
+        contactId: Uuid,
         sentAt: Instant,
         sendMessageData: SendMessageData,
     ): LBResult<ByteArray> = OSError.runCatching {
@@ -71,6 +71,7 @@ class EncryptMessageUseCase @Inject constructor(
         val handShakeDataRes: LBResult<HandShakeData?> = getHandShakeDataUseCase(contactId)
         when (handShakeDataRes) {
             is LBResult.Failure -> return LBResult.Failure(handShakeDataRes.throwable)
+
             is LBResult.Success -> {
                 val handShakeData = handShakeDataRes.successData
                 if (handShakeData != null) {
@@ -95,7 +96,7 @@ class EncryptMessageUseCase @Inject constructor(
     private suspend fun createEncryptedMessage(
         encryptedMessageBody: ByteArray,
         messageHeader: MessageHeader,
-        contactId: DoubleRatchetUUID,
+        contactId: Uuid,
     ): ByteArray {
         val sharedKey = contactRepository.getSharedKey(contactId)
             ?: throw BubblesMessagingError(BubblesMessagingError.Code.CONTACT_NOT_FOUND)
@@ -111,7 +112,7 @@ class EncryptMessageUseCase @Inject constructor(
                 sequenceMessageNumber = messageHeader.sequenceNumber,
                 publicKey = messageHeader.publicKey.value,
             ),
-            recipientId = contactId.uuidString(),
+            recipientId = contactId.toHexDashString(),
             conversationResetDate = ProtoTimestamp.fromInstant(conversationResetDate),
         )
         val messageByteArray = ProtoBuf.encodeToByteArray(message)
@@ -122,7 +123,7 @@ class EncryptMessageUseCase @Inject constructor(
     private fun createHandShakeMessage(
         encryptedMessageBody: ByteArray,
         messageHeader: MessageHeader,
-        contactId: DoubleRatchetUUID,
+        contactId: Uuid,
         handShakeData: HandShakeData,
     ): ByteArray {
         val message = ProtoHandShakeMessage(
@@ -132,9 +133,9 @@ class EncryptMessageUseCase @Inject constructor(
                 sequenceMessageNumber = messageHeader.sequenceNumber,
                 publicKey = messageHeader.publicKey.value,
             ),
-            conversationId = handShakeData.conversationSharedId.uuidString(),
+            conversationId = handShakeData.conversationSharedId.toHexDashString(),
             oneSafePublicKey = handShakeData.oneSafePublicKey!!,
-            recipientId = contactId.uuidString(),
+            recipientId = contactId.toHexDashString(),
         )
         return ProtoBuf.encodeToByteArray(message)
     }

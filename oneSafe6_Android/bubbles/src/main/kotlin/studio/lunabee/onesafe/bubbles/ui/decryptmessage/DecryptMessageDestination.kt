@@ -21,17 +21,18 @@ package studio.lunabee.onesafe.bubbles.ui.decryptmessage
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import studio.lunabee.compose.presenter.hilt.PresentScreen
 import studio.lunabee.onesafe.commonui.OSDestination
 
 object DecryptMessageDestination : OSDestination {
     override val route: String = "decrypt_message"
 }
 
-context(DecryptMessageNavScope)
+context(decryptMessageNavScope: DecryptMessageNavScope)
 fun NavGraphBuilder.decryptMessageScreen() {
     composable(
         route = DecryptMessageDestination.route,
     ) {
-        DecryptMessageRoute()
+        PresentScreen<DecryptMessageNavScope, DecryptMessagePresenter>(decryptMessageNavScope)
     }
 }

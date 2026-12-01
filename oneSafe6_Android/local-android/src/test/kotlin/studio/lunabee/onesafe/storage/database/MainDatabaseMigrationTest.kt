@@ -32,14 +32,13 @@ import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import studio.lunabee.onesafe.jvm.toByteArray
 import studio.lunabee.onesafe.storage.MainDatabase
 import studio.lunabee.onesafe.storage.dao.SafeDao
+import studio.lunabee.onesafe.storage.android.migration.RoomMigration3to4
 import studio.lunabee.onesafe.storage.migration.RoomMigration15to16
-import studio.lunabee.onesafe.storage.migration.RoomMigration3to4
 import studio.lunabee.onesafe.storage.migration.RoomMigration8to9
 import studio.lunabee.onesafe.storage.migration.RoomMigration9to10
-import studio.lunabee.onesafe.storage.utils.toSqlBlobString
+import studio.lunabee.onesafe.storage.extension.toSqlBlobString
 import studio.lunabee.onesafe.test.OSTestConfig
 import studio.lunabee.onesafe.test.testUUIDs
 import javax.inject.Inject

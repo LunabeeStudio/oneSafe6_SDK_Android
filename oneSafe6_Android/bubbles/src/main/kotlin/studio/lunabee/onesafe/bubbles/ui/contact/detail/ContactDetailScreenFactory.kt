@@ -30,13 +30,12 @@ import studio.lunabee.onesafe.atom.OSIconAlertDecorationButton
 import studio.lunabee.onesafe.atom.OSIconDecorationButton
 import studio.lunabee.onesafe.atom.OSImageSpec
 import studio.lunabee.onesafe.atom.button.defaults.OSTextButtonDefaults
-import studio.lunabee.onesafe.commonui.EmojiNameProvider
 import studio.lunabee.onesafe.commonui.OSDrawable
+import studio.lunabee.onesafe.commonui.OSItemIllustrationHelper
 import studio.lunabee.onesafe.commonui.OSNameProvider
 import studio.lunabee.onesafe.commonui.OSString
 import studio.lunabee.onesafe.commonui.extension.markdown
 import studio.lunabee.onesafe.model.OSActionState
-import studio.lunabee.onesafe.model.OSItemIllustration
 import studio.lunabee.onesafe.molecule.OSLargeItemTitle
 import studio.lunabee.onesafe.organism.card.OSMessageCard
 import studio.lunabee.onesafe.ui.res.OSDimens
@@ -62,6 +61,7 @@ object ContactDetailScreenFactory {
                         ),
                     )
                 }
+
                 ContactDetailUiState.UIConversationState.WaitingForReply -> {
                     OSMessageCard(
                         title = LbcTextSpec.StringResource(OSString.bubbles_contactDetail_waitingForReply_title),
@@ -72,10 +72,12 @@ object ContactDetailScreenFactory {
                             ).markdown(),
                     )
                 }
+
                 ContactDetailUiState.UIConversationState.Running,
                 ContactDetailUiState.UIConversationState.Reset,
                 -> {
                 }
+
                 ContactDetailUiState.UIConversationState.Indecipherable -> OSMessageCard(
                     title = LbcTextSpec.StringResource(OSString.bubbles_contactDetail_corruptedCard_title),
                     description = LbcTextSpec.StringResource(OSString.bubbles_contactDetail_corruptedCard_description),
@@ -119,11 +121,7 @@ object ContactDetailScreenFactory {
         lazyListScope.item {
             OSLargeItemTitle(
                 title = nameProvider.name,
-                icon = if (nameProvider is EmojiNameProvider) {
-                    OSItemIllustration.Emoji(nameProvider.placeholderName, null)
-                } else {
-                    OSItemIllustration.Text(nameProvider.placeholderName, null)
-                },
+                icon = OSItemIllustrationHelper.get(nameProvider),
                 modifier = Modifier.padding(vertical = OSDimens.SystemSpacing.Regular),
             )
         }
@@ -203,6 +201,7 @@ object ContactDetailScreenFactory {
                             ),
                         )
                     }
+
                     ContactDetailUiState.UIConversationState.Indecipherable,
                     ContactDetailUiState.UIConversationState.WaitingForReply,
                     -> {
@@ -237,6 +236,7 @@ object ContactDetailScreenFactory {
                             ),
                         )
                     }
+
                     ContactDetailUiState.UIConversationState.WaitingForFirstMessage -> {
                         OSClickableRow(
                             text = LbcTextSpec.StringResource(OSString.bubbles_contactDetail_resendResponse),

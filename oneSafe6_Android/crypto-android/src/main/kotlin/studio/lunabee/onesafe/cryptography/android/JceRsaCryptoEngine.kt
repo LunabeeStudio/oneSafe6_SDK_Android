@@ -19,7 +19,7 @@
 
 package studio.lunabee.onesafe.cryptography.android
 
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import org.conscrypt.Conscrypt
 import java.security.KeyFactory
 import java.security.KeyPair

@@ -32,5 +32,9 @@ data class BubblesDoubleRatchetError(
         RequiredChainKeyMissing("can't setup conversation because initial chainKey is missing from message header"),
         CantDecryptSentMessage("you can't decrypt your own message"),
         OutdatedMessage("This message is outdated due to a conversation reset"),
+        ;
+
+        override fun get(message: String?, cause: Throwable?): BubblesDoubleRatchetError =
+            BubblesDoubleRatchetError(this, message ?: this.message, cause)
     }
 }

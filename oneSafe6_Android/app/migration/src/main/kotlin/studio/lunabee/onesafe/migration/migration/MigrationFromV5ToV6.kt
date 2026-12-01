@@ -23,7 +23,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.migration.LBMigration
 import studio.lunabee.onesafe.error.OSError
 import studio.lunabee.onesafe.importexport.model.AutoBackupMode
 import studio.lunabee.onesafe.importexport.usecase.GetAutoBackupModeUseCase
@@ -39,14 +39,17 @@ class MigrationFromV5ToV6 @Inject constructor(
     private val dataStore: DataStore<Preferences>,
     private val getAutoBackupModeUseCase: GetAutoBackupModeUseCase,
     private val autoBackupWorkersHelper: AutoBackupWorkersHelper,
-) : AppMigration0(5, 6) {
-    override suspend fun migrate(migrationSafeData: MigrationSafeData0): LBResult<Unit> = OSError.runCatching {
-        val safeId = migrationSafeData.id
+) : LBMigration<MigrationSafeData0> {
+    override val startVersion: Int = 5
+    override val endVersion: Int = 6
+
+    override suspend fun migrate(input: MigrationSafeData0): Unit = OSError.runCatching {
+        val safeId = input.id
         dataStore.edit {
             it.remove(booleanPreferencesKey("1d361eb7-a13f-49d1-9f9b-a37520c12361"))
         }
         if (getAutoBackupModeUseCase(safeId) != AutoBackupMode.Disabled) {
             autoBackupWorkersHelper.start(false, safeId)
         }
-    }
+    }.getOrThrow()
 }

@@ -19,17 +19,17 @@
 
 package studio.lunabee.bubbles.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.bubbles.domain.model.MessageSharingMode
 import studio.lunabee.bubbles.domain.model.contactkey.ContactLocalKey
 import studio.lunabee.bubbles.domain.repository.BubblesCryptoRepository
 import studio.lunabee.bubbles.domain.repository.ContactKeyRepository
 import studio.lunabee.bubbles.domain.repository.ContactRepository
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.domain.model.crypto.EncryptEntry
 import studio.lunabee.onesafe.error.OSError
 import kotlin.time.Clock
+import kotlin.uuid.Uuid
 
 class UpdateContactUseCase @Inject constructor(
     private val contactRepository: ContactRepository,
@@ -38,7 +38,7 @@ class UpdateContactUseCase @Inject constructor(
     private val clock: Clock,
 ) {
     suspend operator fun invoke(
-        id: DoubleRatchetUUID,
+        id: Uuid,
         sharingMode: MessageSharingMode,
         name: String,
     ): LBResult<Unit> = OSError.runCatching {

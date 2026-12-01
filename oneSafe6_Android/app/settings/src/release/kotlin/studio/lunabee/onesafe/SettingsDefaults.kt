@@ -25,9 +25,9 @@ import studio.lunabee.onesafe.domain.model.camera.CameraSystem
 import studio.lunabee.onesafe.domain.model.safeitem.ItemLayout
 import studio.lunabee.onesafe.domain.model.safeitem.ItemOrder
 import studio.lunabee.onesafe.domain.model.verifypassword.VerifyPasswordInterval
-import java.time.Clock
-import java.time.Instant
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 object SettingsDefaults {
     const val AutoLockInactivityDelayMsDefault: Long = 30_000
@@ -52,11 +52,11 @@ object SettingsDefaults {
     val ItemLayoutDefault: ItemLayout = ItemLayout.Grid
     val EnableAutoBackupCtaState: CtaState = CtaState.Hidden
 
-    fun lastPasswordVerificationDefault(clock: Clock): Instant = Instant.now(clock)
+    fun lastPasswordVerificationDefault(clock: Clock): Instant = clock.now()
 
-    fun independentSafeInfoCtaState(clock: Clock): CtaState = CtaState.VisibleSince(Instant.now(clock))
+    fun independentSafeInfoCtaState(clock: Clock): CtaState = CtaState.VisibleSince(clock.now())
 
     fun preventionWarningCtaState(clock: Clock): CtaState = CtaState.DismissedAt(
-        Instant.now(clock).minus(Constant.InitialDelay, Constant.DelayUnitPreventionWarningCtaState),
+        clock.now() - Constant.InitialDelay,
     )
 }

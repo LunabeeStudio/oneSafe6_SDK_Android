@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Lunabee Studio
+ * Copyright (c) 2026 Lunabee Studio
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -12,21 +12,19 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * Created by Lunabee Studio / Date - 8/30/2023 - for the oneSafe6 SDK.
- * Last modified 8/30/23, 2:29 PM
  */
 
 package studio.lunabee.onesafe.ime.ui.contact
 
+import androidx.compose.runtime.Stable
+import studio.lunabee.compose.presenter.PresenterUiState
 import studio.lunabee.onesafe.bubbles.ui.model.UIBubblesContactInfo
+import kotlin.uuid.Uuid
 
-sealed interface ImeContactUiState {
-    object Initializing : ImeContactUiState
-
-    object Empty : ImeContactUiState
-
-    class Data(
-        val contacts: List<UIBubblesContactInfo>,
-    ) : ImeContactUiState
-}
+@Stable
+data class ImeContactUiState(
+    val contacts: List<UIBubblesContactInfo>?,
+    val navigateBack: () -> Unit,
+    val contactClicked: (contactId: Uuid, isConversationReady: Boolean) -> Unit,
+    val openBubblesHomeContact: () -> Unit,
+) : PresenterUiState

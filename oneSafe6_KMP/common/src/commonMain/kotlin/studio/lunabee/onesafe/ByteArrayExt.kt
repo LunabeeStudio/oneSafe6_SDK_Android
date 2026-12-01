@@ -20,6 +20,7 @@
 package studio.lunabee.onesafe
 
 import kotlin.random.Random
+import kotlin.uuid.Uuid
 
 /**
  * Randomize data in place. Not suitable for random cryptographic key generation.
@@ -38,3 +39,8 @@ inline fun <T> ByteArray.use(block: (ByteArray) -> T): T = try {
 } finally {
     this.randomize()
 }
+
+fun ByteArray.toCharArray(): CharArray =
+    decodeToString().toCharArray()
+
+fun ByteArray.toUuid(): Uuid = Uuid.fromByteArray(this)

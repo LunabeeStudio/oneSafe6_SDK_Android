@@ -53,6 +53,8 @@ android {
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
+    implementation(platform(libs.lunabee.bom))
+
     ksp(libs.androidx.hilt.compiler)
     ksp(libs.dagger.hilt.compiler)
 
@@ -65,7 +67,7 @@ dependencies {
     implementation(libs.work.runtime)
 
     implementation(projects.app.commonUi)
-    implementation(projects.domainJvm)
+    implementation(projects.oneSafe6KMP.domain)
 
     kspAndroidTest(libs.dagger.hilt.compiler)
 }

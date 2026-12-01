@@ -21,6 +21,7 @@ package studio.lunabee.onesafe.importexport.settings
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import studio.lunabee.compose.presenter.hilt.PresentScreen
 import studio.lunabee.onesafe.commonui.OSDestination
 
 internal object AutoBackupSettingsScreenDestination : OSDestination {
@@ -34,9 +35,10 @@ internal fun NavGraphBuilder.autoBackupSettingsScreen(
     composable(
         route = AutoBackupSettingsScreenDestination.route,
     ) {
-        AutoBackupSettingsRoute(
-            navigateBack = navigateBack,
-            navigateToRestoreBackup = navigateToRestoreBackup,
-        )
+        val navScope = object : AutoBackupSettingsNavScope {
+            override val navigateBack: () -> Unit = navigateBack
+            override val navigateToRestoreBackup: (String) -> Unit = navigateToRestoreBackup
+        }
+        PresentScreen<AutoBackupSettingsNavScope, AutoBackupSettingsPresenter>(navScope)
     }
 }

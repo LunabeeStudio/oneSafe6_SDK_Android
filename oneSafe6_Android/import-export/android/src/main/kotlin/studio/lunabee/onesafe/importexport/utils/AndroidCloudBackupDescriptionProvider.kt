@@ -24,9 +24,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import studio.lunabee.onesafe.commonui.OSString
 import studio.lunabee.onesafe.domain.qualifier.BuildNumber
 import studio.lunabee.onesafe.domain.qualifier.VersionName
-import java.time.Clock
-import java.time.ZonedDateTime
 import javax.inject.Inject
+import kotlin.time.Clock
 
 class AndroidCloudBackupDescriptionProvider @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -37,6 +36,6 @@ class AndroidCloudBackupDescriptionProvider @Inject constructor(
     override operator fun invoke(): String = context.getString(
         OSString.googleDrive_backup_description,
         "${context.getString(OSString.application_name)} Android - $versionName#$versionCode",
-        ZonedDateTime.now(clock).toString(),
+        clock.now().toString(),
     )
 }

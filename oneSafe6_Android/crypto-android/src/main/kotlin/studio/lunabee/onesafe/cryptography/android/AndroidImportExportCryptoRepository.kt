@@ -23,9 +23,9 @@ import studio.lunabee.onesafe.domain.model.safeitem.SafeItemKey
 import studio.lunabee.onesafe.domain.utils.SaltProvider
 import studio.lunabee.onesafe.error.OSCryptoError
 import studio.lunabee.onesafe.importexport.repository.ImportExportCryptoRepository
-import studio.lunabee.onesafe.jvm.use
+import studio.lunabee.onesafe.use
 import java.security.GeneralSecurityException
-import java.util.UUID
+import kotlin.uuid.Uuid
 import javax.inject.Inject
 
 class AndroidImportExportCryptoRepository @Inject constructor(
@@ -64,7 +64,7 @@ class AndroidImportExportCryptoRepository @Inject constructor(
     }
 
     override suspend fun createSafeItemKeyFromRaw(
-        itemId: UUID,
+        itemId: Uuid,
         rawItemKey: ByteArray,
         cryptoKey: ByteArray,
     ): SafeItemKey {

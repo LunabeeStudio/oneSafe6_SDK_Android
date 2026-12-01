@@ -66,7 +66,7 @@ import studio.lunabee.onesafe.model.OSActionState
 import studio.lunabee.onesafe.ui.res.OSDimens
 import studio.lunabee.onesafe.ui.theme.LocalColorPalette
 import studio.lunabee.onesafe.ui.theme.OSPreviewBackgroundTheme
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 @Composable
 fun ComposeMessageCard(
@@ -186,7 +186,7 @@ fun ComposeMessageCardPreview() {
             listOf(true, false).forEach { canSend ->
                 ComposeMessageCard(
                     plainMessage = TextFieldValue(loremIpsum(10), TextRange(10)),
-                    encryptedMessage = UUID.randomUUID().toString(),
+                    encryptedMessage = Uuid.random().toString(),
                     onPlainMessageChange = {},
                     onClickOnSend = {},
                     onPreviewClick = {},

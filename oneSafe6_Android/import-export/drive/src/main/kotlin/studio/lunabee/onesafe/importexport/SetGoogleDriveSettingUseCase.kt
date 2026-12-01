@@ -19,8 +19,8 @@
 
 package studio.lunabee.onesafe.importexport
 
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.core.model.LBResult
+import studio.lunabee.logger.LBLogger
 import studio.lunabee.onesafe.domain.model.safe.SafeId
 import studio.lunabee.onesafe.error.OSError
 import studio.lunabee.onesafe.importexport.data.GoogleDrivePreferencesRepository

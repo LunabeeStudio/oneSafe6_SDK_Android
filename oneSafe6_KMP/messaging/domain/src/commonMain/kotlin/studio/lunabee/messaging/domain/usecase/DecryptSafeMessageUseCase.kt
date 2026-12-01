@@ -20,13 +20,13 @@
 package studio.lunabee.messaging.domain.usecase
 
 import studio.lunabee.bubbles.domain.usecase.ContactLocalDecryptUseCase
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.MessagingConstant
 import studio.lunabee.messaging.domain.model.PlainMessageContentData
 import studio.lunabee.messaging.domain.model.PlainMessageData
 import studio.lunabee.messaging.domain.model.SafeMessage
 import studio.lunabee.onesafe.di.Inject
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 /**
  * Decrypt a [SafeMessage] into a [PlainMessageData] or only the content to a [PlainMessageContentData]
@@ -51,6 +51,7 @@ class DecryptSafeMessageUseCase @Inject constructor(
                 channel = channel,
                 isRead = message.isRead,
             )
+
             is PlainMessageContentData.Default -> PlainMessageData.Default(
                 id = message.id,
                 sentAt = sentAt,
@@ -59,6 +60,7 @@ class DecryptSafeMessageUseCase @Inject constructor(
                 channel = channel,
                 isRead = message.isRead,
             )
+
             is PlainMessageContentData.SafeItemSharing -> {
                 PlainMessageData.SafeItem(
                     id = message.id,
@@ -69,6 +71,7 @@ class DecryptSafeMessageUseCase @Inject constructor(
                     itemId = plainMessageContentData.itemId,
                 )
             }
+
             is PlainMessageContentData.ResetConversation -> {
                 PlainMessageData.ResetConversation(
                     id = message.id,
@@ -87,16 +90,19 @@ class DecryptSafeMessageUseCase @Inject constructor(
         val content = contactLocalDecryptUseCase(message.encContent, message.fromContactId, String::class)
         return when (content.data) {
             MessagingConstant.FirstMessageData -> PlainMessageContentData.AcceptedInvitation
+
             MessagingConstant.ResetConversationMessageData -> PlainMessageContentData.ResetConversation
+
             MessagingConstant.SafeItemMessageData -> PlainMessageContentData.SafeItemSharing(
                 message.encSafeItemId?.let { encSafeItemId ->
                     contactLocalDecryptUseCase(
                         encSafeItemId,
                         message.fromContactId,
-                        DoubleRatchetUUID::class,
+                        Uuid::class,
                     ).data
                 },
             )
+
             else -> PlainMessageContentData.Default(content = content)
         }
     }

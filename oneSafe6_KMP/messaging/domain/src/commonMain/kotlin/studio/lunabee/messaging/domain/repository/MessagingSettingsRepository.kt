@@ -16,8 +16,8 @@
 
 package studio.lunabee.messaging.domain.repository
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
 
 interface MessagingSettingsRepository {
-    suspend fun bubblesResendMessageDelayInMillis(safeId: DoubleRatchetUUID): Long
+    suspend fun bubblesResendMessageDelayInMillis(safeId: Uuid): Long
 }

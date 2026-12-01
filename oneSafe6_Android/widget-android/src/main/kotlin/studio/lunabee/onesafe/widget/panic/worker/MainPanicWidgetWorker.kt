@@ -30,7 +30,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import studio.lunabee.onesafe.domain.usecase.IsPanicWidgetEnabledUseCase
@@ -56,6 +56,7 @@ internal class MainPanicWidgetWorker @AssistedInject constructor(
         val isWidgetEnabled = isPanicWidgetEnabledUseCase()
         return when {
             isWidgetEnabled && isPanicClick -> deleteAllSafe(glanceId)
+
             isWidgetEnabled -> {
                 val newWidgetWorkerState = PanicWidgetWorkerState.Idle
                 updateUiWidgetState(
@@ -64,6 +65,7 @@ internal class MainPanicWidgetWorker @AssistedInject constructor(
                 )
                 Result.success()
             }
+
             else -> {
                 val newWidgetWorkerState = PanicWidgetWorkerState.Disabled
                 updateUiWidgetState(
@@ -89,6 +91,7 @@ internal class MainPanicWidgetWorker @AssistedInject constructor(
                 )
                 Result.failure()
             }
+
             is LBResult.Success -> {
                 val newWidgetWorkerState = PanicWidgetWorkerState.Disabled
                 updateUiWidgetState(

@@ -19,6 +19,8 @@
 
 package studio.lunabee.onesafe.bubbles.ui.contact
 
+import kotlin.uuid.Uuid
+
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,8 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import studio.lunabee.compose.core.LbcTextSpec
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
-import studio.lunabee.doubleratchet.model.createRandomUUID
 import studio.lunabee.onesafe.atom.OSCard
 import studio.lunabee.onesafe.atom.OSClickableRow
 import studio.lunabee.onesafe.atom.OSIconDecorationButton
@@ -51,7 +51,7 @@ fun FilledContactsScreen(
     onAddContactClick: () -> Unit,
     onScanClick: () -> Unit,
     contacts: List<UIBubblesContactInfo>,
-    onContactClick: (DoubleRatchetUUID) -> Unit,
+    onContactClick: (Uuid) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -105,7 +105,7 @@ private fun FilledContactsScreenPreview() {
             onAddContactClick = {},
             onScanClick = {},
             contacts = listOf(true, false).map { state ->
-                UIBubblesContactInfo(createRandomUUID(), OSNameProvider.fromName(state.toString(), false), state)
+                UIBubblesContactInfo(Uuid.random(), OSNameProvider.fromName(state.toString(), false), state)
             },
             onContactClick = {},
             modifier = Modifier.Companion.testTag(UiConstants.TestTag.Screen.BubblesHomeScreenContactTab),

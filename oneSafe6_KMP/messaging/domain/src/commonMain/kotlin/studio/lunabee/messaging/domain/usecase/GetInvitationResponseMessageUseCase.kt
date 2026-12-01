@@ -19,13 +19,13 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.doubleratchet.model.SendMessageData
 import studio.lunabee.messaging.domain.MessagingConstant
 import studio.lunabee.messaging.domain.model.SharedMessage
 import studio.lunabee.onesafe.di.Inject
 import kotlin.time.Clock
+import kotlin.uuid.Uuid
 
 /**
  * Generate the response to an invitation and store it if needed (only store the response once)
@@ -36,7 +36,7 @@ class GetInvitationResponseMessageUseCase @Inject constructor(
     private val saveSentMessageUseCase: SaveSentMessageUseCase,
     private val clock: Clock,
 ) {
-    suspend operator fun invoke(contactId: DoubleRatchetUUID): LBResult<ByteArray> {
+    suspend operator fun invoke(contactId: Uuid): LBResult<ByteArray> {
         val messageData: LBResult<SendMessageData> = getSendMessageDataUseCase(contactId)
         return when (messageData) {
             is LBResult.Failure -> LBResult.Failure(messageData.throwable)
@@ -45,7 +45,7 @@ class GetInvitationResponseMessageUseCase @Inject constructor(
     }
 
     private suspend fun getAndSaveMessageIfNeeded(
-        contactId: DoubleRatchetUUID,
+        contactId: Uuid,
         messageData: LBResult.Success<SendMessageData>,
     ): LBResult<ByteArray> = encryptMessageUseCase(
         plainMessage = MessagingConstant.FirstMessageData,
@@ -63,7 +63,7 @@ class GetInvitationResponseMessageUseCase @Inject constructor(
 
     private suspend fun saveMessageInDatabase(
         messageData: ByteArray,
-        contactId: DoubleRatchetUUID,
+        contactId: Uuid,
     ) {
         saveSentMessageUseCase(
             plainMessage = SharedMessage(

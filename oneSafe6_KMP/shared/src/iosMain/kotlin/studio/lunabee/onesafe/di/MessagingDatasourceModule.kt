@@ -25,6 +25,15 @@ import studio.lunabee.messaging.repository.datasource.MessageLocalDataSource
 import studio.lunabee.messaging.repository.datasource.MessageQueueLocalDatasource
 import studio.lunabee.messaging.repository.datasource.SentMessageLocalDatasource
 
+/**
+ * Messaging datasources on iOS are the Swift Realm-backed implementations passed in from
+ * `AppDelegate.doInitKoin(...)`. The Kotlin Room-backed equivalents in `:local-room` are
+ * intentionally NOT bound here — switching to them would require a Realm -> Room data
+ * migration + a real SQLCipher driver (issue 02b) before any production Apple release.
+ *
+ * `MessagePagingLocalDataSource` (KMP-only, used by the JVM `MessagePagingRepositoryImpl`) has
+ * no iOS consumer, so it is not bound.
+ */
 @Suppress("LongParameterList")
 fun messagingDatasourceModule(
     sentMessageLocalDatasource: SentMessageLocalDatasource,

@@ -34,16 +34,16 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.lunabee.lbcore.model.LBFlowResult
-import com.lunabee.lbcore.model.LBFlowResult.Companion.transformResult
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
+import studio.lunabee.core.model.LBFlowResult
+import studio.lunabee.core.model.LBFlowResult.Companion.transformResult
+import studio.lunabee.core.model.LBResult
+import studio.lunabee.logger.LBLogger
 import studio.lunabee.onesafe.commonui.OSString
 import studio.lunabee.onesafe.commonui.notification.OSNotificationManager
 import studio.lunabee.onesafe.commonui.utils.setForegroundSafe
@@ -54,8 +54,7 @@ import studio.lunabee.onesafe.importexport.model.AutoBackupMode
 import studio.lunabee.onesafe.importexport.usecase.CloudAutoBackupUseCase
 import studio.lunabee.onesafe.importexport.usecase.DeleteOldCloudBackupsUseCase
 import studio.lunabee.onesafe.importexport.utils.ForegroundInfoCompat
-import studio.lunabee.onesafe.jvm.toByteArray
-import studio.lunabee.onesafe.jvm.toUUID
+import studio.lunabee.onesafe.toUuid
 
 // TODO <AutoBackup> split cloudAutoBackupUseCase with zip and upload part so the worker can chain them to have finer control over the flow
 
@@ -75,7 +74,7 @@ class CloudBackupWorker @AssistedInject constructor(
     private val featureFlags: FeatureFlags,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val safeId = SafeId(inputData.getByteArray(ExportWorkerSafeIdData)!!.toUUID())
+        val safeId = SafeId(inputData.getByteArray(ExportWorkerSafeIdData)!!.toUuid())
 
         if (featureFlags.backupWorkerExpedited()) {
             setForegroundSafe(getForegroundInfo())
@@ -101,6 +100,7 @@ class CloudBackupWorker @AssistedInject constructor(
                 errorSource = AutoBackupMode.CloudOnly,
                 safeId = safeId,
             )
+
             is LBResult.Success -> autoBackupWorkersHelper.onBackupWorkerSucceed(AutoBackupMode.CloudOnly, safeId)
         }
     }
@@ -128,7 +128,7 @@ class CloudBackupWorker @AssistedInject constructor(
         private fun getWorkRequest(setExpedited: Boolean, safeId: SafeId): OneTimeWorkRequest {
             val data = Data
                 .Builder()
-                .putByteArray(ExportWorkerSafeIdData, safeId.id.toByteArray())
+                .putByteArray(ExportWorkerSafeIdData, safeId.toByteArray())
                 .build()
             val workRequestBuilder = OneTimeWorkRequestBuilder<CloudBackupWorker>()
                 .addTag(ImportExportAndroidConstants.autoBackupWorkerTag(safeId))

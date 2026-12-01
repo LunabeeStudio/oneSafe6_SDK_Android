@@ -51,9 +51,8 @@ dependencies {
     implementation(libs.lblogger)
 
     implementation(project(":crypto-android"))
-    implementation(projects.commonJvm)
-    implementation(projects.domainJvm)
     implementation(projects.oneSafe6KMP.bubblesDomain)
+    implementation(projects.oneSafe6KMP.domain)
     implementation(projects.oneSafe6KMP.error)
 
     androidTestImplementation(project(":common-test"))

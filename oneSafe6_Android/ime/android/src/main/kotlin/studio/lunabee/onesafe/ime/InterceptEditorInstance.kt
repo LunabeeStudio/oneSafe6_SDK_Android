@@ -36,7 +36,9 @@ class InterceptEditorInstance(context: Context) : EditorInstance(context) {
             intercept?.invoke(char)
             true
         }
+
         blockInput -> true
+
         else -> super.commitChar(char)
     }
 
@@ -45,7 +47,9 @@ class InterceptEditorInstance(context: Context) : EditorInstance(context) {
             intercept?.invoke(text)
             true
         }
+
         blockInput -> true
+
         else -> super.commitText(text)
     }
 
@@ -54,13 +58,19 @@ class InterceptEditorInstance(context: Context) : EditorInstance(context) {
             deleteBackwards?.invoke()
             true
         }
+
         blockInput -> true
+
         else -> super.deleteBackwards(unit)
     }
 
     override fun performEnterAction(action: ImeOptions.Action): Boolean = when {
-        interceptAction(action) -> true // intercept action and forward to oSK
-        blockInput -> true // block action even if not intercepted because oSK is shown
+        interceptAction(action) -> true
+
+        // intercept action and forward to oSK
+        blockInput -> true
+
+        // block action even if not intercepted because oSK is shown
         else -> super.performEnterAction(action)
     }
 }

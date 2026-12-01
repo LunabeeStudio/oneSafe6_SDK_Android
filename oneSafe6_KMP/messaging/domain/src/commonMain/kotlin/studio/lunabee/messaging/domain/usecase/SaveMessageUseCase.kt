@@ -19,7 +19,7 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import studio.lunabee.bubbles.domain.repository.BubblesCryptoRepository
@@ -27,7 +27,6 @@ import studio.lunabee.bubbles.domain.repository.BubblesSafeRepository
 import studio.lunabee.bubbles.domain.repository.ContactKeyRepository
 import studio.lunabee.bubbles.domain.repository.ContactRepository
 import studio.lunabee.bubbles.domain.usecase.GetContactUseCase
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.MessageOrderCalculator
 import studio.lunabee.messaging.domain.model.MessageDirection
 import studio.lunabee.messaging.domain.model.SafeMessage
@@ -39,6 +38,7 @@ import studio.lunabee.onesafe.domain.model.crypto.EncryptEntry
 import studio.lunabee.onesafe.error.BubblesMessagingError
 import studio.lunabee.onesafe.error.OSError
 import kotlin.time.Clock
+import kotlin.uuid.Uuid
 
 /**
  * Encrypt & store a plain message associated with a contact
@@ -55,10 +55,10 @@ class SaveMessageUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(
         plainMessage: SharedMessage,
-        contactId: DoubleRatchetUUID,
+        contactId: Uuid,
         channel: String?,
-        id: DoubleRatchetUUID,
-        safeItemId: DoubleRatchetUUID?,
+        id: Uuid,
+        safeItemId: Uuid?,
     ): LBResult<Float> = OSError.runCatching {
         mutex.withLock {
             val recipient = getContactUseCase(plainMessage.recipientId, bubblesSafeRepository.currentSafeId())
@@ -95,6 +95,7 @@ class SaveMessageUseCase @Inject constructor(
                     contactRepository.updateUpdatedAt(contactId, clock.now())
                     orderResult.order
                 }
+
                 is MessageOrderCalculator.OrderResult.Duplicated -> {
                     // If we have 2 messages with the same sentAt value, make sure this is a duplicate and return a failure (or save it)
                     val dupMessage = messageRepository.getByContactByOrder(contactId, orderResult.duplicatedOrder)

@@ -36,5 +36,9 @@ data class OSDriveError(
         DRIVE_BACKUP_REMOTE_ID_NOT_FOUND(message = "No remote backup found for provided remote id"),
         DRIVE_UNKNOWN_ERROR(message = "Unknown error happened"),
         DRIVE_CANNOT_DELETE_BACKUP_WITHOUT_SAFE_ID(message = "Backups not associated cannot be delete"),
+        ;
+
+        override fun get(message: String?, cause: Throwable?): OSDriveError =
+            OSDriveError(this, message ?: this.message, cause)
     }
 }

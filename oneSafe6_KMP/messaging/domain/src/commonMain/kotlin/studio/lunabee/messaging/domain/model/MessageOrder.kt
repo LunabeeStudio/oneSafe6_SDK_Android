@@ -19,10 +19,10 @@
 
 package studio.lunabee.messaging.domain.model
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
 
 class MessageOrder(
-    val id: DoubleRatchetUUID,
+    val id: Uuid,
     val encSentAt: ByteArray,
     val order: Float,
 )

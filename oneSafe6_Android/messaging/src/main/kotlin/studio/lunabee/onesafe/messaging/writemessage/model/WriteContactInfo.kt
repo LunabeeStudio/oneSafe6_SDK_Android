@@ -19,12 +19,13 @@
 
 package studio.lunabee.onesafe.messaging.writemessage.model
 
+import kotlin.uuid.Uuid
+
 import studio.lunabee.bubbles.domain.model.MessageSharingMode
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.commonui.OSNameProvider
 
 data class WriteContactInfo(
-    val id: DoubleRatchetUUID,
+    val id: Uuid,
     val nameProvider: OSNameProvider,
     val messageSharingMode: MessageSharingMode,
     val conversationState: WriteConversationState,

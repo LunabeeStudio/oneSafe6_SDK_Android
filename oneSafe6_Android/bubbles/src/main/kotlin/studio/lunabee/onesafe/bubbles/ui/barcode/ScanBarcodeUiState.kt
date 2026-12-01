@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Lunabee Studio
+ * Copyright (c) 2026 Lunabee Studio
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -12,23 +12,19 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * Created by Lunabee Studio / Date - 7/17/2023 - for the oneSafe6 SDK.
- * Last modified 17/07/2023 09:37
  */
 
 package studio.lunabee.onesafe.bubbles.ui.barcode
 
-import studio.lunabee.messaging.domain.model.DecryptResult
+import androidx.compose.runtime.Stable
+import studio.lunabee.compose.presenter.PresenterUiState
+import studio.lunabee.onesafe.commonui.dialog.DialogState
 
-sealed interface ScanBarcodeUiState {
-    data object Idle : ScanBarcodeUiState
-
-    data class NavigateToConversation(
-        val decryptResult: DecryptResult,
-    ) : ScanBarcodeUiState
-
-    data class NavigateToCreateContact(
-        val messageString: String,
-    ) : ScanBarcodeUiState
-}
+@Stable
+data class ScanBarcodeUiState(
+    val isHandled: Boolean,
+    val dialogState: DialogState?,
+    val navigateBack: () -> Unit,
+    val barcodeScanned: (String) -> Unit,
+    val cameraPermissionDenied: () -> Unit,
+) : PresenterUiState

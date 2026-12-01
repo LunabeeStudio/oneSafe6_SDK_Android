@@ -21,15 +21,16 @@ package studio.lunabee.onesafe.bubbles.ui.welcome
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import studio.lunabee.compose.presenter.hilt.PresentScreen
 import studio.lunabee.onesafe.commonui.OSDestination
 
 object OnBoardingBubblesDestination : OSDestination {
     override val route: String = "onBoarding_bubbles"
 }
 
-context(OnBoardingBubblesNavScope)
+context(onBoardingBubblesNavScope: OnBoardingBubblesNavScope)
 fun NavGraphBuilder.onBoardingBubblesScreen() {
     composable(route = OnBoardingBubblesDestination.route) {
-        OnBoardingBubblesRoute()
+        PresentScreen<OnBoardingBubblesNavScope, OnBoardingBubblesPresenter>(onBoardingBubblesNavScope)
     }
 }

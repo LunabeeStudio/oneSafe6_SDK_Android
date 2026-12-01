@@ -78,6 +78,12 @@ fun logicModule(
     bubblesUseCaseModule,
     messagingUseCaseModule,
     doubleRatchetModule,
+    // `roomLocalDataSourceModule` is compiled into the iOS framework but intentionally NOT
+    // composed here — iOS consumes the KMP layer only for Bubbles + Messaging, whose datasources
+    // are Swift Realm-backed and passed in via `bubblesDatasourceModule(...)` /
+    // `messagingDatasourceModule(...)`. The Room-backed module is kept dormant so macOS (and a
+    // future iOS migration to the KMP storage stack) can wire it in without re-introducing the
+    // file.
     module {
         single<Clock> { Clock.System }
         singleOf(::CryptoDataMapper)

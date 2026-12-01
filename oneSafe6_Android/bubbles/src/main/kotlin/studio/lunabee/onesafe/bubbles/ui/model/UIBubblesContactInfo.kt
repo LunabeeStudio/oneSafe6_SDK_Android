@@ -19,11 +19,12 @@
 
 package studio.lunabee.onesafe.bubbles.ui.model
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
+
 import studio.lunabee.onesafe.commonui.OSNameProvider
 
 data class UIBubblesContactInfo(
-    val id: DoubleRatchetUUID,
+    val id: Uuid,
     val nameProvider: OSNameProvider,
     val isConversationReady: Boolean,
 )

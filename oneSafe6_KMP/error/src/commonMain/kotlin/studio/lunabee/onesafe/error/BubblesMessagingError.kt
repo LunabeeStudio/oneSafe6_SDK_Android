@@ -31,5 +31,9 @@ data class BubblesMessagingError(
         HANDSHAKE_DATA_NOT_FOUND("Cannot find the handshake data with the provided ID"),
         UNKNOWN_ERROR("Something wrong happened"),
         DUPLICATED_MESSAGE("The message has already been stored"),
+        ;
+
+        override fun get(message: String?, cause: Throwable?): BubblesMessagingError =
+            BubblesMessagingError(this, message ?: this.message, cause)
     }
 }

@@ -20,6 +20,7 @@
 package studio.lunabee.onesafe.test
 
 import android.os.Build
+import android.os.SystemClock
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsAnimation
@@ -79,12 +80,29 @@ class KeyboardHelper(
             )
         }
 
-        // if condition already met return
-        if (condition()) return
+        try {
+            // Poll rather than only await the latch. The insets may have been dispatched before the listeners above were
+            // installed, or `rootWindowInsets` may still be stale when read from the test thread at the moment the single
+            // pre-check ran. In both cases no further inset event is coming and awaiting the latch alone times out even
+            // though the condition became true. The listeners stay as a fast path.
+            val deadline = SystemClock.uptimeMillis() + timeoutMillis
+            while (!condition()) {
+                if (latch.await(PollIntervalMillis, TimeUnit.MILLISECONDS)) break
+                if (SystemClock.uptimeMillis() >= deadline) {
+                    throw AssertionError("After waiting for $timeoutMillis ms, window insets condition is still false")
+                }
+            }
+        } finally {
+            // Leaving the listeners installed leaks them into every later test running against the same activity.
+            rootView.setOnApplyWindowInsetsListener(null)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                rootView.setWindowInsetsAnimationCallback(null)
+            }
+        }
+    }
 
-        // else wait for condition to be met
-        val conditionMet = latch.await(timeoutMillis, TimeUnit.MILLISECONDS)
-        assert(conditionMet) { "After waiting for $timeoutMillis ms, window insets condition is still false" }
+    private companion object {
+        const val PollIntervalMillis: Long = 50L
     }
 }
 

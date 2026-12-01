@@ -19,15 +19,15 @@
 
 package studio.lunabee.messaging.domain.repository
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.model.MessageOrder
+import kotlin.uuid.Uuid
 
 interface MessageOrderRepository {
-    suspend fun getMostRecent(contactId: DoubleRatchetUUID, exceptIds: List<DoubleRatchetUUID>): MessageOrder?
+    suspend fun getMostRecent(contactId: Uuid, exceptIds: List<Uuid>): MessageOrder?
 
-    suspend fun getLeastRecent(contactId: DoubleRatchetUUID, exceptIds: List<DoubleRatchetUUID>): MessageOrder?
+    suspend fun getLeastRecent(contactId: Uuid, exceptIds: List<Uuid>): MessageOrder?
 
-    suspend fun count(contactId: DoubleRatchetUUID, exceptIds: List<DoubleRatchetUUID>): Int
+    suspend fun count(contactId: Uuid, exceptIds: List<Uuid>): Int
 
-    suspend fun getAt(contactId: DoubleRatchetUUID, position: Int, exceptIds: List<DoubleRatchetUUID>): MessageOrder?
+    suspend fun getAt(contactId: Uuid, position: Int, exceptIds: List<Uuid>): MessageOrder?
 }

@@ -19,11 +19,10 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
-import studio.lunabee.doubleratchet.model.createRandomUUID
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.messaging.domain.model.DecryptIncomingMessageData
 import studio.lunabee.onesafe.di.Inject
+import kotlin.uuid.Uuid
 
 // TODO fix double call
 @Suppress("NestedBlockDepth")
@@ -47,7 +46,7 @@ class HandleIncomingMessageUseCase @Inject constructor(
                         plainMessage = plainMessage,
                         contactId = contactId,
                         channel = channel,
-                        id = createRandomUUID(),
+                        id = Uuid.random(),
                         safeItemId = null,
                     )
                     when (saveResult) {
@@ -56,6 +55,7 @@ class HandleIncomingMessageUseCase @Inject constructor(
                     }
                 } ?: LBResult.Success(IncomingMessageState.Processed(contactId))
             }
+
             is LBResult.Failure -> LBResult.Failure(decryptResult.throwable)
         }
     } else {
@@ -69,5 +69,5 @@ class HandleIncomingMessageUseCase @Inject constructor(
 sealed interface IncomingMessageState {
     data object Enqueued : IncomingMessageState
 
-    class Processed(val contactId: DoubleRatchetUUID) : IncomingMessageState
+    class Processed(val contactId: Uuid) : IncomingMessageState
 }

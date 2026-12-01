@@ -20,7 +20,6 @@
 package studio.lunabee.onesafe.cryptography.android.utils
 
 import studio.lunabee.onesafe.error.OSCryptoError
-import studio.lunabee.onesafe.jvm.get
 import java.io.FilterOutputStream
 import java.io.IOException
 import java.io.OutputStream

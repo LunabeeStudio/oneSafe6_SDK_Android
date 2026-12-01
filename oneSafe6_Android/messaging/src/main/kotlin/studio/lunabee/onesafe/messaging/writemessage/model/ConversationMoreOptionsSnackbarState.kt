@@ -31,12 +31,12 @@ import studio.lunabee.onesafe.commonui.snackbar.SnackbarState
 class ConversationMoreOptionsSnackbarState(
     private val deeplinkBubblesWriteMessage: () -> Unit,
 ) : SnackbarState(
-        SnackbarAction.Default(
-            onClick = deeplinkBubblesWriteMessage,
-            actionLabel = LbcTextSpec.StringResource(OSString.common_open),
-            onDismiss = {},
-        ),
-    ) {
+    SnackbarAction.Default(
+        onClick = deeplinkBubblesWriteMessage,
+        actionLabel = LbcTextSpec.StringResource(OSString.common_open),
+        onDismiss = {},
+    ),
+) {
     override val message: LbcTextSpec = LbcTextSpec
         .StringResource(OSString.oneSafeK_conversationScreen_snackbar_moreOptions)
 

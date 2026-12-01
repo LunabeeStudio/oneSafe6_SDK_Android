@@ -19,12 +19,13 @@
 
 package studio.lunabee.onesafe.messaging.writemessage.model
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
-import java.time.Instant
+import kotlin.uuid.Uuid
+
+import kotlin.time.Instant
 
 data class SentMessageData(
     val encMessage: String,
     val plainMessage: String,
-    val contactId: DoubleRatchetUUID,
+    val contactId: Uuid,
     val createdAt: Instant,
 )

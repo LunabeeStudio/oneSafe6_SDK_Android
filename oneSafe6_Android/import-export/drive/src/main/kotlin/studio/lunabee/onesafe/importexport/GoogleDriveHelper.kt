@@ -21,11 +21,10 @@ package studio.lunabee.onesafe.importexport
 
 import android.content.Intent
 import com.google.api.client.googleapis.extensions.android.gms.auth.UserRecoverableAuthIOException
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
-import com.lunabee.lblogger.e
+import studio.lunabee.core.model.LBResult
+import studio.lunabee.logger.LBLogger
+import studio.lunabee.logger.e
 import studio.lunabee.onesafe.error.OSDriveError
-import studio.lunabee.onesafe.jvm.get
 
 private val logger = LBLogger.get<GoogleDriveHelper>()
 

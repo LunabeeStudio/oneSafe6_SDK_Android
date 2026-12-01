@@ -31,8 +31,8 @@ import android.view.WindowManager.LayoutParams
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
-import com.lunabee.lblogger.LBLogger
-import com.lunabee.lblogger.e
+import studio.lunabee.logger.LBLogger
+import studio.lunabee.logger.e
 import studio.lunabee.onesafe.messagecompanion.databinding.AccessibilityLayoutBinding
 import studio.lunabee.onesafe.messagecompanion.databinding.DecryptedMessageLayoutBinding
 

@@ -36,7 +36,7 @@ class GlobalMigration1 @Inject constructor(
 ) {
     fun migrate(safeAutoBackupEnabled: List<SafeAutoBackupEnabled>) {
         safeAutoBackupEnabled.forEach { backupEnabled ->
-            workManager.cancelAllWorkByTag("fac62754-ddfe-4777-aeb6-e59591bbfc5c_${backupEnabled.safeId.id}")
+            workManager.cancelAllWorkByTag("fac62754-ddfe-4777-aeb6-e59591bbfc5c_${backupEnabled.safeId}")
 
             val data = Data
                 .Builder()

@@ -22,18 +22,16 @@ package studio.lunabee.onesafe.cryptography.android
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.core.util.AtomicFile
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.timeout
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import studio.lunabee.bubbles.repository.BubblesMainCryptoRepository
 import studio.lunabee.onesafe.cryptography.android.utils.OSCryptoInputStream
 import studio.lunabee.onesafe.cryptography.android.utils.OSCryptoOutputStream
@@ -46,17 +44,18 @@ import studio.lunabee.onesafe.domain.model.safe.BiometricCryptoMaterial
 import studio.lunabee.onesafe.domain.model.safe.SafeCrypto
 import studio.lunabee.onesafe.domain.model.safeitem.SafeItemKey
 import studio.lunabee.onesafe.domain.qualifier.CryptoDispatcher
+import studio.lunabee.onesafe.domain.repository.BiometricCryptoRepository
+import studio.lunabee.onesafe.domain.repository.FileCryptoRepository
 import studio.lunabee.onesafe.domain.repository.MainCryptoRepository
 import studio.lunabee.onesafe.domain.repository.MainCryptoRepository.Companion.MasterKeyTestValue
 import studio.lunabee.onesafe.domain.repository.SafeRepository
 import studio.lunabee.onesafe.error.OSCryptoError
-import studio.lunabee.onesafe.jvm.get
 import studio.lunabee.onesafe.use
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import java.security.GeneralSecurityException
-import java.util.UUID
+import kotlin.uuid.Uuid
 import javax.crypto.Cipher
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -79,7 +78,7 @@ class AndroidMainCryptoRepository @Inject constructor(
     private val mapper: AndroidCryptoDataMapper,
     @param:CryptoDispatcher private val dispatcher: CoroutineDispatcher,
     private val safeRepository: SafeRepository,
-) : MainCryptoRepository, BubblesMainCryptoRepository {
+) : MainCryptoRepository, BiometricCryptoRepository, FileCryptoRepository, BubblesMainCryptoRepository {
 
     private val masterKeyFlow: SafeDataMutableStateFlow = SafeDataMutableStateFlow(
         overrideCode = OSCryptoError.Code.MASTER_KEY_ALREADY_LOADED,
@@ -113,21 +112,16 @@ class AndroidMainCryptoRepository @Inject constructor(
             .distinctUntilChanged()
     }
 
-    @OptIn(FlowPreview::class)
     override suspend fun isCryptoDataInMemory(timeout: Duration): Boolean = withContext(dispatcher) {
         when (timeout) {
             in -Duration.INFINITE..Duration.ZERO -> isCryptoDataInMemoryFlow().first()
+
             Duration.INFINITE -> isCryptoDataInMemoryFlow().filter { it }.first()
-            else -> {
-                try {
-                    isCryptoDataInMemoryFlow()
-                        .filter { it }
-                        .timeout(timeout)
-                        .first()
-                } catch (e: TimeoutCancellationException) {
-                    false
-                }
-            }
+
+            // Read the current state before arming the timeout: a stalled worker could let a short timeout expire
+            // before loaded keys are emitted
+            else -> isCryptoDataInMemoryFlow().first() ||
+                withTimeoutOrNull(timeout) { isCryptoDataInMemoryFlow().first { it } } ?: false
         }
     }
 
@@ -321,7 +315,7 @@ class AndroidMainCryptoRepository @Inject constructor(
         }
     }
 
-    override suspend fun generateKeyForItemId(itemId: UUID): SafeItemKey = withContext(dispatcher) {
+    override suspend fun generateKeyForItemId(itemId: Uuid): SafeItemKey = withContext(dispatcher) {
         randomKeyProvider().use { keyData ->
             val encryptedKey = crypto.encrypt(keyData, masterKey!!, null).getOrElse {
                 throw OSCryptoError.Code.ITEM_KEY_ENCRYPTION_FAIL.get(cause = it)
@@ -330,7 +324,7 @@ class AndroidMainCryptoRepository @Inject constructor(
         }
     }
 
-    override suspend fun importItemKey(rawKeyValue: ByteArray, keyId: UUID): SafeItemKey = withContext(dispatcher) {
+    override suspend fun importItemKey(rawKeyValue: ByteArray, keyId: Uuid): SafeItemKey = withContext(dispatcher) {
         val encKeyValue = crypto.encrypt(rawKeyValue, masterKey!!, null).getOrElse {
             throw OSCryptoError.Code.ITEM_KEY_ENCRYPTION_FAIL.get(cause = it)
         }

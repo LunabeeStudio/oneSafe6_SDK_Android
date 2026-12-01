@@ -22,9 +22,9 @@ package studio.lunabee.messaging.domain.repository
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.model.SafeMessage
+import kotlin.uuid.Uuid
 
 interface MessagePagingRepository {
-    fun getAllPaged(config: PagingConfig, contactId: DoubleRatchetUUID): Flow<PagingData<SafeMessage>>
+    fun getAllPaged(config: PagingConfig, contactId: Uuid): Flow<PagingData<SafeMessage>>
 }

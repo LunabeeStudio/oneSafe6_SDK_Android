@@ -14,8 +14,6 @@ android {
     defaultConfig {
         minSdk = AndroidConfig.MinAppSdk
         missingDimensionStrategy("crypto", AndroidConfig.CryptoBackendFlavorDefault)
-
-        testInstrumentationRunner = "studio.lunabee.onesafe.test.HiltTestRunner"
     }
 
     compileOptions {
@@ -28,6 +26,12 @@ android {
         resources.pickFirsts += "META-INF/LICENSE-notice.md"
         resources.pickFirsts += "META-INF/INDEX.LIST"
         resources.pickFirsts += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
     }
 
     flavorDimensions += "environment"
@@ -50,6 +54,7 @@ dependencies {
     implementation(platform(libs.lunabee.bom))
 
     ksp(libs.dagger.hilt.compiler)
+    ksp(libs.lbcpresenter.hilt.ksp)
 
     implementation(libs.compose.material3)
     implementation(libs.compose.ui)
@@ -60,6 +65,7 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
     implementation(libs.lbccore)
     implementation(libs.lbcore)
+    implementation(libs.lbcpresenter.hilt)
     implementation(libs.lbloading.hilt)
     implementation(libs.lblogger)
     implementation(libs.lifecycle.runtime.compose)
@@ -67,8 +73,8 @@ dependencies {
 
     implementation(projects.app.commonUi)
     implementation(projects.app.coreUi)
-    implementation(projects.domainJvm)
     implementation(projects.importExportAndroid)
+    implementation(projects.oneSafe6KMP.domain)
 
     devImplementation(libs.accompanist.permissions)
     devImplementation(libs.android.material)
@@ -87,14 +93,11 @@ dependencies {
     debugImplementation(libs.compose.ui.test.manifest)
     debugImplementation(libs.compose.ui.tooling)
 
-    kspAndroidTest(libs.androidx.hilt.compiler)
-    androidTestImplementation(libs.compose.ui.test.junit4)
-    androidTestImplementation(libs.datastore.preferences)
-    androidTestImplementation(libs.espresso.core)
-    androidTestImplementation(libs.hilt.android.testing)
-    androidTestImplementation(projects.app.settings)
-    androidTestImplementation(projects.commonTestAndroid)
-    androidTestImplementation(projects.dependencyInjection.testComponent)
-    androidTestImplementation(projects.localAndroid)
-    androidTestImplementation(projects.oneSafe6KMP.shared)
+    testImplementation(project(":common-test-robolectric"))
+    testImplementation(libs.compose.ui.test.junit4)
+    kspTest(libs.dagger.hilt.compiler)
+    testImplementation(libs.datastore.preferences)
+    testImplementation(libs.hilt.android.testing)
+    testImplementation(projects.app.settings)
+    testImplementation(projects.dependencyInjection.testComponent)
 }

@@ -19,13 +19,13 @@
 
 package studio.lunabee.bubbles.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.bubbles.domain.repository.BubblesCryptoRepository
 import studio.lunabee.bubbles.domain.repository.ContactKeyRepository
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.domain.model.crypto.EncryptEntry
 import studio.lunabee.onesafe.error.OSError
+import kotlin.uuid.Uuid
 
 /**
  * Encrypt any contact or message data
@@ -44,7 +44,7 @@ class ContactLocalEncryptUseCase @Inject constructor(
      *
      * @return Encrypted data wrapped in a [LBResult]
      */
-    suspend operator fun <Data : Any> invoke(data: Data, contactId: DoubleRatchetUUID): LBResult<ByteArray> = OSError
+    suspend operator fun <Data : Any> invoke(data: Data, contactId: Uuid): LBResult<ByteArray> = OSError
         .runCatching {
             val key = contactKeyRepository.getContactLocalKey(contactId)
             bubblesCryptoRepository.localEncrypt(key, EncryptEntry(data))

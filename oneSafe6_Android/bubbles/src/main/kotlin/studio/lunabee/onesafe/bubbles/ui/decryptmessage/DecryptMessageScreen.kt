@@ -30,14 +30,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import studio.lunabee.compose.core.LbcTextSpec
 import studio.lunabee.messaging.domain.model.DecryptResult
 import studio.lunabee.onesafe.atom.OSImageSpec
@@ -59,38 +57,12 @@ import studio.lunabee.onesafe.ui.res.OSDimens
 import studio.lunabee.onesafe.ui.theme.LocalColorPalette
 
 @Composable
-context(DecryptMessageNavScope)
-fun DecryptMessageRoute(
-    viewModel: DecryptMessageViewModel = hiltViewModel(),
-) {
-    val messageValue = rememberSaveable { mutableStateOf("") }
-    val uiState by viewModel.uiResultState.collectAsStateWithLifecycle()
-    when (val safeUiState = uiState) {
-        is DecryptMessageUiState.NavigateToConversation -> {
-            LaunchedEffect(Unit) { navigateDecryptMessageToConversation(safeUiState.decryptResult) }
-        }
-        is DecryptMessageUiState.NavigateToCreateContact -> {
-            LaunchedEffect(Unit) { navigateToCreateContactPopToHome(safeUiState.messageString) }
-        }
-        else -> {}
-    }
-    DecryptMessageScreen(
-        onBackClick = navigateBack,
-        error = (uiState as? DecryptMessageUiState.Error)?.error,
-        onMessageChange = { messageValue.value = it },
-        message = messageValue.value,
-        onDecryptClick = { viewModel.handleMessage(messageValue.value) },
-    )
-}
-
-@Composable
 fun DecryptMessageScreen(
-    onBackClick: () -> Unit,
-    error: Throwable?,
-    message: String,
-    onMessageChange: (String) -> Unit,
-    onDecryptClick: () -> Unit,
+    uiState: DecryptMessageUiState,
 ) {
+    var message: String by rememberSaveable { mutableStateOf("") }
+    val error = uiState.error
+
     OSScreen(testTag = UiConstants.TestTag.Screen.DecryptMessageScreen) {
         Column(
             modifier = Modifier
@@ -101,7 +73,7 @@ fun DecryptMessageScreen(
         ) {
             OSTopAppBar(
                 title = LbcTextSpec.StringResource(OSString.bubbles_decrypMessageScreen_title),
-                options = listOf(topAppBarOptionNavBack(onBackClick)),
+                options = listOf(topAppBarOptionNavBack(uiState.navigateBack)),
             )
             Column(
                 modifier = Modifier
@@ -113,7 +85,7 @@ fun DecryptMessageScreen(
                     value = message,
                     label = null,
                     placeholder = LbcTextSpec.StringResource(OSString.bubbles_decrypMessageScreen_placeholder),
-                    onValueChange = onMessageChange,
+                    onValueChange = { message = it },
                     errorLabel = error.description(),
                     isError = error != null,
                     colors = OutlinedTextFieldDefaults.colors(
@@ -135,7 +107,7 @@ fun DecryptMessageScreen(
                         if (message.isNotEmpty()) {
                             OSIconButton(
                                 image = OSImageSpec.Drawable(OSDrawable.ic_close),
-                                onClick = { onMessageChange("") },
+                                onClick = { message = "" },
                                 state = OSActionState.Enabled,
                                 buttonSize = OSDimens.SystemButtonDimension.NavBarAction,
                                 colors = OSIconButtonDefaults.secondaryIconButtonColors(state = OSActionState.Enabled),
@@ -149,7 +121,7 @@ fun DecryptMessageScreen(
                 OSRegularSpacer()
                 OSFilledButton(
                     text = LbcTextSpec.StringResource(OSString.bubbles_decrypMessageScreen_decryptButton),
-                    onClick = onDecryptClick,
+                    onClick = { uiState.decrypt(message) },
                     modifier = Modifier.align(Alignment.End),
                     state = if (message.isNotEmpty()) OSActionState.Enabled else OSActionState.Disabled,
                 )

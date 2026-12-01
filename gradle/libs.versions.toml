@@ -11,116 +11,121 @@ hilt = { id = "com.google.dagger.hilt.android", version.ref = "dagger-hilt" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
-lbAndroidApplication = { id = "studio.lunabee.plugins.android.application", version.ref = "lbAndroidApplication" }
-lbDetekt = { id = "studio.lunabee.plugins.detekt", version.ref = "lbDetekt" }
-lbDokka = { id = "studio.lunabee.plugins.dokka", version.ref = "lbDokka" }
-lbResources = { id = "studio.lunabee.plugins.resources", version.ref = "lbResources" }
+lbAndroidApplication = { id = "studio.lunabee.plugin.android.application", version.ref = "lbAndroidApplication" }
+lbDetekt = { id = "studio.lunabee.plugin.detekt", version.ref = "lbDetekt" }
+lbDokka = { id = "studio.lunabee.plugin.dokka", version.ref = "lbDokka" }
+lbResources = { id = "studio.lunabee.plugin.resources", version.ref = "lbResources" }
 protobuf = { id = "com.google.protobuf", version.ref = "protobuf-plugin" }
+room = { id = "androidx.room", version.ref = "androidx-room" }
 skie = { id = "co.touchlab.skie", version.ref = "skie" }
+wire = { id = "com.squareup.wire", version.ref = "wire" }
 
 [versions]
 
-aboutlibraries = "13.1.0"
-android-gradle-plugin = "8.13.1"
+aboutlibraries = "15.3.0"
+android-gradle-plugin = "9.5.3"
 android-tools-desugar_jdk_libs = "2.1.5"
-androidx-activity = "1.12.1"
-androidx-annotation = "1.9.1"
-androidx-appcompat = "1.7.1"
+androidx-activity = "1.13.0"
+androidx-annotation = "1.11.0"
+androidx-appcompat = "1.8.0"
 androidx-autofill = "1.3.0"
-androidx-benchmark = "1.4.1"
+androidx-benchmark = "1.5.0"
 androidx-biometric = "1.1.0"
-androidx-core = "1.17.0"
+androidx-core = "1.19.1"
 androidx-core-splashscreen = "1.2.0"
-# FIXME 1.1.0 have some issue when cleaning and re-reading data (see export_engine_not_signed_up_test). To investigate
-androidx-datastore = "1.0.0"
-androidx-emoji2 = "1.6.0"
-androidx-hilt = "1.3.0"
-androidx-hilt-navigation-compose = "1.3.0"
-androidx-lifecycle = "2.10.0"
-androidx-media3 = "1.8.0"
-androidx-paging = "3.3.6"
-androidx-paging-compose = "3.3.2"
-androidx-palette = "1.0.0"
+androidx-datastore = "1.2.1"
+androidx-emoji2 = "1.7.0"
+androidx-hilt = "1.4.0"
+androidx-hilt-navigation-compose = "1.4.0"
+androidx-lifecycle = "2.11.1"
+androidx-media3 = "1.11.1"
+androidx-paging = "3.5.3"
+androidx-palette = "1.1.0"
 androidx-preference = "1.2.1"
-androidx-room = "2.8.4"
+androidx-room = "2.8.5"
 androidx-security-crypto = "1.1.0"
 androidx-slice-builders-ktx = "1.0.0-alpha08"
-androidx-sqlite = "2.6.2"
+androidx-sqlite = "2.7.1"
 androidx-startup = "1.2.0"
 androidx-test-core = "1.7.0"
 androidx-test-ext-junit = "1.3.0"
 androidx-test-rules = "1.7.0"
 androidx-test-runner = "1.7.0"
-androidx-test-uiautomator = "2.3.0"
-androidx-tracing = "1.3.0"
-androidx-work = "2.11.0"
-bouncycastle = "1.83"
-bouquet = "1.1.3"
-camerax = "1.5.2"
+androidx-test-uiautomator = "2.4.1"
+androidx-tracing = "2.0.5"
+androidx-work = "2.12.0"
+bouncycastle = "1.87"
+bouquet = "2.1.0"
+camerax = "1.7.0"
 coil-kt = "2.7.0"
 compose-bom-alpha = "2024.02.00-alpha02"
-compose-bom-stable = "2025.12.00"
-compose-shimmer = "1.3.3"
-conscrypt = "2.5.3"
-conscrypt-openjdk-uber = "2.5.2"
-crashkios = "0.9.0"
-dagger-hilt = "2.57.2"
-doubleratchet = "1.1.1"
+compose-bom-stable = "2026.11.01"
+compose-shimmer = "1.5.0"
+conscrypt = "2.10.0"
+conscrypt-openjdk-uber = "2.10.0"
+crashkios = "0.10.1"
+dagger-hilt = "2.60.1"
+dokka = "2.3.0"
+doubleratchet = "1.2.1"
 espresso-core = "3.7.0"
 exifinterface = "1.4.2"
-firebase-bom = "34.6.0"
-firebase-crashlytics-gradle = "3.0.6"
+firebase-bom = "35.2.0"
+firebase-crashlytics-gradle = "3.0.8"
 florisboard-library = "0.5.1-1.0.6"
-glance = "1.1.1"
+glance = "1.2.0"
 google-accompanist = "0.37.3"
-google-android-material = "1.13.0"
-google-api-client = "2.8.1"
-google-api-services-drive = "v3-rev20251114-2.0.0"
-google-services = "4.4.4"
+google-android-material = "1.14.0"
+google-api-client = "2.9.2"
+google-api-services-drive = "v3-rev20261106-2.9.2"
+google-services = "4.6.0"
 javapoet = "1.13.0"
 javax-inject = "1"
 junit-jupiter = "5.11.4"
 junit4 = "4.13.2"
-koin = "4.1.1"
-kotlin = "2.2.21"
-kotlinx-collections-immutable = "0.4.0"
-kotlinx-coroutines = "1.10.2"
-kotlinx-datetime = "0.7.1"
-kotlinx-serialization = "1.9.0"
-ksp = "2.3.3"
-ktor = "3.3.3"
-lbAndroidApplication = "1.1.0"
-lbDetekt = "2.0.2"
-lbDokka = "1.0.0"
-lbResources = "1.1.0"
+koin = "4.2.2"
+kotlin = "2.4.21"
+kotlinx-collections-immutable = "0.5.2"
+kotlinx-coroutines = "1.11.0"
+kotlinx-datetime = "0.8.0"
+kotlinx-io = "0.9.3"
+kotlinx-serialization = "1.13.0"
+ksp = "2.3.14"
+ktor = "3.6.2"
+lbAndroidApplication = "1.4.0"
+lbDetekt = "2.2.1"
+lbDokka = "1.0.1"
+lbResources = "1.5.2"
 lbcaccessibility = "1.13.0"
 lbcandroidtest = "1.14.0"
 lbccore = "1.11.0"
 lbcglance = "1.5.0"
 lbchaptic = "1.7.0"
+lbcpresenter = "2.1.0"
+lbcpresenter-ksp = "2.1.0"
 lbctheme = "1.9.0"
-lint = "31.13.1"
-logback-classic = "1.5.21"
+lint = "32.5.3"
+logback-classic = "1.6.8"
 lottie = "6.7.1"
-lunabee-library = "4.7.0"
-mockk = "1.14.7"
-navigation-compose = "2.9.6"
+lunabee-library = "4.21.0"
+mockk = "1.14.12"
+navigation-compose = "2.10.2"
 nbvcxz = "1.5.1"
-play-services-auth-base = "18.3.0"
-play-services-base = "18.9.0"
+play-services-auth-base = "18.3.4"
+play-services-base = "18.11.1"
 process-phoenix = "3.0.0"
-protobuf = "4.33.2"
-protobuf-plugin = "0.9.5"
+protobuf = "4.36.2"
+protobuf-plugin = "0.10.1"
 review = "2.0.2"
-robolectric = "4.16"
+robolectric = "4.18.1"
 seismic = "1.0.3"
-skie = "0.10.8"
-skydoves-colorpicker = "1.1.3"
-slf4j-simple = "2.0.17"
-sqlcipher-android = "4.11.0"
-threeten-extra = "1.8.0"
-tink-android = "1.19.0"
-zoomable = "2.9.0"
+skie = "0.10.16"
+skydoves-colorpicker = "1.3.0"
+slf4j-simple = "2.0.20"
+sqlcipher-android = "4.20.0"
+threeten-extra = "1.11.0"
+tink-android = "1.24.0"
+wire = "7.2.2"
+zoomable = "2.16.0"
 zxing-android-embedded = "4.3.0"
 
 [libraries]
@@ -177,13 +182,17 @@ crashkios = { group = "co.touchlab.crashkios", name = "crashlytics", version.ref
 dagger-hilt-android-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "dagger-hilt" }
 dagger-hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "dagger-hilt" }
 datastore = { group = "androidx.datastore", name = "datastore", version.ref = "androidx-datastore" }
+datastore-core = { group = "androidx.datastore", name = "datastore-core", version.ref = "androidx-datastore" }
+datastore-core-okio = { group = "androidx.datastore", name = "datastore-core-okio", version.ref = "androidx-datastore" }
 datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "androidx-datastore" }
 datastore-preferences-core = { group = "androidx.datastore", name = "datastore-preferences-core", version.ref = "androidx-datastore" }
 desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "android-tools-desugar_jdk_libs" }
+dokkaGradlePlugin = { group = "org.jetbrains.dokka", name = "dokka-gradle-plugin", version.ref = "dokka" }
 doubleratchet = { group = "studio.lunabee.doubleratchet", name = "doubleratchet", version.ref = "doubleratchet" }
 emoji2 = { group = "androidx.emoji2", name = "emoji2", version.ref = "androidx-emoji2" }
 emoji2-bundled = { group = "androidx.emoji2", name = "emoji2-bundled", version.ref = "androidx-emoji2" }
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso-core" }
+espresso-intents = { group = "androidx.test.espresso", name = "espresso-intents", version.ref = "espresso-core" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebase-bom" }
 firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics" }
 florisboard = { group = "studio.lunabee.florisboard", name = "florisboard-library", version.ref = "florisboard-library" }
@@ -201,20 +210,24 @@ journeyappszxing = { group = "com.journeyapps", name = "zxing-android-embedded",
 junit4 = { group = "junit", name = "junit", version.ref = "junit4" }
 koin-core = { group = "io.insert-koin", name = "koin-core", version.ref = "koin" }
 kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
+kotlin-metadata-jvm = { group = "org.jetbrains.kotlin", name = "kotlin-metadata-jvm", version.ref = "kotlin" }
 kotlin-reflect = { group = "org.jetbrains.kotlin", name = "kotlin-reflect", version.ref = "kotlin" }
 kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
+kotlin-test-junit = { group = "org.jetbrains.kotlin", name = "kotlin-test-junit", version.ref = "kotlin" }
 kotlinx-collections-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version.ref = "kotlinx-collections-immutable" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android" }
 kotlinx-coroutines-bom = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-bom", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test" }
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinx-datetime" }
+kotlinx-io-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-io-core", version.ref = "kotlinx-io" }
 kotlinx-serialization-cbor = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-cbor", version.ref = "kotlinx-serialization" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 kotlinx-serialization-protobuf = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-protobuf", version.ref = "kotlinx-serialization" }
 ktor-client-android = { group = "io.ktor", name = "ktor-client-android", version.ref = "ktor" }
 ktor-client-content-negotiation = { group = "io.ktor", name = "ktor-client-content-negotiation", version.ref = "ktor" }
+ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
 ktor-client-logging = { group = "io.ktor", name = "ktor-client-logging", version.ref = "ktor" }
 ktor-client-mock = { group = "io.ktor", name = "ktor-client-mock", version.ref = "ktor" }
 ktor-serialization-kotlinx-json = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
@@ -223,14 +236,18 @@ lbcandroidtest = { group = "studio.lunabee.compose", name = "lbcandroidtest", ve
 lbccore = { group = "studio.lunabee.compose", name = "lbccore", version.ref = "lbccore" }
 lbcglance = { group = "studio.lunabee.compose", name = "lbcglance", version.ref = "lbcglance" }
 lbchaptic = { group = "studio.lunabee.compose", name = "lbchaptic", version.ref = "lbchaptic" }
-lbcore = { group = "studio.lunabee", name = "lbcore" }
-lbcore-compose = { group = "studio.lunabee", name = "lbcore-compose" }
+lbcore = { group = "studio.lunabee.core", name = "core" }
+lbcore-compose = { group = "studio.lunabee.core", name = "core-compose" }
+lbcpresenter = { group = "studio.lunabee.compose.presenter", name = "presenter", version.ref = "lbcpresenter" }
+lbcpresenter-hilt = { group = "studio.lunabee.compose.presenter", name = "presenter-hilt", version.ref = "lbcpresenter" }
+lbcpresenter-hilt-ksp = { group = "studio.lunabee.compose.presenter", name = "presenter-hilt-ksp", version.ref = "lbcpresenter-ksp" }
 lbctheme = { group = "studio.lunabee.compose", name = "lbctheme", version.ref = "lbctheme" }
-lbextensions = { group = "studio.lunabee", name = "lbextensions" }
-lbextensions-android = { group = "studio.lunabee", name = "lbextensions-android" }
-lbloading-hilt = { group = "studio.lunabee", name = "lbloading-hilt" }
-lblogger = { group = "studio.lunabee", name = "lblogger-kermit" }
-lblogger-crashlytics = { group = "studio.lunabee", name = "lblogger-kermit-crashlytics" }
+lbextensions = { group = "studio.lunabee.extension", name = "extension" }
+lbextensions-android = { group = "studio.lunabee.extension", name = "extension-android" }
+lbloading-hilt = { group = "studio.lunabee.loading", name = "loading-hilt" }
+lblogger = { group = "studio.lunabee.logger", name = "logger-kermit" }
+lblogger-crashlytics = { group = "studio.lunabee.logger", name = "logger-kermit-crashlytics" }
+lbmigration = { group = "studio.lunabee.migration", name = "migration-core" }
 lifecycle-livedata-core-ktx = { group = "androidx.lifecycle", name = "lifecycle-livedata-core-ktx", version.ref = "androidx-lifecycle" }
 lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-process", version.ref = "androidx-lifecycle" }
 lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
@@ -240,12 +257,12 @@ lint-checks = { group = "com.android.tools.lint", name = "lint-checks", version.
 lint-tests = { group = "com.android.tools.lint", name = "lint-tests", version.ref = "lint" }
 logback-classic = { group = "ch.qos.logback", name = "logback-classic", version.ref = "logback-classic" }
 lottie = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
-lunabee-bom = { group = "studio.lunabee", name = "lunabee-bom", version.ref = "lunabee-library" }
+lunabee-bom = { group = "studio.lunabee", name = "bom", version.ref = "lunabee-library" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 mockk-android = { group = "io.mockk", name = "mockk-android", version.ref = "mockk" }
 navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation-compose" }
 nbvcxz = { group = "me.gosimple", name = "nbvcxz", version.ref = "nbvcxz" }
-paging-common-ktx = { group = "androidx.paging", name = "paging-common-ktx", version.ref = "androidx-paging" }
+paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "androidx-paging" }
 paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "androidx-paging" }
 paging-runtime = { group = "androidx.paging", name = "paging-runtime", version.ref = "androidx-paging" }
 palette-ktx = { group = "androidx.palette", name = "palette-ktx", version.ref = "androidx-palette" }
@@ -262,6 +279,7 @@ robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "androidx-room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "androidx-room" }
 room-paging = { group = "androidx.room", name = "room-paging", version.ref = "androidx-room" }
+room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "androidx-room" }
 room-testing = { group = "androidx.room", name = "room-testing", version.ref = "androidx-room" }
 security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "androidx-security-crypto" }
 seismic = { group = "com.squareup", name = "seismic", version.ref = "seismic" }
@@ -269,11 +287,13 @@ skydoves-colorpicker = { group = "com.github.skydoves", name = "colorpicker-comp
 slf4j-simple = { group = "org.slf4j", name = "slf4j-simple", version.ref = "slf4j-simple" }
 slice-builders-ktx = { group = "androidx.slice", name = "slice-builders-ktx", version.ref = "androidx-slice-builders-ktx" }
 sqlcipher-android = { group = "net.zetetic", name = "sqlcipher-android", version.ref = "sqlcipher-android" }
+sqlite-bundled = { group = "androidx.sqlite", name = "sqlite-bundled", version.ref = "androidx-sqlite" }
 sqlite-ktx = { group = "androidx.sqlite", name = "sqlite-ktx", version.ref = "androidx-sqlite" }
 startup-runtime = { group = "androidx.startup", name = "startup-runtime", version.ref = "androidx-startup" }
 threeten-extra = { group = "org.threeten", name = "threeten-extra", version.ref = "threeten-extra" }
 tink-android = { group = "com.google.crypto.tink", name = "tink-android", version.ref = "tink-android" }
 tracing = { group = "androidx.tracing", name = "tracing", version.ref = "androidx-tracing" }
+wire-runtime = { group = "com.squareup.wire", name = "wire-runtime", version.ref = "wire" }
 work-runtime = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "androidx-work" }
 work-testing = { group = "androidx.work", name = "work-testing", version.ref = "androidx-work" }
 zoomable = { group = "net.engawapg.lib", name = "zoomable", version.ref = "zoomable" }

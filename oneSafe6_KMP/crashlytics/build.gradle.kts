@@ -25,6 +25,9 @@ kotlin {
     jvm()
     iosSimulatorArm64()
     iosArm64()
+    // Opt out of macosArm64: iosMain uses co.touchlab:crashkios (iOS-only) + studio.lunabee.logger:logger-kermit-crashlytics
+    // (no macosArm64 variant). No macOS Crashlytics target exists.
+    targets.removeAll { it.name == "macosArm64" }
 
     sourceSets {
 

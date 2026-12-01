@@ -23,14 +23,13 @@ import com.google.api.client.googleapis.extensions.android.gms.auth.UserRecovera
 import com.google.api.client.googleapis.json.GoogleJsonResponseException
 import com.google.api.client.googleapis.services.AbstractGoogleClientRequest
 import com.google.api.services.drive.Drive
-import com.lunabee.lbcore.model.LBFlowResult
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.core.model.LBFlowResult
+import studio.lunabee.logger.LBLogger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onStart
 import studio.lunabee.onesafe.error.OSDriveError
-import studio.lunabee.onesafe.jvm.get
 import java.io.IOException
 import java.io.InputStream
 import java.net.UnknownHostException
@@ -51,9 +50,13 @@ private fun <T> Flow<LBFlowResult<T>>.setupFlow(): Flow<LBFlowResult<T>> = onSta
             code = OSDriveError.Code.DRIVE_AUTHENTICATION_REQUIRED,
             cause = error,
         )
+
         is GoogleJsonResponseException -> error.toOSDriveError()
+
         is UnknownHostException -> OSDriveError.Code.DRIVE_NETWORK_FAILURE.get(cause = error)
+
         is IOException -> OSDriveError.Code.DRIVE_REQUEST_EXECUTION_FAILED.get(cause = error)
+
         else -> OSDriveError.Code.DRIVE_UNKNOWN_ERROR.get(cause = error, message = error.localizedMessage)
     }
 
@@ -69,6 +72,7 @@ private fun GoogleJsonResponseException.toOSDriveError(): OSDriveError {
             details.errors.firstOrNull()?.reason == "notFound" ->
             OSDriveError.Code.DRIVE_BACKUP_REMOTE_ID_NOT_FOUND
                 .get(cause = this)
+
         else -> OSDriveError.Code.DRIVE_REQUEST_EXECUTION_FAILED.get(cause = this, message = message)
     }
 }

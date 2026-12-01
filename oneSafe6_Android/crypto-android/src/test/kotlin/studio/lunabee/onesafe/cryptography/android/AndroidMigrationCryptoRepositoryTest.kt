@@ -27,7 +27,7 @@ import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import studio.lunabee.onesafe.jvm.toByteArray
+import studio.lunabee.onesafe.toByteArray
 import javax.inject.Inject
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

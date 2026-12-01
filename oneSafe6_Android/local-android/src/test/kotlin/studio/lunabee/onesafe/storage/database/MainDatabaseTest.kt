@@ -97,10 +97,12 @@ class MainDatabaseTest {
                         assertNull(value)
                         safeItemDao.insert(safeItem)
                     }
+
                     1 -> {
                         assertEquals(1.0, value?.position)
                         safeItemDao.update(safeItem.copy(position = 2.0).toRoomUpdateSafeItem())
                     }
+
                     2 -> assertEquals(2.0, value?.position)
                 }
                 lastIdx = index

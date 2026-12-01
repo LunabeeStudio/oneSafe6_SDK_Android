@@ -19,16 +19,16 @@
 
 package studio.lunabee.messaging.domain.model
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
 
 /**
  * Whole message already sent to be use in case of re-sending a message
  */
 class SentMessage(
-    val id: DoubleRatchetUUID,
-    val contactId: DoubleRatchetUUID,
+    val id: Uuid,
+    val contactId: Uuid,
     val encContent: ByteArray,
     val encCreatedAt: ByteArray,
     val order: Float,
-    val safeId: DoubleRatchetUUID,
+    val safeId: Uuid,
 )

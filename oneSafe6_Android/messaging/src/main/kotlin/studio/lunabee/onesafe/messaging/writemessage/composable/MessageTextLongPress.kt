@@ -21,14 +21,14 @@ package studio.lunabee.onesafe.messaging.writemessage.composable
 
 import androidx.compose.runtime.Composable
 import studio.lunabee.onesafe.messaging.writemessage.model.ConversationUiData
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 abstract class MessageTextLongPress {
     @Composable
     open fun Content(message: ConversationUiData.Message.Text) {
     }
 
-    abstract fun onLongClick(id: UUID)
+    abstract fun onLongClick(id: Uuid)
 
     fun enabled(type: ConversationUiData.MessageType): Boolean = when (type) {
         ConversationUiData.MessageType.Message -> true

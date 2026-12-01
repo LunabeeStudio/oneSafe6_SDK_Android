@@ -35,6 +35,15 @@ import studio.lunabee.messaging.repository.datasource.MessageQueueLocalDatasourc
 import studio.lunabee.messaging.repository.datasource.SentMessageLocalDatasource
 import studio.lunabee.onesafe.crashlytics.CrashlyticsHelper
 
+/**
+ * Entry point invoked from Swift (`KoinHelperKt.doInitKoin(...)` in `AppDelegate`).
+ *
+ * iOS consumes the KMP layer only for Bubbles + Messaging. The corresponding datasources stay
+ * Swift Realm-backed and are passed in from Swift. The Kotlin Room-backed equivalents shipped
+ * by `:oneSafe6_KMP:local-room` exist in the framework but are intentionally NOT wired here —
+ * see `roomLocalDataSourceModule` for the dormant module ready to be composed when macOS (or a
+ * future iOS storage migration) needs it.
+ */
 @Suppress("LongParameterList")
 fun initKoin(
     enqueuedMessageLocalDataSource: EnqueuedMessageLocalDataSource,

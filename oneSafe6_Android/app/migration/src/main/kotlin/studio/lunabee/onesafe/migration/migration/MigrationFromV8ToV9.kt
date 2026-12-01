@@ -19,13 +19,12 @@
 
 package studio.lunabee.onesafe.migration.migration
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.migration.LBMigration
 import studio.lunabee.onesafe.domain.repository.SupportOSRepository
 import studio.lunabee.onesafe.domain.usecase.support.ShouldAskForSupportUseCase
 import studio.lunabee.onesafe.migration.MigrationSafeData0
-import java.time.Clock
-import java.time.Instant
 import javax.inject.Inject
+import kotlin.time.Clock
 
 /**
  * Store support oS visibleSince date to now if already visible
@@ -34,11 +33,13 @@ class MigrationFromV8ToV9 @Inject constructor(
     private val shouldAskForSupportUseCase: ShouldAskForSupportUseCase,
     private val supportOSRepository: SupportOSRepository,
     private val clock: Clock,
-) : AppMigration0(8, 9) {
-    override suspend fun migrate(migrationSafeData: MigrationSafeData0): LBResult<Unit> {
+) : LBMigration<MigrationSafeData0> {
+    override val startVersion: Int = 8
+    override val endVersion: Int = 9
+
+    override suspend fun migrate(input: MigrationSafeData0) {
         if (shouldAskForSupportUseCase()) {
-            supportOSRepository.setVisibleSince(Instant.now(clock))
+            supportOSRepository.setVisibleSince(clock.now())
         }
-        return LBResult.Success(Unit)
     }
 }

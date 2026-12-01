@@ -46,5 +46,9 @@ data class OSAppError(
         IMAGE_CAPTURED_NOT_FOUND("Failed to retrieve the captured file"),
         CAMERA_SETUP_FAILED("Failed to setup camera"),
         EXPORT_UNKNOWN_ID("Unable to observe the running work, id is unknown"),
+        ;
+
+        override fun get(message: String?, cause: Throwable?): OSAppError =
+            OSAppError(this, message ?: this.message, cause)
     }
 }

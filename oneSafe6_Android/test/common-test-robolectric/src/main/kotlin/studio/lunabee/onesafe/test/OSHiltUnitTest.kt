@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
 @Config(
     application = HiltTestApplication::class,
 )
-abstract class OSHiltUnitTest : OSHiltTest() {
+abstract class OSHiltUnitTest : OSHiltTest(), OSTestResources {
     /**
      * @see [InjectComponentActivityRule]
      */

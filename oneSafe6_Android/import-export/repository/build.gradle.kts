@@ -29,10 +29,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.lbcore)
 
-    implementation(projects.commonJvm)
-    implementation(projects.importExportDomain)
     implementation(projects.oneSafe6KMP.bubblesDomain)
     implementation(projects.oneSafe6KMP.error)
+    implementation(projects.oneSafe6KMP.importExportDomain)
     implementation(projects.oneSafe6KMP.messagingDomain)
     implementation(projects.oneSafe6KMP.messagingRepository)
 }

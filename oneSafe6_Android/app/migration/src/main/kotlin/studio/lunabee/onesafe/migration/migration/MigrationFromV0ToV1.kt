@@ -19,16 +19,18 @@
 
 package studio.lunabee.onesafe.migration.migration
 
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.migration.LBMigration
+import studio.lunabee.logger.LBLogger
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import studio.lunabee.onesafe.cryptography.android.DatastoreEngine
 import studio.lunabee.onesafe.cryptography.android.qualifier.DataStoreType
 import studio.lunabee.onesafe.cryptography.android.qualifier.DatastoreEngineProvider
+import studio.lunabee.onesafe.domain.repository.SafeRepository
 import studio.lunabee.onesafe.error.OSCryptoError
 import studio.lunabee.onesafe.error.OSError
 import studio.lunabee.onesafe.error.OSMigrationError
+import studio.lunabee.onesafe.migration.MigrationConstant
 import studio.lunabee.onesafe.migration.MigrationSafeData0
 import studio.lunabee.onesafe.migration.utils.MigrationCryptoV0UseCase
 import studio.lunabee.onesafe.migration.utils.MigrationCryptoV1UseCase
@@ -44,7 +46,7 @@ private val logger = LBLogger.get<MigrationFromV0ToV1>()
  * Username removal
  *   • Re-encrypt item keys
  *   • Re-encrypt index word entries
- *   • Re-encrypt the master key test string
+ *   • Re-encrypt the master key test string (datastore and safe row)
  *   • Re-encrypt index key
  *   • Remove username from datastore
  */
@@ -55,17 +57,21 @@ class MigrationFromV0ToV1 @Inject constructor(
     private val safeItemKeyDao: SafeItemKeyDao,
     private val indexWordEntryDao: IndexWordEntryDao,
     private val migrationGetSafeIdBeforeV14UseCase: MigrationGetSafeIdBeforeV14UseCase,
-) : AppMigration0(0, 1) {
-    override suspend fun migrate(migrationSafeData: MigrationSafeData0): LBResult<Unit> = OSError.runCatching(
+    private val safeRepository: SafeRepository,
+) : LBMigration<MigrationSafeData0> {
+    override val startVersion: Int = 0
+    override val endVersion: Int = 1
+
+    override suspend fun migrate(input: MigrationSafeData0): Unit = OSError.runCatching(
         mapErr = {
             OSMigrationError(OSMigrationError.Code.USERNAME_REMOVAL_FAIL, cause = it)
         },
     ) {
-        val masterKey = migrationSafeData.masterKey
+        val masterKey = input.masterKey
         val safeId = migrationGetSafeIdBeforeV14UseCase()
-        val username = dataStoreEngine.retrieveValue(DatastoreUsername).firstOrNull()
+        val username = dataStoreEngine.retrieveValue(MigrationConstant.DatastoreUsernameV0).firstOrNull()
         if (username != null) {
-            val encMasterKeyTest = dataStoreEngine.retrieveValue(DatastoreMasterKeyTest).firstOrNull()
+            val encMasterKeyTest = dataStoreEngine.retrieveValue(MigrationConstant.DatastoreMasterKeyTestV0).firstOrNull()
                 ?: throw OSCryptoError(OSCryptoError.Code.MASTER_KEY_NOT_GENERATED)
 
             val plainMasterKeyTest = try {
@@ -87,7 +93,7 @@ class MigrationFromV0ToV1 @Inject constructor(
                 val migratedEncMasterKeyTest = migrationCryptoV1UseCase
                     .encrypt(MasterKeyTestValue.encodeToByteArray(), masterKey)
 
-                val encIndexKey = dataStoreEngine.retrieveValue(DatastoreSearchIndexKey).firstOrNull()
+                val encIndexKey = dataStoreEngine.retrieveValue(MigrationConstant.DatastoreSearchIndexKeyV0).firstOrNull()
                     ?: throw OSCryptoError(OSCryptoError.Code.MASTER_KEY_NOT_GENERATED)
                 val indexKey = migrationCryptoV0UseCase.decrypt(encIndexKey, masterKey, username)
                 val migratedEncIndexKey = migrationCryptoV1UseCase.encrypt(indexKey, masterKey)
@@ -107,11 +113,14 @@ class MigrationFromV0ToV1 @Inject constructor(
                 // Update index word entries
                 indexWordEntryDao.update(roomIndexWorldEntries)
                 // Update key test value
-                dataStoreEngine.insertValue(DatastoreMasterKeyTest, migratedEncMasterKeyTest)
+                dataStoreEngine.insertValue(MigrationConstant.DatastoreMasterKeyTestV0, migratedEncMasterKeyTest)
+                // Update key test value of the safe row (copied from the datastore by the DB migration 12 to 13)
+                safeRepository.getSafeCrypto(safeId)?.let { safeRepository.updateSafeCrypto(it.copy(encTest = migratedEncMasterKeyTest)) }
+                input.encTest = migratedEncMasterKeyTest
                 // Update index key
-                dataStoreEngine.insertValue(DatastoreSearchIndexKey, migratedEncIndexKey)
+                dataStoreEngine.insertValue(MigrationConstant.DatastoreSearchIndexKeyV0, migratedEncIndexKey)
                 // Clear username
-                dataStoreEngine.removeValue(DatastoreUsername)
+                dataStoreEngine.removeValue(MigrationConstant.DatastoreUsernameV0)
             } else {
                 throw OSCryptoError(
                     OSCryptoError.Code.MASTER_KEY_WRONG_PASSWORD,
@@ -119,13 +128,10 @@ class MigrationFromV0ToV1 @Inject constructor(
                 )
             }
         }
-    }
+    }.getOrThrow()
 
     companion object {
         // Copy of AndroidMainCryptoRepository to fix values as of v0
-        private const val DatastoreUsername = "792bb428-b9bd-45bd-9a10-5d68de628b61"
-        private const val DatastoreMasterKeyTest = "f9e3fa44-2f54-4246-8ba6-2784a18b63ea"
         private const val MasterKeyTestValue = "44c5dac9-17ba-4690-9275-c7471b2e0582"
-        private const val DatastoreSearchIndexKey = "f0ab7671-5314-41dc-9f57-3c689180ab33"
     }
 }

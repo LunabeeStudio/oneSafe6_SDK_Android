@@ -19,7 +19,9 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
+import kotlin.uuid.Uuid
+
+import studio.lunabee.core.model.LBResult
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.TestResult
@@ -29,7 +31,6 @@ import studio.lunabee.bubbles.domain.model.contactkey.ContactSharedKey
 import studio.lunabee.bubbles.domain.repository.ContactRepository
 import studio.lunabee.doubleratchet.model.Conversation
 import studio.lunabee.doubleratchet.model.DRChainKey
-import studio.lunabee.doubleratchet.model.createRandomUUID
 import studio.lunabee.messaging.domain.bubblesAssertFailure
 import studio.lunabee.messaging.domain.bubblesAssertSuccess
 import studio.lunabee.messaging.domain.model.ConversationState
@@ -151,9 +152,9 @@ class GetConversationStateUseCaseTest {
             encSharedKey = ContactSharedKey(byteArrayOf()),
             updatedAt = Clock.System.now(),
             encSharingMode = byteArrayOf(),
-            sharedConversationId = createRandomUUID(),
+            sharedConversationId = Uuid.random(),
             consultedAt = Clock.System.now(),
-            safeId = createRandomUUID(),
+            safeId = Uuid.random(),
             encResetConversationDate = byteArrayOf(),
         )
         val actualRes = getConversationStateUseCase(testUUID.first())

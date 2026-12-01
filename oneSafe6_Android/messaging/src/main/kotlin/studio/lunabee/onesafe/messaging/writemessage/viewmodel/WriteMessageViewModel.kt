@@ -28,9 +28,6 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.insertSeparators
 import androidx.paging.map
-import com.lunabee.lbcore.model.LBFlowResult
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lbloading.LoadingManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -52,8 +49,10 @@ import studio.lunabee.bubbles.domain.repository.ContactRepository
 import studio.lunabee.bubbles.domain.usecase.ContactLocalDecryptUseCase
 import studio.lunabee.bubbles.domain.usecase.GetContactUseCase
 import studio.lunabee.compose.core.LbcTextSpec
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import studio.lunabee.core.model.LBFlowResult
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.doubleratchet.model.SendMessageData
+import studio.lunabee.loading.LoadingManager
 import studio.lunabee.messaging.domain.model.ConversationState
 import studio.lunabee.messaging.domain.model.DecryptResult
 import studio.lunabee.messaging.domain.model.PlainMessageData
@@ -100,14 +99,12 @@ import studio.lunabee.onesafe.messaging.writemessage.model.WriteConversationStat
 import studio.lunabee.onesafe.messaging.writemessage.screen.WriteMessageUiState
 import studio.lunabee.onesafe.ui.extensions.toColor
 import java.io.File
-import java.time.Clock
-import java.time.Instant
 import javax.inject.Inject
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.random.Random
-import kotlin.time.toJavaInstant
-import kotlin.time.toKotlinInstant
+import kotlin.time.Clock
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -150,16 +147,16 @@ class WriteMessageViewModel @Inject constructor(
         }
     }
 
-    val contactId: StateFlow<DoubleRatchetUUID?> = savedStateHandle
+    val contactId: StateFlow<Uuid?> = savedStateHandle
         .getStateFlow(
             WriteMessageDestination.ContactIdArg,
             savedStateHandle.get<String>(WriteMessageDestination.ContactIdArg),
         ).map {
-            it?.let { DoubleRatchetUUID.fromString(it) }
+            it?.let { Uuid.parse(it) }
         }.stateIn(
             viewModelScope,
             CommonUiConstants.Flow.DefaultSharingStarted,
-            savedStateHandle.get<String>(WriteMessageDestination.ContactIdArg)?.let { DoubleRatchetUUID.fromString(it) },
+            savedStateHandle.get<String>(WriteMessageDestination.ContactIdArg)?.let { Uuid.parse(it) },
         )
 
     private val contactFlow = savedStateHandle
@@ -167,7 +164,7 @@ class WriteMessageViewModel @Inject constructor(
             WriteMessageDestination.ContactIdArg,
             savedStateHandle.get<String>(WriteMessageDestination.ContactIdArg),
         ).flatMapLatest { contactId ->
-            val uuid = DoubleRatchetUUID.fromString(contactId.orEmpty())
+            val uuid = Uuid.parse(contactId.orEmpty())
             this.contactId.value?.let { getContactUseCase.flow(uuid).distinctUntilChanged() } ?: flowOf(null)
         }
 
@@ -198,6 +195,7 @@ class WriteMessageViewModel @Inject constructor(
                         conversationState = WriteConversationState.Ready, // default to ready to show the default UI
                         isCorrupted = true,
                     )
+
                     is LBResult.Success -> {
                         WriteContactInfo(
                             id = conversationId,
@@ -205,7 +203,9 @@ class WriteMessageViewModel @Inject constructor(
                             messageSharingMode = sharingMode,
                             conversationState = when (conversationState.successData) {
                                 ConversationState.Reset -> WriteConversationState.Reset
+
                                 ConversationState.WaitingForReply -> WriteConversationState.WaitingForReply
+
                                 ConversationState.Running,
                                 ConversationState.FullySetup,
                                 ConversationState.WaitingForFirstMessage,
@@ -228,9 +228,12 @@ class WriteMessageViewModel @Inject constructor(
     ) { plainMessage, isPreviewEnabled ->
         val preview = when {
             !isPreviewEnabled -> null
+
             plainMessage.text.isEmpty() -> ""
+
             plainMessage.text == (uiState.value as? WriteMessageUiState.Data)?.message?.plainMessage?.text ->
                 (uiState.value as WriteMessageUiState.Data).message.preview
+
             else -> generatePreview()
         }
         BubblesWritingMessage(plainMessage = plainMessage, preview = preview)
@@ -262,7 +265,7 @@ class WriteMessageViewModel @Inject constructor(
     private val _dialogState = MutableStateFlow<DialogState?>(null)
     val dialogState: StateFlow<DialogState?> get() = _dialogState.asStateFlow()
 
-    private var lastMessageChange = Instant.now(clock)
+    private var lastMessageChange = clock.now()
 
     fun resetSnackbarState() {
         _snackbarState.value = null
@@ -272,7 +275,7 @@ class WriteMessageViewModel @Inject constructor(
     val conversation: Flow<PagingData<ConversationUiData>> =
         savedStateHandle
             .getStateFlow<String?>(WriteMessageDestination.ContactIdArg, null)
-            .map { it?.let { DoubleRatchetUUID.fromString(it) } }
+            .map { it?.let { Uuid.parse(it) } }
             .filterNotNull()
             .flatMapLatest { contactId ->
                 messagePagingRepository.getAllPaged(
@@ -282,7 +285,7 @@ class WriteMessageViewModel @Inject constructor(
             }.map { pagingData ->
                 contactId.value?.let { contactId ->
                     messageRepository.markMessagesAsRead(contactId)
-                    contactRepository.updateContactConsultedAt(contactId, Instant.now(clock).toKotlinInstant())
+                    contactRepository.updateContactConsultedAt(contactId, clock.now())
                 }
                 pagingData
                     .map { message ->
@@ -293,17 +296,19 @@ class WriteMessageViewModel @Inject constructor(
                                     id = message.id,
                                     text = LbcTextSpec.StringResource(OSString.bubbles_acceptedInvitation),
                                     direction = message.direction,
-                                    date = plainMessageData.sentAt.data?.toJavaInstant(),
+                                    date = plainMessageData.sentAt.data,
                                     channelName = plainMessageData.channel?.data,
                                     type = ConversationUiData.MessageType.Invitation,
                                     hasCorruptedData = plainMessageData.hasCorruptedData,
                                 )
                             }
+
                             is PlainMessageData.Default -> {
                                 val text = when (val plainContent: LBResult<String> = plainMessageData.content) {
                                     is LBResult.Failure -> {
                                         LbcTextSpec.StringResource(OSString.bubbles_writeMessageScreen_corruptedMessage)
                                     }
+
                                     is LBResult.Success -> {
                                         LbcTextSpec.Raw(plainContent.successData)
                                     }
@@ -312,14 +317,15 @@ class WriteMessageViewModel @Inject constructor(
                                     id = message.id,
                                     text = text,
                                     direction = message.direction,
-                                    date = plainMessageData.sentAt.data?.toJavaInstant(),
+                                    date = plainMessageData.sentAt.data,
                                     channelName = plainMessageData.channel?.data,
                                     type = ConversationUiData.MessageType.Message,
                                     hasCorruptedData = plainMessageData.hasCorruptedData,
                                 )
                             }
+
                             is PlainMessageData.SafeItem -> {
-                                val item = plainMessageData.itemId?.uuid?.let {
+                                val item = plainMessageData.itemId?.let {
                                     secureGetItemUseCase
                                         .withIdentifier(it)
                                         .firstOrNull()
@@ -341,7 +347,7 @@ class WriteMessageViewModel @Inject constructor(
                                 ConversationUiData.Message.SafeItem(
                                     id = message.id,
                                     direction = message.direction,
-                                    date = plainMessageData.sentAt.data?.toJavaInstant(),
+                                    date = plainMessageData.sentAt.data,
                                     channelName = plainMessageData.channel?.data,
                                     icon = illustration,
                                     name = itemNameProvider,
@@ -349,8 +355,9 @@ class WriteMessageViewModel @Inject constructor(
                                     itemId = item?.id,
                                 )
                             }
+
                             is PlainMessageData.ResetConversation -> ConversationUiData.ResetConversation(
-                                date = plainMessageData.sentAt.data?.toJavaInstant(),
+                                date = plainMessageData.sentAt.data,
                             )
                         }
                     }.insertSeparators { before, after ->
@@ -373,6 +380,7 @@ class WriteMessageViewModel @Inject constructor(
             is LBResult.Success -> {
                 getSentMessageData(content, messageDataRes.successData, contactId)
             }
+
             is LBResult.Failure -> {
                 displayErrorDialog(messageDataRes.throwable)
                 null
@@ -384,13 +392,13 @@ class WriteMessageViewModel @Inject constructor(
     private suspend fun getSentMessageData(
         content: String,
         messageData: SendMessageData,
-        contactId: DoubleRatchetUUID,
+        contactId: Uuid,
     ): SentMessageData? {
-        lastMessageChange = Instant.now(clock)
+        lastMessageChange = clock.now()
         val encMessageRes: LBResult<ByteArray> = encryptMessageUseCase(
             plainMessage = content,
             contactId = (uiState.value as WriteMessageUiState.Data).contactId,
-            sentAt = lastMessageChange.toKotlinInstant(),
+            sentAt = lastMessageChange,
             sendMessageData = messageData,
         )
         return when (encMessageRes) {
@@ -398,6 +406,7 @@ class WriteMessageViewModel @Inject constructor(
                 displayErrorDialog(encMessageRes.throwable)
                 null
             }
+
             is LBResult.Success -> {
                 SentMessageData(
                     encMessage = Base64.encode(encMessageRes.successData),
@@ -416,17 +425,18 @@ class WriteMessageViewModel @Inject constructor(
                 plainMessage = SharedMessage(
                     content = sentMessageData.plainMessage,
                     recipientId = sentMessageData.contactId,
-                    date = lastMessageChange.toKotlinInstant(),
+                    date = lastMessageChange,
                 ),
                 messageString = Base64.decode(sentMessageData.encMessage),
                 contactId = sentMessageData.contactId,
-                createdAt = sentMessageData.createdAt.toKotlinInstant(),
+                createdAt = sentMessageData.createdAt,
                 channel = channelRepository.channel,
             )
             when (result) {
                 is LBResult.Failure -> {
                     displayErrorDialog(result.throwable)
                 }
+
                 is LBResult.Success -> {
                     onPlainMessageChange(TextFieldValue())
                 }
@@ -435,11 +445,12 @@ class WriteMessageViewModel @Inject constructor(
     }
 
     @OptIn(ExperimentalEncodingApi::class)
-    suspend fun getSentMessage(sentMessageId: DoubleRatchetUUID): String? {
+    suspend fun getSentMessage(sentMessageId: Uuid): String? {
         val encMessage = sentMessageRepository.getSentMessage(sentMessageId)
         val result = encMessage?.let { contactLocalDecryptUseCase(encMessage.encContent, contactId.value!!, ByteArray::class) }
         return when (result) {
             is LBResult.Success -> result.data?.let { Base64.encode(it) }
+
             else -> {
                 displayTooOldMessageDialog()
                 null
@@ -447,7 +458,7 @@ class WriteMessageViewModel @Inject constructor(
         }
     }
 
-    fun deleteMessage(messageId: DoubleRatchetUUID) {
+    fun deleteMessage(messageId: Uuid) {
         _dialogState.value = object : DialogState {
             override val message: LbcTextSpec = LbcTextSpec
                 .StringResource(OSString.bubbles_writeMessageScreen_deleteMessage_message)
@@ -557,10 +568,12 @@ class WriteMessageViewModel @Inject constructor(
                 ).first { it !is LBFlowResult.Loading }
                 when (archiveResult) {
                     is LBFlowResult.Loading -> null
+
                     is LBFlowResult.Failure -> {
                         displayErrorDialog(archiveResult.throwable)
                         null
                     }
+
                     is LBFlowResult.Success -> archiveResult.successData
                 }
             }

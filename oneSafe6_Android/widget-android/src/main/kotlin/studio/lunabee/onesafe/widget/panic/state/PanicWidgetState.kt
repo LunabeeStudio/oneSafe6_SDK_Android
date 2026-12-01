@@ -32,10 +32,12 @@ internal data class PanicWidgetState(
                 isEnabled = false,
                 isLoading = false,
             )
+
             PanicWidgetWorkerState.Loading -> PanicWidgetState(
                 isEnabled = true,
                 isLoading = true,
             )
+
             PanicWidgetWorkerState.Idle -> PanicWidgetState(
                 isEnabled = true,
                 isLoading = false,

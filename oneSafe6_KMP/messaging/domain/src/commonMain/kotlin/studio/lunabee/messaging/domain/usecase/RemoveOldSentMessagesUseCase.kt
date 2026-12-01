@@ -19,10 +19,9 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.core.model.LBResult
+import studio.lunabee.logger.LBLogger
 import studio.lunabee.bubbles.domain.usecase.ContactLocalDecryptUseCase
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.model.SentMessage
 import studio.lunabee.messaging.domain.repository.MessagingSettingsRepository
 import studio.lunabee.messaging.domain.repository.SentMessageRepository
@@ -33,6 +32,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 private val logger = LBLogger.get<RemoveOldSentMessagesUseCase>()
 
@@ -43,7 +43,7 @@ class RemoveOldSentMessagesUseCase @Inject constructor(
     private val clock: Clock,
 ) {
 
-    suspend operator fun invoke(safeId: DoubleRatchetUUID): LBResult<Unit> = OSError.runCatching(logger) {
+    suspend operator fun invoke(safeId: Uuid): LBResult<Unit> = OSError.runCatching(logger) {
         var oldestSentMessage: SentMessage? = sentMessageRepository.getOldestSentMessage(safeId)
         val sentMessageTimeToLive: Duration = messagingSettingsRepository
             .bubblesResendMessageDelayInMillis(safeId)
@@ -62,6 +62,7 @@ class RemoveOldSentMessagesUseCase @Inject constructor(
                         delete(oldestSentMessage, safeId)
                     }
                 }
+
                 is LBResult.Success -> {
                     val messageAge = clock.now() - createdAtRes.successData
                     if (messageAge > sentMessageTimeToLive) {
@@ -74,7 +75,7 @@ class RemoveOldSentMessagesUseCase @Inject constructor(
         }
     }
 
-    private suspend fun delete(actualSentMessage: SentMessage, safeId: DoubleRatchetUUID): SentMessage? {
+    private suspend fun delete(actualSentMessage: SentMessage, safeId: Uuid): SentMessage? {
         sentMessageRepository.deleteSentMessage(actualSentMessage.id)
         return sentMessageRepository.getOldestSentMessage(safeId)
     }

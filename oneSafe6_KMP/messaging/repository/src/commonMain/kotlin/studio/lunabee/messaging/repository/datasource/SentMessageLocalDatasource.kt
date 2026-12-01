@@ -19,15 +19,16 @@
 
 package studio.lunabee.messaging.repository.datasource
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
+
 import studio.lunabee.messaging.domain.model.SentMessage
 
 interface SentMessageLocalDatasource {
     suspend fun saveSentMessage(sentMessage: SentMessage)
 
-    suspend fun getSentMessage(id: DoubleRatchetUUID): SentMessage?
+    suspend fun getSentMessage(id: Uuid): SentMessage?
 
-    suspend fun deleteSentMessage(id: DoubleRatchetUUID)
+    suspend fun deleteSentMessage(id: Uuid)
 
-    suspend fun getOldestSentMessage(safeId: DoubleRatchetUUID): SentMessage?
+    suspend fun getOldestSentMessage(safeId: Uuid): SentMessage?
 }

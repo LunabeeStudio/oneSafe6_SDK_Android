@@ -40,7 +40,7 @@ import studio.lunabee.compose.foundation.haptic.rememberLbcHapticFeedback
 import studio.lunabee.onesafe.atom.text.OSText
 import studio.lunabee.onesafe.bubbles.ui.model.BubblesConversationInfo
 import studio.lunabee.onesafe.bubbles.ui.model.ConversationSubtitle
-import studio.lunabee.onesafe.commonui.EmojiNameProvider
+import studio.lunabee.onesafe.commonui.OSItemIllustrationHelper
 import studio.lunabee.onesafe.commonui.OSString
 import studio.lunabee.onesafe.model.OSHapticEffect
 import studio.lunabee.onesafe.model.OSItemIllustration
@@ -52,7 +52,7 @@ import studio.lunabee.onesafe.ui.theme.LocalColorPalette
 class ConversationCardContent(
     private val conversationInfo: BubblesConversationInfo,
     private val onClick: () -> Unit,
-    override val key: Any = conversationInfo.id.uuid,
+    override val key: Any = conversationInfo.id,
 ) : OSLazyCardContent.Item {
     override val contentType: Any = "ContactItem"
 
@@ -61,11 +61,7 @@ class ConversationCardContent(
         val hapticFeedback = rememberLbcHapticFeedback()
         val nameProvider = conversationInfo.nameProvider
         ConversationRow(
-            osItemIllustration = if (nameProvider is EmojiNameProvider) {
-                OSItemIllustration.Emoji(nameProvider.placeholderName, null)
-            } else {
-                OSItemIllustration.Text(nameProvider.placeholderName, null)
-            },
+            osItemIllustration = OSItemIllustrationHelper.get(nameProvider),
             label = nameProvider.name,
             paddingValues = padding,
             onClick = {
@@ -74,10 +70,12 @@ class ConversationCardContent(
             },
             subtitle = when (conversationInfo.subtitle) {
                 is ConversationSubtitle.Message -> conversationInfo.subtitle.content
+
                 ConversationSubtitle.NotReady -> LbcTextSpec.StringResource(
                     OSString.bubbles_conversationScreen_waitingForResponse,
                     conversationInfo.nameProvider.name,
                 )
+
                 null -> null
             },
             itemSubtitleMaxLine = when (conversationInfo.subtitle) {

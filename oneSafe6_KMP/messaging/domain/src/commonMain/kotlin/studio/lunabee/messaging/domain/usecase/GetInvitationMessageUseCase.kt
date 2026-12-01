@@ -19,17 +19,17 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.encodeToByteArray
 import kotlinx.serialization.protobuf.ProtoBuf
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.doubleratchet.storage.DoubleRatchetLocalDatasource
 import studio.lunabee.messaging.domain.model.proto.ProtoInvitationMessage
 import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.error.BubblesDomainError
 import studio.lunabee.onesafe.error.BubblesMessagingError
 import studio.lunabee.onesafe.error.OSError
+import kotlin.uuid.Uuid
 
 class GetInvitationMessageUseCase @Inject constructor(
     private val doubleRatchetLocalDatasource: DoubleRatchetLocalDatasource,
@@ -37,7 +37,7 @@ class GetInvitationMessageUseCase @Inject constructor(
 ) {
 
     @OptIn(ExperimentalSerializationApi::class)
-    suspend operator fun invoke(contactId: DoubleRatchetUUID): LBResult<ByteArray> = OSError.runCatching {
+    suspend operator fun invoke(contactId: Uuid): LBResult<ByteArray> = OSError.runCatching {
         val handShakeData = getHandShakeDataUseCase(conversationLocalId = contactId).getOrThrow()
             ?: throw BubblesMessagingError(BubblesMessagingError.Code.HANDSHAKE_DATA_NOT_FOUND)
         val conversation = doubleRatchetLocalDatasource.getConversation(contactId)
@@ -45,8 +45,8 @@ class GetInvitationMessageUseCase @Inject constructor(
         val invitationProto = ProtoInvitationMessage(
             doubleRatchetPublicKey = conversation.personalKeyPair.publicKey.value,
             oneSafePublicKey = handShakeData.oneSafePublicKey ?: byteArrayOf(),
-            conversationId = handShakeData.conversationSharedId.uuidString(),
-            recipientId = handShakeData.conversationLocalId.uuidString(),
+            conversationId = handShakeData.conversationSharedId.toHexDashString(),
+            recipientId = handShakeData.conversationLocalId.toHexDashString(),
         )
         ProtoBuf.encodeToByteArray(invitationProto)
     }

@@ -28,7 +28,9 @@ suspend fun <Value : Any> PagingSource<Int, Value>.data(loadSize: Int = 10): Lis
             loadResult.throwable.printStackTrace()
             error(loadResult.throwable)
         }
+
         is PagingSource.LoadResult.Invalid -> error(loadResult)
+
         is PagingSource.LoadResult.Page -> loadResult.data
     }
 }

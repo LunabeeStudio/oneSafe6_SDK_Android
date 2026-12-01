@@ -21,7 +21,7 @@ package studio.lunabee.onesafe.ime
 
 import android.content.ClipboardManager
 import android.content.Context
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableSharedFlow

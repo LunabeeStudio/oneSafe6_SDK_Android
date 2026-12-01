@@ -19,13 +19,14 @@
 
 package studio.lunabee.onesafe.bubbles.ui.model
 
-import com.lunabee.lbcore.model.LBResult
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
+
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.messaging.domain.model.ConversationState
-import java.time.Instant
+import kotlin.time.Instant
 
 data class BubbleContactInfo(
-    val id: DoubleRatchetUUID,
+    val id: Uuid,
     val conversationState: LBResult<ConversationState>,
     val isConversationReady: Boolean,
     val plainName: LBResult<String>,

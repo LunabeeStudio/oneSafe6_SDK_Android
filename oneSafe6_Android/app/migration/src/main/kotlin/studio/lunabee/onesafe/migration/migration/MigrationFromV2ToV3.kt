@@ -23,7 +23,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.migration.LBMigration
 import studio.lunabee.onesafe.error.OSError
 import studio.lunabee.onesafe.migration.MigrationSafeData0
 import javax.inject.Inject
@@ -33,10 +33,15 @@ import javax.inject.Inject
  */
 class MigrationFromV2ToV3 @Inject constructor(
     private val dataStore: DataStore<Preferences>,
-) : AppMigration0(2, 3) {
-    override suspend fun migrate(migrationSafeData: MigrationSafeData0): LBResult<Unit> = OSError.runCatching {
-        dataStore.edit {
-            it.remove(booleanPreferencesKey("ebb8bf03-8323-4190-8256-2023b11aab77"))
-        }
+) : LBMigration<MigrationSafeData0> {
+    override val startVersion: Int = 2
+    override val endVersion: Int = 3
+
+    override suspend fun migrate(input: MigrationSafeData0) {
+        OSError.runCatching {
+            dataStore.edit {
+                it.remove(booleanPreferencesKey("ebb8bf03-8323-4190-8256-2023b11aab77"))
+            }
+        }.getOrThrow()
     }
 }

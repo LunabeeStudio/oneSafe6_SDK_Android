@@ -21,6 +21,7 @@ import org.gradle.api.JavaVersion
 
 object ProjectConfig {
     const val LibraryUrl: String = "https://github.com/LunabeeStudio/oneSafe6_SDK_Android"
+    const val LibrarySsh: String = "git@github.com:LunabeeStudio/oneSafe6_SDK_Android"
     const val GroupId: String = "studio.lunabee.onesafe"
 
     val JdkVersion: JavaVersion = JavaVersion.VERSION_21

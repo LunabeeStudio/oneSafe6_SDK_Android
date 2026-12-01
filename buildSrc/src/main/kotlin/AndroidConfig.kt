@@ -19,8 +19,9 @@
 
 object AndroidConfig {
     private const val VersionCode: Int = 9999
-    private const val VersionName: String = "6.4.9.2"
-    const val CompileSdk: Int = 36
+    private const val VersionName: String = "6.4.10.0"
+    const val CompileSdk: Int = 37
+    const val CompileSdkMinor: Int = 2
     const val TargetSdk: Int = CompileSdk
     const val MinAppSdk: Int = 24
     const val MinLibSdk: Int = 23

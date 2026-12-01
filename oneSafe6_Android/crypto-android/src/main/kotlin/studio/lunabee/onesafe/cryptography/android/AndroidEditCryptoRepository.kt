@@ -22,14 +22,14 @@ package studio.lunabee.onesafe.cryptography.android
 import studio.lunabee.onesafe.domain.model.crypto.NewSafeCrypto
 import studio.lunabee.onesafe.domain.model.safe.SafeId
 import studio.lunabee.onesafe.domain.model.safeitem.SafeItemKey
+import studio.lunabee.onesafe.domain.repository.BiometricCryptoRepository
 import studio.lunabee.onesafe.domain.repository.EditCryptoRepository
 import studio.lunabee.onesafe.domain.repository.MainCryptoRepository
 import studio.lunabee.onesafe.domain.repository.SafeRepository
 import studio.lunabee.onesafe.domain.utils.SaltProvider
 import studio.lunabee.onesafe.error.OSCryptoError
-import studio.lunabee.onesafe.jvm.use
-import studio.lunabee.onesafe.randomize
 import studio.lunabee.onesafe.use
+import studio.lunabee.onesafe.randomize
 import javax.crypto.Cipher
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -39,6 +39,7 @@ class AndroidEditCryptoRepository @Inject constructor(
     private val saltProvider: SaltProvider,
     private val hashEngine: PasswordHashEngine,
     private val mainCryptoRepository: MainCryptoRepository,
+    private val biometricCryptoRepository: BiometricCryptoRepository,
     private val safeRepository: SafeRepository,
     private val cryptoEngine: CryptoEngine,
 ) : EditCryptoRepository {
@@ -72,9 +73,9 @@ class AndroidEditCryptoRepository @Inject constructor(
         val key = this.key ?: throw OSCryptoError(OSCryptoError.Code.ONBOARDING_KEY_NOT_LOADED)
 
         if (overrideSafeId != null) {
-            mainCryptoRepository.regenerateAndOverrideLoadedCrypto(key, salt, biometricCipher)
+            biometricCryptoRepository.regenerateAndOverrideLoadedCrypto(key, salt, biometricCipher)
         } else {
-            mainCryptoRepository.generateCrypto(key, salt, biometricCipher)
+            biometricCryptoRepository.generateCrypto(key, salt, biometricCipher)
         }
     } finally {
         this.key?.randomize()

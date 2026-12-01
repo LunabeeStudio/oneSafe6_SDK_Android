@@ -35,7 +35,7 @@ dependencies {
     implementation(libs.mockk)
     api(libs.threeten.extra)
 
-    implementation(projects.domainJvm)
-    implementation(projects.importExportDomain)
+    implementation(projects.oneSafe6KMP.domain)
     implementation(projects.oneSafe6KMP.error)
+    implementation(projects.oneSafe6KMP.importExportDomain)
 }

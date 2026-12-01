@@ -19,7 +19,7 @@
 
 package studio.lunabee.onesafe.cryptography.android
 
-import studio.lunabee.onesafe.jvm.toByteArray
+import studio.lunabee.onesafe.toByteArray
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 

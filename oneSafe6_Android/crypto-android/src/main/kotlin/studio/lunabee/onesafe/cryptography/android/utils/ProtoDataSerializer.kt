@@ -20,24 +20,24 @@
 package studio.lunabee.onesafe.cryptography.android.utils
 
 import androidx.datastore.core.Serializer
-import com.google.protobuf.InvalidProtocolBufferException
 import studio.lunabee.onesafe.cryptography.android.ProtoData
 import studio.lunabee.onesafe.error.OSCryptoError
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 
 object ProtoDataSerializer : Serializer<ProtoData> {
-    override val defaultValue: ProtoData = ProtoData.getDefaultInstance()
+    override val defaultValue: ProtoData = ProtoData()
 
     override suspend fun readFrom(input: InputStream): ProtoData {
         try {
-            return ProtoData.parseFrom(input)
-        } catch (exception: InvalidProtocolBufferException) {
+            return ProtoData.ADAPTER.decode(input.readBytes())
+        } catch (exception: IOException) {
             throw OSCryptoError(OSCryptoError.Code.PROTO_DATASTORE_READ_ERROR, cause = exception)
         }
     }
 
     override suspend fun writeTo(t: ProtoData, output: OutputStream) {
-        t.writeTo(output)
+        output.write(ProtoData.ADAPTER.encode(t))
     }
 }

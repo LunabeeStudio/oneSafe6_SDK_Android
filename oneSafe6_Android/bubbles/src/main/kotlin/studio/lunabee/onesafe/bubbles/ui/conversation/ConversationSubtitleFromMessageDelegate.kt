@@ -19,9 +19,9 @@
 
 package studio.lunabee.onesafe.bubbles.ui.conversation
 
-import com.lunabee.lbcore.model.LBResult
 import kotlinx.coroutines.flow.first
 import studio.lunabee.compose.core.LbcTextSpec
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.messaging.domain.model.MessageDirection
 import studio.lunabee.messaging.domain.model.PlainMessageContentData
 import studio.lunabee.messaging.domain.model.SafeMessage
@@ -43,28 +43,33 @@ class ConversationSubtitleFromMessageDelegate @Inject constructor(
             PlainMessageContentData.AcceptedInvitation ->
                 LbcTextSpec
                     .StringResource(OSString.bubbles_acceptedInvitation)
+
             is PlainMessageContentData.Default -> {
                 when (val plainContent = plainMessageContentData.content) {
                     is LBResult.Failure ->
                         LbcTextSpec
                             .StringResource(OSString.bubbles_writeMessageScreen_corruptedMessage)
+
                     is LBResult.Success -> LbcTextSpec.Raw(plainContent.successData)
                 }
             }
+
             is PlainMessageContentData.SafeItemSharing -> {
                 val itemId = plainMessageContentData.itemId
-                val item = itemId?.uuid?.let { secureGetItemUseCase.invoke(itemId.uuid).first() }
+                val item = itemId?.let { secureGetItemUseCase.invoke(itemId).first() }
                 val name = item?.encName?.let { itemDecryptUseCase(it, item.id, String::class).data }
                 val label = name?.let(LbcTextSpec::Raw) ?: LbcTextSpec.StringResource(OSString.common_noName)
                 when (message.direction) {
                     MessageDirection.SENT ->
                         LbcTextSpec
                             .StringResource(OSString.bubbles_message_subtitle_sharedItem, label)
+
                     MessageDirection.RECEIVED ->
                         LbcTextSpec
                             .StringResource(OSString.bubbles_message_subtitle_receivedItem, label)
                 }
             }
+
             PlainMessageContentData.ResetConversation ->
                 LbcTextSpec
                     .StringResource(OSString.bubbles_writeMessageScreen_conversationReset)

@@ -19,7 +19,7 @@
 
 package studio.lunabee.di
 
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -34,7 +34,7 @@ import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
-import studio.lunabee.onesafe.domain.qualifier.ValidUrlStartList
+import studio.lunabee.onesafe.domain.repository.UrlMetadataConfig
 import studio.lunabee.onesafe.remote.api.ForceUpgradeApi
 import studio.lunabee.onesafe.remote.datasource.ForceUpdateRemoteDatasourceImpl
 import studio.lunabee.onesafe.remote.datasource.UrlMetadataRemoteDataSourceImpl
@@ -89,12 +89,13 @@ abstract class RemoteModuleBinds {
 @Module
 @InstallIn(SingletonComponent::class)
 object RemoteUrlDatasourceModule {
-    @ValidUrlStartList
     @Provides
-    fun providesValidUrlStartList(): List<String> = listOf(
-        "",
-        "https://",
-        "www.",
-        "https://www.",
+    fun providesUrlMetadataConfig(): UrlMetadataConfig = UrlMetadataConfig(
+        validUrlStartList = listOf(
+            "",
+            "https://",
+            "www.",
+            "https://www.",
+        ),
     )
 }

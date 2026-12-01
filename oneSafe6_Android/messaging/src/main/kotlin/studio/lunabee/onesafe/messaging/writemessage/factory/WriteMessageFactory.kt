@@ -53,7 +53,7 @@ object WriteMessageFactory {
             },
             key = { index ->
                 when (val item = conversation.peek(index)) {
-                    is ConversationUiData.Message -> item.id.uuid
+                    is ConversationUiData.Message -> item.id
                     else -> index
                 }
             },
@@ -68,9 +68,11 @@ object WriteMessageFactory {
                             safeItemMessageCombinedPress = safeItemMessageCombinedPress,
                         )
                     }
+
                     is ConversationUiData.DateHeader -> ConversationDayHeader(
                         text = messageSectionDateFormatter(item.date),
                     )
+
                     is ConversationUiData.ResetConversation -> ResetConversationRow()
                 }
             }

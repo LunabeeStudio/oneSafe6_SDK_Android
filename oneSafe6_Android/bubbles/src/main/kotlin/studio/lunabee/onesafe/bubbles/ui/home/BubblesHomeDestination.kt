@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import studio.lunabee.compose.presenter.hilt.PresentScreen
 import studio.lunabee.onesafe.commonui.OSDestination
 
 object BubblesHomeDestination : OSDestination {
@@ -38,7 +39,7 @@ object BubblesHomeDestination : OSDestination {
     }
 }
 
-context(BubblesHomeNavScope)
+context(bubblesHomeNavScope: BubblesHomeNavScope)
 fun NavGraphBuilder.bubblesHomeScreen(
     createMessagingViewModel: @Composable (NavBackStackEntry) -> Unit,
 ) {
@@ -46,6 +47,6 @@ fun NavGraphBuilder.bubblesHomeScreen(
         route = BubblesHomeDestination.route,
     ) { backStackEntry ->
         createMessagingViewModel(backStackEntry)
-        BubblesHomeRoute()
+        PresentScreen<BubblesHomeNavScope, BubblesHomePresenter>(bubblesHomeNavScope)
     }
 }

@@ -22,7 +22,7 @@ package studio.lunabee.onesafe.cryptography.android
 import studio.lunabee.onesafe.cryptography.android.extension.use
 import studio.lunabee.onesafe.domain.repository.MigrationCryptoRepository
 import studio.lunabee.onesafe.error.OSCryptoError
-import studio.lunabee.onesafe.jvm.toCharArray
+import studio.lunabee.onesafe.toCharArray
 import studio.lunabee.onesafe.use
 import java.security.KeyPair
 import javax.inject.Inject

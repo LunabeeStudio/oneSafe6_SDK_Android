@@ -47,7 +47,9 @@ fun ImeLoginRoute(
         CommonLoginUiState.Initialize -> {
             // no-op
         }
+
         CommonLoginUiState.Bypass -> onSuccess()
+
         is CommonLoginUiState.Data -> {
             val isSuccess = uiState.loginResult is CommonLoginUiState.LoginResult.Success
             LaunchedEffect(isSuccess) {

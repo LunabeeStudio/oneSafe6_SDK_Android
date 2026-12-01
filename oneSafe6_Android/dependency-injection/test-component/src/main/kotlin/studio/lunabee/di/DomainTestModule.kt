@@ -29,7 +29,9 @@ import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.io.files.Path
 import studio.lunabee.doubleratchet.DoubleRatchetEngine
+import studio.lunabee.onesafe.files.asPath
 import studio.lunabee.doubleratchet.crypto.DoubleRatchetKeyRepository
 import studio.lunabee.doubleratchet.storage.DoubleRatchetLocalDatasource
 import studio.lunabee.onesafe.domain.common.FieldIdProvider
@@ -62,6 +64,7 @@ import java.io.File
 import java.time.Clock
 import javax.inject.Singleton
 import kotlin.time.Instant
+import kotlin.time.toKotlinInstant
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -103,7 +106,7 @@ object DomainTestModule {
     @Singleton
     fun provideSafeIdProvider(): SafeIdProvider = SafeIdProvider(
         StaticIdProvider.apply {
-            id = firstSafeId.id
+            id = firstSafeId.value
         },
     )
 
@@ -135,7 +138,7 @@ object DomainTestModule {
     @Provides
     @Singleton
     fun providesKotlinClock(): kotlin.time.Clock = object : kotlin.time.Clock {
-        override fun now(): Instant = Instant.fromEpochMilliseconds(0)
+        override fun now(): Instant = OSTestConfig.clock.instant().toKotlinInstant()
     }
 
     @Provides
@@ -157,18 +160,24 @@ object DomainTestModule {
     ): File = File(cacheDir, "logs")
 
     @Provides
+    @InternalDir(InternalDir.Type.Logs)
+    fun providesInternalDirLogsPath(
+        @InternalDir(InternalDir.Type.Logs) logDir: File,
+    ): Path = logDir.asPath()
+
+    @Provides
     fun provideUuidProvider(): UuidProvider = IncrementalIdProvider()
 
     @Provides
     fun providesAutoLockInactivityGetRemainingTimeUseCase(
         securitySettingsRepository: SecuritySettingsRepository,
         autoLockRepository: AutoLockRepository,
-        clock: Clock,
+        kotlinClock: kotlin.time.Clock,
         safeRepository: SafeRepository,
     ): AutoLockInactivityGetRemainingTimeUseCase = AutoLockInactivityGetRemainingTimeUseCaseImpl(
         securitySettingsRepository,
         autoLockRepository,
-        clock,
+        kotlinClock,
         safeRepository,
     )
 

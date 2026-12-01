@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarVisuals
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,14 +45,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
 import com.journeyapps.barcodescanner.BarcodeResult
 import com.journeyapps.barcodescanner.BarcodeView
+import androidx.compose.material3.SnackbarVisuals
 import studio.lunabee.compose.core.LbcTextSpec
 import studio.lunabee.messaging.domain.model.DecryptResult
 import studio.lunabee.onesafe.atom.OSImageSpec
@@ -62,7 +60,6 @@ import studio.lunabee.onesafe.commonui.OSDrawable
 import studio.lunabee.onesafe.commonui.OSString
 import studio.lunabee.onesafe.commonui.dialog.DefaultAlertDialog
 import studio.lunabee.onesafe.commonui.dialog.rememberDialogState
-import studio.lunabee.onesafe.commonui.snackbar.ErrorSnackbarState
 import studio.lunabee.onesafe.model.OSActionState
 import studio.lunabee.onesafe.model.TopAppBarOptionNav
 import studio.lunabee.onesafe.molecule.OSTopAppBar
@@ -70,41 +67,20 @@ import studio.lunabee.onesafe.ui.UiConstants
 import studio.lunabee.onesafe.ui.res.OSDimens
 
 @Composable
-context(ScanBarcodeNavScope)
-fun ScanBarcodeRoute(
-    viewModel: ScanBarcodeViewModel = hiltViewModel(),
+fun ScanBarcodeScreen(
+    uiState: ScanBarcodeUiState,
 ) {
-    CameraPermission(navigateBack, viewModel, showSnackbar)
-
-    val dialogState by viewModel.dialogState.collectAsStateWithLifecycle()
-    val uiState by viewModel.uiResultState.collectAsStateWithLifecycle()
-
-    dialogState?.DefaultAlertDialog()
-    when (val safeUiState = uiState) {
-        is ScanBarcodeUiState.Idle -> {}
-        is ScanBarcodeUiState.NavigateToConversation -> {
-            LaunchedEffect(Unit) { navigateToConversationPopToHome(safeUiState.decryptResult) }
-        }
-        is ScanBarcodeUiState.NavigateToCreateContact -> {
-            LaunchedEffect(Unit) { navigateToCreateContactPopToHome(safeUiState.messageString) }
-        }
-    }
+    uiState.dialogState?.DefaultAlertDialog()
+    CameraPermission(uiState)
 }
 
 @Composable
 @OptIn(ExperimentalPermissionsApi::class)
 private fun CameraPermission(
-    navigateBack: () -> Unit,
-    viewModel: ScanBarcodeViewModel,
-    showSnackbar: (visuals: SnackbarVisuals) -> Unit,
+    uiState: ScanBarcodeUiState,
 ) {
     var permissionDialogState by rememberDialogState()
     permissionDialogState?.DefaultAlertDialog()
-    val deniedFeedbackSnackbar =
-        ErrorSnackbarState(
-            message = LbcTextSpec.StringResource(OSString.bubbles_scanbarcodeScreen_permission_deniedFeedback),
-            onClick = {},
-        ).snackbarVisuals
 
     var hasRequested: Int by remember {
         mutableIntStateOf(0)
@@ -116,8 +92,8 @@ private fun CameraPermission(
 
     if (cameraPermissionState.status.isGranted) {
         ScanBarcodeScreen(
-            onCloseClick = navigateBack,
-            onBarcodeScan = viewModel::handleQrCode,
+            onCloseClick = uiState.navigateBack,
+            onBarcodeScan = uiState.barcodeScanned,
         )
     } else {
         Box(
@@ -134,21 +110,20 @@ private fun CameraPermission(
                             permissionDialogState = null
                         },
                         retry = { permissionDialogState = null },
-                        dismiss = navigateBack,
+                        dismiss = uiState.navigateBack,
                     )
                 }
+
                 hasRequested == 0 -> cameraPermissionState.launchPermissionRequest()
-                else -> {
-                    showSnackbar(deniedFeedbackSnackbar)
-                    navigateBack()
-                }
+
+                else -> uiState.cameraPermissionDenied()
             }
         }
     }
 }
 
 @Composable
-fun ScanBarcodeScreen(
+private fun ScanBarcodeScreen(
     onCloseClick: () -> Unit,
     onBarcodeScan: (String) -> Unit,
 ) {
@@ -228,11 +203,14 @@ fun BarcodeAndroidView(
                 // Wait for 5 consecutive equal results before calling onBarcodeScan (only once)
                 when {
                     text == null -> bufferCounter = 0
+
                     buffer == text && bufferCounter == ScanBufferSize -> {
                         onBarcodeScan(text)
                         bufferCounter++
                     }
+
                     buffer == text -> bufferCounter++
+
                     else -> bufferCounter = 0
                 }
                 buffer = text

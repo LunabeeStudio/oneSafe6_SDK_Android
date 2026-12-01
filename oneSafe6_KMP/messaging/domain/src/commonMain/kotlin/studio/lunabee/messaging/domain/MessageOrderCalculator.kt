@@ -19,10 +19,9 @@
 
 package studio.lunabee.messaging.domain
 
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import studio.lunabee.bubbles.domain.model.contactkey.ContactLocalKey
 import studio.lunabee.bubbles.domain.repository.BubblesCryptoRepository
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.model.MessageOrder
 import studio.lunabee.messaging.domain.repository.MessageOrderRepository
 import studio.lunabee.onesafe.di.Inject
@@ -32,6 +31,7 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 private val logger = LBLogger.get<MessageOrderCalculator>()
 
@@ -50,7 +50,7 @@ class MessageOrderCalculator @Inject constructor(
 ) {
     suspend operator fun invoke(
         messageSentAt: Instant,
-        contactId: DoubleRatchetUUID,
+        contactId: Uuid,
         key: ContactLocalKey,
     ): OrderResult {
         val excludedMessages: MutableList<MessageOrder> = mutableListOf()
@@ -101,7 +101,7 @@ class MessageOrderCalculator @Inject constructor(
 
     private suspend fun binarySearch(
         newMessageSentAt: Instant,
-        contactId: DoubleRatchetUUID,
+        contactId: Uuid,
         key: ContactLocalKey,
         orderRange: Pair<Float, Float>,
         excludedMessages: MutableList<MessageOrder>,
@@ -128,7 +128,9 @@ class MessageOrderCalculator @Inject constructor(
                 midSentAt == newMessageSentAt -> {
                     return when (mid) {
                         0 -> OrderResult.Duplicated(floor(midMessage.order + 1f), midMessage.order)
+
                         count -> OrderResult.Duplicated(ceil(midMessage.order - 1f), midMessage.order)
+
                         else -> {
                             val nextMessageOrder = messageOrderRepository
                                 .getAt(contactId, mid - 1, excludedMessages.map { it.id })!!
@@ -137,10 +139,12 @@ class MessageOrderCalculator @Inject constructor(
                         }
                     }
                 }
+
                 newMessageSentAt < midSentAt -> {
                     start = mid + 1
                     next = midMessage.order
                 }
+
                 newMessageSentAt > midSentAt -> {
                     end = mid - 1
                     previous = midMessage.order

@@ -19,8 +19,8 @@
 
 package studio.lunabee.onesafe.importexport.usecase
 
-import com.lunabee.lbcore.model.LBFlowResult
-import com.lunabee.lbcore.model.LBFlowResult.Companion.transformResult
+import studio.lunabee.core.model.LBFlowResult
+import studio.lunabee.core.model.LBFlowResult.Companion.transformResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow

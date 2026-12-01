@@ -16,8 +16,19 @@
     <application>
         <activity
             android:name="dev.patrickgold.florisboard.app.FlorisAppActivity"
+            android:exported="true"
             android:process="${imeProcessName}"
-            tools:node="merge" />
+            tools:node="merge">
+            <!-- Removed: oneSafe offers no keyboard extension import. Play Console flags this content:
+                 filter as a deep link, and it competes with MainActivity for application/octet-stream files. -->
+            <intent-filter tools:node="remove">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/vnd.florisboard.extension+zip" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+        </activity>
         <activity
             android:name="dev.patrickgold.florisboard.ime.clipboard.FlorisCopyToClipboardActivity"
             android:process="${imeProcessName}"

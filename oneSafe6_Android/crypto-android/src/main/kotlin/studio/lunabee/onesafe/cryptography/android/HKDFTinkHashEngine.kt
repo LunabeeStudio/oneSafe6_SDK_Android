@@ -23,7 +23,7 @@ import com.google.crypto.tink.subtle.Hkdf
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import studio.lunabee.onesafe.domain.qualifier.CryptoDispatcher
-import studio.lunabee.onesafe.jvm.toByteArray
+import studio.lunabee.onesafe.toByteArray
 import studio.lunabee.onesafe.use
 import javax.inject.Inject
 

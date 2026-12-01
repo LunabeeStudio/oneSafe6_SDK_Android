@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import dagger.hilt.android.AndroidEntryPoint
 import studio.lunabee.onesafe.commonui.CommonUiConstants
 import studio.lunabee.onesafe.commonui.extension.isTest

@@ -17,19 +17,22 @@
  * Last modified 4/7/23, 12:45 AM
  */
 
-import com.google.protobuf.gradle.id
-
 plugins {
     `android-library`
     `onesafe-publish`
     alias(libs.plugins.ksp)
-    alias(libs.plugins.protobuf)
     alias(libs.plugins.hilt)
 }
 
 description = "Android implementation of oneSafe cryptography"
 
 android {
+    publishing {
+        singleVariant("jceRelease") {
+            withSourcesJar()
+        }
+    }
+
     namespace = "studio.lunabee.onesafe.cryptography.android"
 
     defaultConfig {
@@ -62,32 +65,6 @@ android {
         }
     }
 
-    protobuf {
-        protoc {
-            artifact = libs.protoc.get().toString()
-        }
-
-        // Add Kotlin protobuf plugin
-        plugins {
-            id("kotlin")
-        }
-
-        generateProtoTasks {
-            all().forEach { task ->
-                task.builtins {
-                    create("java") {
-                        option("lite")
-                    }
-                }
-
-                // Use Kotlin
-                task.plugins {
-                    id("kotlin")
-                }
-            }
-        }
-    }
-
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
     }
@@ -102,12 +79,21 @@ android {
     }
 }
 
+dokka {
+    dokkaSourceSets.configureEach {
+        if (name != "jceRelease") { // fix multi soruce root issue https://github.com/Kotlin/dokka/issues/3701
+            suppress.set(true)
+        }
+    }
+}
+
 val tinkImplementation: Configuration by configurations
 val jceImplementation: Configuration by configurations
 
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
+    testImplementation(platform(libs.compose.bom))
     implementation(platform(libs.lunabee.bom))
 
     implementation(libs.preference.ktx) { exclude("androidx.lifecycle", "lifecycle-viewmodel-ktx") }
@@ -121,28 +107,25 @@ dependencies {
     implementation(libs.kotlinx.datetime)
     implementation(libs.lbextensions.android)
     implementation(libs.lblogger)
-    implementation(libs.protobuf.kotlinlite)
     implementation(libs.tink.android) // Used for HKDF
     tinkImplementation(libs.tink.android)
 
     lintChecks(project(":crypto-android:checks"))
-    implementation(projects.commonJvm)
-    implementation(projects.domainJvm)
-    implementation(projects.importExportDomain)
     implementation(projects.oneSafe6KMP.bubblesDomain)
     implementation(projects.oneSafe6KMP.bubblesRepository)
+    implementation(projects.oneSafe6KMP.common)
     implementation(projects.oneSafe6KMP.crypto)
+    implementation(projects.oneSafe6KMP.cryptoProto)
+    implementation(projects.oneSafe6KMP.domain)
     implementation(projects.oneSafe6KMP.error)
+    implementation(projects.oneSafe6KMP.importExportDomain)
     implementation(projects.oneSafe6KMP.messagingDomain)
-    implementation(projects.oneSafe6KMP.shared)
 
     androidTestImplementation(libs.biometric) // used to check if device has biometric
     kspAndroidTest(libs.dagger.hilt.compiler)
-    androidTestImplementation(libs.mockk.android)
     androidTestImplementation(projects.commonTestAndroid)
     androidTestImplementation(projects.dependencyInjection.testComponent)
     androidTestImplementation(projects.oneSafe6KMP.bubblesDomain)
-    androidTestImplementation(projects.oneSafe6KMP.shared)
 
     testImplementation(libs.biometric) // used to check if device has biometric
     testImplementation(project(":common-test-robolectric"))
@@ -150,12 +133,5 @@ dependencies {
     testImplementation(libs.conscrypt.openjdk.uber)
     kspTest(libs.dagger.hilt.compiler)
     testImplementation(libs.hilt.android.testing)
-    testImplementation(libs.mockk.android)
     testImplementation(projects.dependencyInjection.testComponent)
-}
-
-tasks.register<CleanProtoTask>("cleanProtobuf")
-
-tasks.getByName("clean") {
-    dependsOn("cleanProtobuf")
 }

@@ -8,15 +8,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.platform.LocalContext
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import studio.lunabee.compose.core.LbcTextSpec
 import studio.lunabee.onesafe.atom.OSImageSpec
 import studio.lunabee.onesafe.atom.OSRegularSpacer
@@ -36,42 +31,11 @@ import studio.lunabee.onesafe.ui.theme.OSTheme
 import studio.lunabee.onesafe.utils.OsDefaultPreview
 
 @Composable
-context(CipherKeyPromptNavigation)
-fun CipherKeyPromptRoute(
-    viewModel: CipherKeyPromptViewModel = hiltViewModel(),
-) {
-    val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    if (uiState.openDatabaseResult == CipherKeyPromptUiState.OpenDatabaseState.Success) {
-        exitToMain()
-    }
-
-    // TODO <cipher> add test which call tryFinishSetupDatabaseEncryption
-    // Try to run FinishSetupDatabaseEncryption in case something went wrong during restart
-    LaunchedEffect(Unit) {
-        viewModel.tryFinishSetupDatabaseEncryption(context)
-    }
-    val dialogState by viewModel.dialogState.collectAsStateWithLifecycle()
-    dialogState?.DefaultAlertDialog()
-
-    CipherKeyPromptScreen(
-        uiState = uiState,
-        setKey = viewModel::setKey,
-        onConfirm = viewModel::confirm,
-        onWhyClick = { navigateToWhyKeyMissing() },
-        onLostKeyClick = { navigateToLostKey() },
-    )
-}
-
-@Composable
-private fun CipherKeyPromptScreen(
+fun CipherKeyPromptScreen(
     uiState: CipherKeyPromptUiState,
-    setKey: (String) -> Unit,
-    onConfirm: () -> Unit,
-    onWhyClick: () -> Unit,
-    onLostKeyClick: () -> Unit,
 ) {
+    uiState.dialogState?.DefaultAlertDialog()
+
     OSScreen(
         testTag = UiConstants.TestTag.Screen.CipherKeyPromptScreen,
         background = LocalDesignSystem.current.warningBackgroundGradient(),
@@ -100,19 +64,19 @@ private fun CipherKeyPromptScreen(
             ) {
                 CipherKeyTextFieldCard(
                     keyValue = uiState.key,
-                    onKeyChange = setKey,
+                    onKeyChange = uiState.keyChanged,
                     focusRequester = remember { FocusRequester() },
                     errorText = (uiState.openDatabaseResult as? CipherKeyPromptUiState.OpenDatabaseState.Error)
                         ?.description,
-                    onConfirm = onConfirm,
+                    onConfirm = uiState.confirm,
                     isLoading = uiState.openDatabaseResult == CipherKeyPromptUiState.OpenDatabaseState.Loading,
-                    onWhyClick = onWhyClick,
-                    onLostKeyClick = onLostKeyClick,
+                    onWhyClick = uiState.whyKeyMissingClicked,
+                    onLostKeyClick = uiState.lostKeyClicked,
                 )
             }
             OSFilledButton(
                 text = LbcTextSpec.StringResource(OSString.common_confirm),
-                onClick = onConfirm,
+                onClick = uiState.confirm,
                 modifier = Modifier
                     .align(Alignment.End)
                     .padding(end = OSDimens.SystemSpacing.Regular),
@@ -121,7 +85,7 @@ private fun CipherKeyPromptScreen(
         }
         OSIconButton(
             image = OSImageSpec.Drawable(OSDrawable.ic_questions),
-            onClick = onWhyClick,
+            onClick = uiState.whyKeyMissingClicked,
             contentDescription = LbcTextSpec.StringResource(OSString.cipherRecover_keyCard_whyButton),
             colors = OSIconButtonDefaults.secondaryIconButtonColors(),
             modifier = Modifier
@@ -136,11 +100,15 @@ private fun CipherKeyPromptScreen(
 private fun CipherKeyPromptScreenPreview() {
     OSTheme {
         CipherKeyPromptScreen(
-            uiState = CipherKeyPromptUiState.default(),
-            setKey = {},
-            onConfirm = {},
-            onWhyClick = {},
-            onLostKeyClick = {},
+            uiState = CipherKeyPromptUiState(
+                key = "",
+                openDatabaseResult = CipherKeyPromptUiState.OpenDatabaseState.Idle,
+                dialogState = null,
+                keyChanged = {},
+                confirm = {},
+                whyKeyMissingClicked = {},
+                lostKeyClicked = {},
+            ),
         )
     }
 }

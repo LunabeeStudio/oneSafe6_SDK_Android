@@ -59,9 +59,9 @@ import androidx.navigation.compose.rememberNavController
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.material.color.DynamicColors
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lbloading.hilt.rememberLoadingManager
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.core.model.LBResult
+import studio.lunabee.loading.hilt.rememberLoadingManager
+import studio.lunabee.logger.LBLogger
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import studio.lunabee.compose.core.LbcTextSpec
@@ -79,7 +79,7 @@ import studio.lunabee.onesafe.help.debug.item.DebugSafeItemData
 import studio.lunabee.onesafe.help.debug.model.HelpDebugUiState
 import studio.lunabee.onesafe.ui.res.OSDimens
 import studio.lunabee.onesafe.ui.theme.OSPreviewOnSurfaceTheme
-import java.time.Instant
+import kotlin.time.Clock
 import kotlin.reflect.full.declaredMemberProperties
 import kotlin.reflect.jvm.isAccessible
 import kotlin.time.Duration.Companion.seconds
@@ -335,7 +335,7 @@ private fun HelpDebugMenuContent(
 
         Button(
             onClick = {
-                LBLogger.get<HelpDebugViewModel>().v("Verbose log at ${Instant.now()}")
+                LBLogger.get<HelpDebugViewModel>().v("Verbose log at ${Clock.System.now()}")
             },
             modifier = defaultModifier,
         ) {
@@ -352,7 +352,7 @@ private fun HelpDebugMenuContent(
 
         Button(
             onClick = {
-                error("Crash at ${Instant.now()}")
+                error("Crash at ${Clock.System.now()}")
             },
             modifier = defaultModifier,
             colors = ButtonDefaults.textButtonColors(containerColor = Color.Red),
@@ -412,7 +412,7 @@ private fun buildNavigationDebugString(
                 .first()
                 ?.apply { isAccessible = true }
                 ?.get(callback) as? NavController
-        )?.graph?.route
+            )?.graph?.route
         navLog.append("\t• $callback")
         if (associatedGraph != null) {
             navLog.append(", graph = $associatedGraph)")

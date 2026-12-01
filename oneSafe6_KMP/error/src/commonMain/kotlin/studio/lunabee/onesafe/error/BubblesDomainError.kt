@@ -33,5 +33,9 @@ data class BubblesDomainError(
         WRONG_CONTACT("this message is not for this contact"),
         NO_MATCHING_CONTACT("No contact key matching the encrypted message"),
         CONTACT_KEY_NOT_FOUND("The contact key does not exist"),
+        ;
+
+        override fun get(message: String?, cause: Throwable?): BubblesDomainError =
+            BubblesDomainError(this, message ?: this.message, cause)
     }
 }

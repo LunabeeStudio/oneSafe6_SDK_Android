@@ -27,8 +27,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import coil.compose.AsyncImage
-import com.lunabee.lblogger.LBLogger
-import com.lunabee.lblogger.e
+import studio.lunabee.logger.LBLogger
+import studio.lunabee.logger.e
 import studio.lunabee.compose.core.LbcTextSpec
 import studio.lunabee.onesafe.atom.text.OSText
 import studio.lunabee.onesafe.commonui.extension.getPackageInfoCompat

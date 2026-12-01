@@ -28,7 +28,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.firstOrNull
 import studio.lunabee.onesafe.cryptography.android.DatastoreEngine
@@ -44,19 +44,22 @@ import studio.lunabee.onesafe.domain.model.verifypassword.VerifyPasswordInterval
 import studio.lunabee.onesafe.domain.usecase.settings.DefaultSafeSettingsProvider
 import studio.lunabee.onesafe.importexport.model.GoogleDriveSettings
 import studio.lunabee.onesafe.importexport.utils.AutoBackupErrorIdProvider
-import studio.lunabee.onesafe.protobuf.toByteArrayOrNull
+import okio.ByteString
 import studio.lunabee.onesafe.storage.datastore.ProtoSerializer
-import studio.lunabee.onesafe.storage.migration.RoomMigration12to13
+import studio.lunabee.onesafe.storage.datastore.dataStore
+import studio.lunabee.onesafe.storage.android.migration.RoomMigration12to13
 import studio.lunabee.onesafe.storage.model.RoomAppVisit
-import studio.lunabee.onesafe.storage.utils.queryNumEntries
+import studio.lunabee.onesafe.storage.android.utils.queryNumEntries
 import studio.lunabee.onesafe.use
 import java.io.File
-import java.time.Instant
 import java.time.ZonedDateTime
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.toKotlinInstant
 
 private val logger = LBLogger.get<AndroidMultiSafeMigrationProvider>()
+
+private fun ByteString?.toByteArrayOrNull(): ByteArray? = if (this == null || size == 0) null else toByteArray()
 
 class AndroidMultiSafeMigrationProvider @Inject constructor(
     private val safeIdProvider: SafeIdProvider,
@@ -76,7 +79,7 @@ class AndroidMultiSafeMigrationProvider @Inject constructor(
     private val iconDir: File = File(context.filesDir, "icons")
 
     override suspend fun getSafeCrypto(db: SupportSQLiteDatabase): RoomMigration12to13.SafeCryptoMigration? {
-        val data = encodedDataStore.data.firstOrNull()?.dataMap
+        val data = encodedDataStore.data.firstOrNull()?.data_
         val masterSalt = data?.get(DatastoreMasterSalt)?.toByteArrayOrNull()
         return if (masterSalt != null) {
             val testValue = data[DatastoreMasterKeyTest]?.toByteArrayOrNull()!!
@@ -150,7 +153,7 @@ class AndroidMultiSafeMigrationProvider @Inject constructor(
                     itemLayout = pref[stringPreferencesKey(ItemLayoutKey)]?.let { ItemLayout.valueOf(it) } ?: default.itemLayout,
                     enableAutoBackupCtaState = ctaStore?.get(EnableAutoBackupCtaStateKey)?.toCtaState() ?: default.enableAutoBackupCtaState,
                     lastPasswordVerification = pref[longPreferencesKey(LastPasswordVerificationKey)]?.let {
-                        Instant.ofEpochMilli(it)
+                        kotlin.time.Instant.fromEpochMilliseconds(it)
                     } ?: default.lastPasswordVerification,
                     independentSafeInfoCtaState = default.independentSafeInfoCtaState,
                 )
@@ -213,7 +216,7 @@ class AndroidMultiSafeMigrationProvider @Inject constructor(
         localAutoBackupError?.let {
             RoomMigration12to13.AutoBackupErrorMigration(
                 id = autoBackupErrorIdProvider(),
-                date = ZonedDateTime.parse(it.date),
+                date = ZonedDateTime.parse(it.date).toInstant().toKotlinInstant(),
                 code = it.code,
                 message = it.message,
                 source = it.source,
@@ -228,16 +231,16 @@ class AndroidMultiSafeMigrationProvider @Inject constructor(
         encFilesDir.listFiles()?.toList().orEmpty() + iconDir.listFiles()?.toList().orEmpty()
 
     override suspend fun onMigrationDone() {
-        encodedDataStore.updateData {
-            it
-                .toBuilder()
-                .apply {
-                    removeData(DatastoreMasterSalt)
-                    removeData(DatastoreMasterKeyTest)
-                    removeData(DatastoreSearchIndexKey)
-                    removeData(DatastoreItemEditionKey)
-                    removeData(DatastoreBubblesContactKey)
-                }.build()
+        encodedDataStore.updateData { proto ->
+            proto.copy(
+                data_ = proto.data_ - setOf(
+                    DatastoreMasterSalt,
+                    DatastoreMasterKeyTest,
+                    DatastoreSearchIndexKey,
+                    DatastoreItemEditionKey,
+                    DatastoreBubblesContactKey,
+                ),
+            )
         }
 
         encDataStore.removeValue(BiometricDataStoreIvKey)

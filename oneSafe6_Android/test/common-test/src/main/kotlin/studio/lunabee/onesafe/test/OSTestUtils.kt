@@ -19,7 +19,7 @@
 
 package studio.lunabee.onesafe.test
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.onesafe.domain.common.CtaState
 import studio.lunabee.onesafe.domain.common.FeatureFlags
 import studio.lunabee.onesafe.domain.model.camera.CameraSystem
@@ -35,25 +35,25 @@ import studio.lunabee.onesafe.domain.model.verifypassword.VerifyPasswordInterval
 import studio.lunabee.onesafe.domain.usecase.item.CreateItemUseCase
 import studio.lunabee.onesafe.importexport.model.GoogleDriveSettings
 import java.nio.ByteBuffer
-import java.time.Instant
-import java.util.UUID
 import kotlin.random.Random
 import kotlin.time.Duration
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 object OSTestUtils {
     fun createSafeItem(
-        id: UUID = UUID.randomUUID(),
+        id: Uuid = Uuid.random(),
         encName: ByteArray? = byteArrayOf(),
-        parentId: UUID? = null,
+        parentId: Uuid? = null,
         isFavorite: Boolean = false,
-        updatedAt: Instant = Instant.now(OSTestConfig.clock),
+        updatedAt: Instant = OSTestConfig.kotlinClock.now(),
         position: Double = 0.0,
-        iconId: UUID? = null,
+        iconId: Uuid? = null,
         encColor: ByteArray? = byteArrayOf(),
         deletedAt: Instant? = null,
-        deletedParentId: UUID? = null,
+        deletedParentId: Uuid? = null,
         indexAlpha: Double = 0.0,
-        createdAt: Instant = Instant.now(OSTestConfig.clock),
+        createdAt: Instant = OSTestConfig.kotlinClock.now(),
         safeId: SafeId = firstSafeId,
     ): SafeItem = SafeItem(
         id = id,
@@ -72,14 +72,14 @@ object OSTestUtils {
     )
 
     fun createSafeItemWithIdentifier(
-        id: UUID = UUID.randomUUID(),
+        id: Uuid = Uuid.random(),
         encName: ByteArray? = byteArrayOf(),
-        iconId: UUID? = null,
+        iconId: Uuid? = null,
         encColor: ByteArray? = byteArrayOf(),
         identifier: ByteArray? = byteArrayOf(),
         encIdentifierKind: ByteArray? = byteArrayOf(),
         position: Double = 0.0,
-        updatedAt: Instant = Instant.EPOCH,
+        updatedAt: Instant = Instant.fromEpochMilliseconds(0),
     ): SafeItemWithIdentifier = SafeItemWithIdentifier(
         id = id,
         encName = encName,
@@ -95,18 +95,18 @@ object OSTestUtils {
 
     fun createSafeItems(
         size: Int,
-        id: (idx: Int) -> UUID = { UUID.randomUUID() },
+        id: (idx: Int) -> Uuid = { Uuid.random() },
         encName: (idx: Int) -> ByteArray? = { byteArrayOf() },
-        parentId: (idx: Int) -> UUID? = { null },
+        parentId: (idx: Int) -> Uuid? = { null },
         isFavorite: (idx: Int) -> Boolean = { false },
-        updatedAt: (idx: Int) -> Instant = { Instant.now(OSTestConfig.clock) },
+        updatedAt: (idx: Int) -> Instant = { OSTestConfig.kotlinClock.now() },
         position: (idx: Int) -> Double = { 0.0 },
-        iconId: (idx: Int) -> UUID? = { null },
+        iconId: (idx: Int) -> Uuid? = { null },
         encColor: (idx: Int) -> ByteArray? = { byteArrayOf() },
         deletedAt: (idx: Int) -> Instant? = { null },
-        deletedParentId: (idx: Int) -> UUID? = { null },
+        deletedParentId: (idx: Int) -> Uuid? = { null },
         indexAlpha: (idx: Int) -> Double = { 0.0 },
-        createdAt: (idx: Int) -> Instant = { Instant.now(OSTestConfig.clock) },
+        createdAt: (idx: Int) -> Instant = { OSTestConfig.kotlinClock.now() },
         safeId: (idx: Int) -> SafeId = { firstSafeId },
     ): List<SafeItem> = (0 until size).map { idx ->
         SafeItem(
@@ -127,16 +127,16 @@ object OSTestUtils {
     }
 
     fun createSafeItemField(
-        id: UUID = UUID.randomUUID(),
+        id: Uuid = Uuid.random(),
         encName: ByteArray? = byteArrayOf(),
         position: Double = 0.0,
-        itemId: UUID = UUID.randomUUID(),
+        itemId: Uuid = Uuid.random(),
         encPlaceholder: ByteArray? = byteArrayOf(),
         encThumbnailFileName: ByteArray? = byteArrayOf(),
         encValue: ByteArray? = byteArrayOf(),
         showPrediction: Boolean = false,
         encKind: ByteArray? = byteArrayOf(),
-        updatedAt: Instant = Instant.now(OSTestConfig.clock),
+        updatedAt: Instant = OSTestConfig.kotlinClock.now(),
         isItemIdentifier: Boolean = false,
         formattingMask: ByteArray? = null,
         secureDisplayMask: ByteArray? = null,
@@ -210,7 +210,7 @@ object OSTestUtils {
         itemOrdering: ItemOrder = ItemOrder.Position,
         itemLayout: ItemLayout = ItemLayout.Grid,
         enableAutoBackupCtaState: CtaState = CtaState.Hidden,
-        lastPasswordVerification: Instant = Instant.now(OSTestConfig.clock),
+        lastPasswordVerification: Instant = OSTestConfig.kotlinClock.now(),
         independentSafeInfoCtaState: CtaState = CtaState.Hidden,
         preventionWarningCtaState: CtaState = CtaState.Hidden,
     ): SafeSettings = SafeSettings(
@@ -278,11 +278,11 @@ object OSTestUtils {
 }
 
 /**
- * UUID generated in a reproducible way
+ * Uuid generated in a reproducible way
  *
- * @see [UUID.randomUUID] for implementation details
+ * @see [Uuid.randomUUID] for implementation details
  */
-val testUUIDs: List<UUID> by lazy {
+val testUUIDs: List<Uuid> by lazy {
     val randomBytes = ByteArray(16)
     val buffer = ByteBuffer.wrap(randomBytes)
     (0..999).map {
@@ -291,7 +291,7 @@ val testUUIDs: List<UUID> by lazy {
     }
 }
 
-fun buildUUID(randomBytes: ByteArray, buffer: ByteBuffer): UUID {
+fun buildUUID(randomBytes: ByteArray, buffer: ByteBuffer): Uuid {
     randomBytes[6] = (randomBytes[6].toInt() and 0x0f).toByte() // clear version
     randomBytes[6] = (randomBytes[6].toInt() or 0x40).toByte() // set to version 4
     randomBytes[8] = (randomBytes[8].toInt() and 0x3f).toByte() // clear variant
@@ -299,14 +299,14 @@ fun buildUUID(randomBytes: ByteArray, buffer: ByteBuffer): UUID {
     val firstLong = buffer.long
     val secondLong = buffer.long
     buffer.rewind()
-    return UUID(firstLong, secondLong)
+    return Uuid.fromLongs(firstLong, secondLong)
 }
 
 val firstSafeId: SafeId by lazy { SafeId(testUUIDs[0]) }
 
 suspend fun CreateItemUseCase.test(
     name: String? = null,
-    parentId: UUID? = null,
+    parentId: Uuid? = null,
     isFavorite: Boolean = false,
     icon: ByteArray? = null,
     color: String? = null,

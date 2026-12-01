@@ -1,13 +1,11 @@
 package studio.lunabee.onesafe.help.debug
 
+import kotlin.uuid.Uuid
+
 import android.content.Context
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lbloading.LoadingManager
-import com.lunabee.lblogger.LBLogger
-import com.lunabee.lblogger.e
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.StateFlow
@@ -21,10 +19,13 @@ import studio.lunabee.bubbles.domain.model.MessageSharingMode
 import studio.lunabee.bubbles.domain.model.contact.PlainContact
 import studio.lunabee.bubbles.domain.usecase.CreateContactUseCase
 import studio.lunabee.compose.core.LbcTextSpec
-import studio.lunabee.doubleratchet.model.createRandomUUID
+import studio.lunabee.core.model.LBResult
+import studio.lunabee.loading.LoadingManager
+import studio.lunabee.logger.LBLogger
+import studio.lunabee.logger.e
 import studio.lunabee.onesafe.commonui.CommonUiConstants
 import studio.lunabee.onesafe.commonui.extension.copyToClipBoard
-import studio.lunabee.onesafe.domain.model.camera.CameraSystem
+import studio.lunabee.onesafe.files.delete
 import studio.lunabee.onesafe.domain.repository.AppVisitRepository
 import studio.lunabee.onesafe.domain.repository.DatabaseKeyRepository
 import studio.lunabee.onesafe.domain.repository.FileRepository
@@ -81,11 +82,7 @@ internal class HelpDebugViewModel @Inject constructor(
         getSettings.materialYou(),
         databaseKeyFlow,
         getSettings.cameraSystemFlow(),
-    ) { values ->
-        val isMaterialYouEnabled = values[0] as Boolean
-        val databaseEncryption = values[1] as Boolean
-        val cameraSystem = values[2] as CameraSystem
-
+    ) { isMaterialYouEnabled, databaseEncryption, cameraSystem ->
         HelpDebugUiState(
             isMaterialYouEnabled = isMaterialYouEnabled,
             cameraSystem = cameraSystem,
@@ -166,10 +163,10 @@ internal class HelpDebugViewModel @Inject constructor(
         viewModelScope.launch {
             createContactUseCase(
                 PlainContact(
-                    id = createRandomUUID(),
+                    id = Uuid.random(),
                     name = "Dummy #${Random.nextInt(9999)}",
                     sharedKey = byteArrayOf(),
-                    sharedConversationId = createRandomUUID(),
+                    sharedConversationId = Uuid.random(),
                     sharingMode = MessageSharingMode.CypherText,
                 ),
             )

@@ -1,6 +1,5 @@
 package studio.lunabee.onesafe.help.lostkey
 
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -12,15 +11,11 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.zIndex
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import studio.lunabee.compose.core.LbcTextSpec
 import studio.lunabee.onesafe.atom.OSRegularSpacer
 import studio.lunabee.onesafe.atom.OSScreen
@@ -28,7 +23,6 @@ import studio.lunabee.onesafe.atom.button.OSTextButton
 import studio.lunabee.onesafe.commonui.CommonUiConstants
 import studio.lunabee.onesafe.commonui.OSString
 import studio.lunabee.onesafe.commonui.action.topAppBarOptionNavBack
-import studio.lunabee.onesafe.commonui.extension.findFragmentActivity
 import studio.lunabee.onesafe.importexport.ImportExportAndroidConstants
 import studio.lunabee.onesafe.molecule.ElevatedTopAppBar
 import studio.lunabee.onesafe.organism.card.OSMessageCard
@@ -40,66 +34,24 @@ import studio.lunabee.onesafe.ui.theme.OSTheme
 import studio.lunabee.onesafe.utils.OsDefaultPreview
 
 @Composable
-context(LostKeyNavigation)
-fun LostKeyRoute(
-    viewModel: LostKeyViewModel = hiltViewModel(),
+fun LostKeyScreen(
+    uiState: LostKeyUiState,
 ) {
     val uriHandler = LocalUriHandler.current
-    val context = LocalContext.current
-
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    when (val state = uiState) {
-        is LostKeyUiState.ExitToMain -> {
-            context.packageManager
-                .getLaunchIntentForPackage(context.packageName)
-                ?.setData(state.backupUri)
-                ?.let { intent ->
-                    context.startActivity(intent)
-                    context.findFragmentActivity().finish()
-                }
-        }
-        LostKeyUiState.Idle -> {
-            // no-op
-        }
-    }
-
     val snackbarHostState = remember { SnackbarHostState() }
-    val snackbarState by viewModel.snackbarState.collectAsStateWithLifecycle(null)
-    val snackBarVisual = snackbarState?.snackbarVisuals
-    LaunchedEffect(snackbarState) {
-        snackBarVisual?.let {
+    val snackbarVisuals = uiState.snackbarState?.snackbarVisuals
+    LaunchedEffect(snackbarVisuals) {
+        snackbarVisuals?.let {
             snackbarHostState.showSnackbar(it)
+            uiState.snackbarShown()
         }
     }
-
-    val folderUri by viewModel.folderUri.collectAsStateWithLifecycle()
 
     val pickFileLauncher = rememberLauncherForActivityResult(contract = ActivityResultContracts.GetContent()) { uri ->
-        uri?.let {
-            // uri can be null if user cancel the file selection (not an error)
-            viewModel.cacheBackupFile(uri)
-        }
+        // uri can be null if user cancel the file selection (not an error)
+        uri?.let(uiState.backupFilePicked)
     }
 
-    LostKeyScreen(
-        navigateBack = navigateBack,
-        openDiscord = { uriHandler.openUri(CommonUiConstants.ExternalLink.Discord) },
-        openFileManager = { viewModel.openInternalBackupStorage(context) },
-        openDrive = folderUri?.let { { context.startActivity(Intent.parseUri(it.toString(), 0)) } },
-        launchFilePicker = { pickFileLauncher.launch(ImportExportAndroidConstants.MimeTypeOs6lsb) },
-        snackbarHostState = snackbarHostState,
-    )
-}
-
-@Composable
-private fun LostKeyScreen(
-    navigateBack: () -> Unit,
-    openDiscord: () -> Unit,
-    openFileManager: () -> Unit,
-    openDrive: (() -> Unit)?,
-    launchFilePicker: () -> Unit,
-    snackbarHostState: SnackbarHostState,
-) {
     OSScreen(
         testTag = UiConstants.TestTag.Screen.LostKeyScreen,
         background = LocalDesignSystem.current.warningBackgroundGradient(),
@@ -116,22 +68,22 @@ private fun LostKeyScreen(
                 action = {
                     OSTextButton(
                         text = LbcTextSpec.StringResource(OSString.common_askForHelpOndiscord),
-                        onClick = openDiscord,
+                        onClick = { uriHandler.openUri(CommonUiConstants.ExternalLink.Discord) },
                         modifier = Modifier.minTouchVerticalButtonOffset(),
                     )
                 },
             )
             OSRegularSpacer()
             LostKeyAccessBackupCard(
-                onAccessLocalClick = openFileManager,
-                onAccessRemoteClick = openDrive,
-                onImportFileClick = launchFilePicker,
+                onAccessLocalClick = uiState.accessInternalBackupStorage,
+                onAccessRemoteClick = uiState.accessRemoteBackupStorage.takeIf { uiState.remoteBackupFolderUri != null },
+                onImportFileClick = { pickFileLauncher.launch(ImportExportAndroidConstants.MimeTypeOs6lsb) },
             )
         }
 
         ElevatedTopAppBar(
             title = LbcTextSpec.StringResource(OSString.lostKey_title),
-            options = listOf(topAppBarOptionNavBack(navigateBack)),
+            options = listOf(topAppBarOptionNavBack(uiState.navigateBack)),
             elevation = scrollState.topAppBarElevation,
         )
 
@@ -150,12 +102,15 @@ private fun LostKeyScreen(
 private fun LostKeyScreenPreview() {
     OSTheme {
         LostKeyScreen(
-            navigateBack = {},
-            openDiscord = {},
-            openFileManager = {},
-            openDrive = {},
-            launchFilePicker = {},
-            snackbarHostState = remember { SnackbarHostState() },
+            uiState = LostKeyUiState(
+                remoteBackupFolderUri = null,
+                snackbarState = null,
+                navigateBack = {},
+                accessInternalBackupStorage = {},
+                accessRemoteBackupStorage = {},
+                backupFilePicked = {},
+                snackbarShown = {},
+            ),
         )
     }
 }

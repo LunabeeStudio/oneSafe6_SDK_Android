@@ -14,22 +14,24 @@
  * limitations under the License.
  *
  * Created by Lunabee Studio / Date - 11/21/2025 - for the oneSafe6 SDK.
- * Last modified 11/21/25, 11:34 AM
+ * Last modified 11/21/25, 11:34 AM
  */
 
 package studio.lunabee.onesafe.test
 
+import kotlinx.io.buffered
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
 import studio.lunabee.onesafe.domain.model.safe.SafeId
 import studio.lunabee.onesafe.domain.repository.FileRepository
-import java.io.File
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 suspend fun FileRepository.addFile(
-    fileId: UUID,
+    fileId: Uuid,
     data: ByteArray,
     safeId: SafeId,
-): File {
-    val file = createFile(fileId.toString(), safeId)
-    file.writeBytes(data)
-    return file
+): Path {
+    val path = createFile(fileId.toString(), safeId)
+    SystemFileSystem.sink(path).buffered().use { sink -> sink.write(data) }
+    return path
 }

@@ -19,9 +19,11 @@
 
 package studio.lunabee.onesafe.migration
 
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
-import dagger.Lazy
+import studio.lunabee.core.model.LBResult
+import studio.lunabee.logger.LBLogger
+import studio.lunabee.migration.LBMigrationRunner
+import studio.lunabee.migration.LBMigrationVersionStore
+import studio.lunabee.migration.LBMissingMigrationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import studio.lunabee.onesafe.domain.qualifier.CryptoDispatcher
@@ -33,9 +35,6 @@ import studio.lunabee.onesafe.domain.usecase.item.RelinkFilesUseCase
 import studio.lunabee.onesafe.domain.usecase.settings.SetSecuritySettingUseCase
 import studio.lunabee.onesafe.error.OSError
 import studio.lunabee.onesafe.error.OSMigrationError
-import studio.lunabee.onesafe.jvm.get
-import studio.lunabee.onesafe.migration.migration.AppMigration0
-import studio.lunabee.onesafe.migration.migration.AppMigration15
 import studio.lunabee.onesafe.migration.migration.MigrationFromV0ToV1
 import studio.lunabee.onesafe.migration.migration.MigrationFromV10ToV11
 import studio.lunabee.onesafe.migration.migration.MigrationFromV11ToV12
@@ -64,23 +63,23 @@ private val logger = LBLogger.get<LoginAndMigrateUseCase>()
  * Handle migrations required at sign in, and then do the sign in
  */
 class LoginAndMigrateUseCase @Inject constructor(
-    private val migrationFromV0ToV1: Lazy<MigrationFromV0ToV1>,
-    private val migrationFromV1ToV2: Lazy<MigrationFromV1ToV2>,
-    private val migrationFromV2ToV3: Lazy<MigrationFromV2ToV3>,
-    private val migrationFromV3ToV4: Lazy<MigrationFromV3ToV4>,
-    private val migrationFromV4ToV5: Lazy<MigrationFromV4ToV5>,
-    private val migrationFromV5ToV6: Lazy<MigrationFromV5ToV6>,
-    private val migrationFromV6ToV7: Lazy<MigrationFromV6ToV7>,
-    private val migrationFromV7ToV8: Lazy<MigrationFromV7ToV8>,
-    private val migrationFromV8ToV9: Lazy<MigrationFromV8ToV9>,
-    private val migrationFromV9ToV10: Lazy<MigrationFromV9ToV10>,
-    private val migrationFromV10ToV11: Lazy<MigrationFromV10ToV11>,
-    private val migrationFromV11ToV12: Lazy<MigrationFromV11ToV12>,
-    private val migrationFromV12ToV13: Lazy<MigrationFromV12ToV13>,
-    private val migrationFromV13ToV14: Lazy<MigrationFromV13ToV14>,
-    private val migrationFromV14ToV15: Lazy<MigrationFromV14ToV15>,
-    private val migrationFromV15ToV16: Lazy<MigrationFromV15ToV16>,
-    private val migrationFromV16ToV17: Lazy<MigrationFromV16ToV17>,
+    private val migrationFromV0ToV1: MigrationFromV0ToV1,
+    private val migrationFromV1ToV2: MigrationFromV1ToV2,
+    private val migrationFromV2ToV3: MigrationFromV2ToV3,
+    private val migrationFromV3ToV4: MigrationFromV3ToV4,
+    private val migrationFromV4ToV5: MigrationFromV4ToV5,
+    private val migrationFromV5ToV6: MigrationFromV5ToV6,
+    private val migrationFromV6ToV7: MigrationFromV6ToV7,
+    private val migrationFromV7ToV8: MigrationFromV7ToV8,
+    private val migrationFromV8ToV9: MigrationFromV8ToV9,
+    private val migrationFromV9ToV10: MigrationFromV9ToV10,
+    private val migrationFromV10ToV11: MigrationFromV10ToV11,
+    private val migrationFromV11ToV12: MigrationFromV11ToV12,
+    private val migrationFromV12ToV13: MigrationFromV12ToV13,
+    private val migrationFromV13ToV14: MigrationFromV13ToV14,
+    private val migrationFromV14ToV15: MigrationFromV14ToV15,
+    private val migrationFromV15ToV16: MigrationFromV15ToV16,
+    private val migrationFromV16ToV17: MigrationFromV16ToV17,
     private val mainCryptoRepository: MainCryptoRepository,
     @CryptoDispatcher private val dispatcher: CoroutineDispatcher,
     private val safeRepository: SafeRepository,
@@ -90,10 +89,35 @@ class LoginAndMigrateUseCase @Inject constructor(
     private val relinkFilesUseCase: RelinkFilesUseCase,
 ) : LoginUseCase {
 
+    // ⚠️ Add further migration here, don't forget to bump MigrationConstant.LastVersion
+    private val runner = LBMigrationRunner(
+        migrations = listOf(
+            migrationFromV0ToV1,
+            migrationFromV1ToV2,
+            migrationFromV2ToV3,
+            migrationFromV3ToV4,
+            migrationFromV4ToV5,
+            migrationFromV5ToV6,
+            migrationFromV6ToV7,
+            migrationFromV7ToV8,
+            migrationFromV8ToV9,
+            migrationFromV9ToV10,
+            migrationFromV10ToV11,
+            migrationFromV11ToV12,
+            migrationFromV12ToV13,
+            migrationFromV13ToV14,
+            migrationFromV14ToV15,
+            migrationFromV15ToV16,
+            migrationFromV16ToV17,
+        ),
+        lastVersion = MigrationConstant.LastVersion,
+    )
+
     override suspend operator fun invoke(password: CharArray): LBResult<Unit> = withContext(dispatcher) {
         val masterKeyResult = migrationGetSafeCryptoUseCase(password)
         when (masterKeyResult) {
             is LBResult.Failure -> LBResult.Failure(masterKeyResult.throwable)
+
             is LBResult.Success -> {
                 setSecuritySettingUseCase.setLastPasswordVerification(currentSafeId = masterKeyResult.successData.id)
 
@@ -118,77 +142,48 @@ class LoginAndMigrateUseCase @Inject constructor(
 
     private suspend fun doMigrations(
         migrationSafeData0: MigrationSafeData0,
-    ): LBResult<Unit> = OSError.runCatching {
-        var version = migrationSafeData0.version
-        var failure: LBResult.Failure<Unit>? = null
-
-        // ⚠️ Add further migration here, don't forget to bump MigrationConstant.LastVersion
-        val migrations = listOf(
-            migrationFromV0ToV1,
-            migrationFromV1ToV2,
-            migrationFromV2ToV3,
-            migrationFromV3ToV4,
-            migrationFromV4ToV5,
-            migrationFromV5ToV6,
-            migrationFromV6ToV7,
-            migrationFromV7ToV8,
-            migrationFromV8ToV9,
-            migrationFromV9ToV10,
-            migrationFromV10ToV11,
-            migrationFromV11ToV12,
-            migrationFromV12ToV13,
-            migrationFromV13ToV14,
-            migrationFromV14ToV15,
-            migrationFromV15ToV16,
-            migrationFromV16ToV17,
-        )
-
-        while (version < MigrationConstant.LastVersion) {
-            val migration = runCatching {
-                migrations.first { it.get().startVersion == version }
-            }.getOrElse { e ->
-                throw OSMigrationError.Code.MISSING_MIGRATION.get(
-                    message = "Missing migration from $version to ${MigrationConstant.LastVersion}",
-                    cause = e,
+    ): LBResult<Unit> {
+        val versionStore = SafeMigrationVersionStore(safeRepository, migrationSafeData0)
+        return when (val result = runner.run(migrationSafeData0, versionStore)) {
+            is LBResult.Failure -> when (val throwable = result.throwable) {
+                is LBMissingMigrationException -> LBResult.Failure(
+                    OSMigrationError.Code.MISSING_MIGRATION.get(
+                        message = "Missing migration from ${throwable.fromVersion} to ${MigrationConstant.LastVersion}",
+                        cause = throwable,
+                    ),
                 )
-            }.get()
-            val result = when (migration) {
-                is AppMigration0 -> migration.migrate(migrationSafeData = migrationSafeData0)
-                is AppMigration15 -> migration.migrate(migrationSafeData = migrationSafeData0.as15())
+
+                else -> result
             }
-            when (result) {
-                is LBResult.Failure -> {
-                    logger
-                        .e("Migration from ${migration.startVersion} to ${migration.endVersion} failed", result.throwable)
-                    failure = result
+
+            is LBResult.Success -> OSError.runCatching {
+                safeRepository.currentSafeIdOrNull()?.let {
+                    logger.e("Unexpected safe id loaded before login. Clearing it")
+                    safeRepository.clearSafeId()
                 }
-                is LBResult.Success -> {
-                    logger.i("Migration from ${migration.startVersion} to ${migration.endVersion} succeeded")
-                    version = migration.endVersion
-                    safeRepository.setSafeVersion(migrationSafeData0.id, version)
+
+                loadSafeUseCase(migrationSafeData0.id)
+                mainCryptoRepository.loadMasterKey(migrationSafeData0.masterKey)
+
+                if (migrationSafeData0.version < MigrationConstant.LastVersion) {
+                    logger.i("Migration from v${migrationSafeData0.version} to v${MigrationConstant.LastVersion} succeeded")
                 }
+
+                // TODO temp always run relinkFilesUseCase until we have a better solution
+                // (found initial issue or just move it to migration)
+                runCatching { relinkFilesUseCase() }.onFailure { logger.e("Relink files failed", it) }
             }
         }
+    }
+}
 
-        if (failure == null) {
-            safeRepository.setSafeVersion(migrationSafeData0.id, MigrationConstant.LastVersion)
+private class SafeMigrationVersionStore(
+    private val safeRepository: SafeRepository,
+    private val input: MigrationSafeData0,
+) : LBMigrationVersionStore {
+    override suspend fun getVersion(): Int = input.version
 
-            safeRepository.currentSafeIdOrNull()?.let {
-                logger.e("Unexpected safe id loaded before login. Clearing it")
-                safeRepository.clearSafeId()
-            }
-
-            loadSafeUseCase(migrationSafeData0.id)
-            mainCryptoRepository.loadMasterKey(migrationSafeData0.masterKey)
-
-            if (migrationSafeData0.version != version) {
-                logger.i("Migration from v${migrationSafeData0.version} to v$version succeeded")
-            }
-
-            // TODO temp always run relinkFilesUseCase until we have a better solution (found initial issue or just move it to migration)
-            runCatching { relinkFilesUseCase() }.onFailure { logger.e("Relink files failed", it) }
-        } else {
-            failure.getOrThrow()
-        }
+    override suspend fun setVersion(version: Int) {
+        safeRepository.setSafeVersion(input.id, version)
     }
 }

@@ -30,28 +30,29 @@ import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.lunabee.lbcore.model.LBFlowResult
-import com.lunabee.lbextensions.enumValueOfOrNull
-import com.lunabee.lblogger.LBLogger
-import com.lunabee.lblogger.e
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import studio.lunabee.core.model.LBFlowResult
+import studio.lunabee.extension.enumValueOfOrNull
+import studio.lunabee.logger.LBLogger
+import studio.lunabee.logger.e
 import studio.lunabee.onesafe.commonui.OSString
 import studio.lunabee.onesafe.commonui.notification.OSNotificationManager
 import studio.lunabee.onesafe.domain.model.safe.SafeId
 import studio.lunabee.onesafe.domain.qualifier.ArchiveCacheDir
 import studio.lunabee.onesafe.domain.qualifier.BackupType
+import kotlinx.io.files.Path
+import java.io.File
 import studio.lunabee.onesafe.error.OSAppError
 import studio.lunabee.onesafe.error.OSImportExportError
+import studio.lunabee.onesafe.files.path
 import studio.lunabee.onesafe.importexport.engine.BackupExportEngine
 import studio.lunabee.onesafe.importexport.usecase.ExportBackupUseCase
 import studio.lunabee.onesafe.importexport.utils.ForegroundInfoCompat
-import studio.lunabee.onesafe.jvm.toByteArray
-import studio.lunabee.onesafe.jvm.toUUID
-import java.io.File
+import studio.lunabee.onesafe.toUuid
 
 private val logger = LBLogger.get<ExportWorker>()
 
@@ -66,10 +67,10 @@ class ExportWorker @AssistedInject constructor(
     private val exportBackupUseCase: ExportBackupUseCase,
     private val osNotificationManager: OSNotificationManager,
     @BackupType(BackupType.Type.Foreground) private val exportEngine: BackupExportEngine,
-    @ArchiveCacheDir(type = ArchiveCacheDir.Type.Export) private val archiveDir: File,
+    @ArchiveCacheDir(type = ArchiveCacheDir.Type.Export) private val archiveDir: Path,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val safeId = SafeId(inputData.getByteArray(ExportWorkerSafeIdData)!!.toUUID())
+        val safeId = SafeId(inputData.getByteArray(ExportWorkerSafeIdData)!!.toUuid())
         var workerResult = Result.failure()
         exportBackupUseCase(
             exportEngine = exportEngine,
@@ -87,8 +88,10 @@ class ExportWorker @AssistedInject constructor(
                     result.throwable?.let(logger::e)
                     workerResult = Result.failure(data)
                 }
+
                 is LBFlowResult.Loading ->
                     updateProgress(result.progress ?: -1f)
+
                 is LBFlowResult.Success -> {
                     val dataBuilder = Data
                         .Builder()
@@ -97,6 +100,7 @@ class ExportWorker @AssistedInject constructor(
                         is ExportBackupUseCase.SuccessResult.WithErrors -> {
                             dataBuilder.putString(ErrorCodesOutputKey, data.errorCodes.joinToString(ErrorCodesSeparator) { it.name })
                         }
+
                         is ExportBackupUseCase.SuccessResult.WithoutError -> {
                             // no-op
                         }
@@ -164,7 +168,7 @@ class ExportWorker @AssistedInject constructor(
             }
             val data = Data
                 .Builder()
-                .putByteArray(ExportWorkerSafeIdData, safeId.id.toByteArray())
+                .putByteArray(ExportWorkerSafeIdData, safeId.toByteArray())
                 .build()
             workRequestBuilder.setInputData(data)
             val workRequest = workRequestBuilder.build()
@@ -179,6 +183,7 @@ class ExportWorker @AssistedInject constructor(
                         val progress = workInfo.progress.getFloat(ProgressDataKey, -1f)
                         LBFlowResult.Loading(progress = progress)
                     }
+
                     WorkInfo.State.SUCCEEDED -> {
                         val finalPath = workInfo.outputData.getString(FileOutputKey)!!
                         val errors = workInfo.outputData.getString(ErrorCodesOutputKey)
@@ -187,12 +192,15 @@ class ExportWorker @AssistedInject constructor(
                             .orEmpty()
                         LBFlowResult.Success(DataResult(File(finalPath), errors))
                     }
+
                     WorkInfo.State.FAILED -> {
                         val message = workInfo.outputData.getString(FatalErrorOutputKey)
                             ?: OSAppError.Code.EXPORT_WORKER_FAILURE.message
                         LBFlowResult.Failure(OSAppError(OSAppError.Code.EXPORT_WORKER_FAILURE, message))
                     }
+
                     WorkInfo.State.CANCELLED -> LBFlowResult.Failure(OSAppError(OSAppError.Code.EXPORT_WORKER_CANCELED))
+
                     null -> LBFlowResult.Failure(OSAppError(OSAppError.Code.EXPORT_UNKNOWN_ID))
                 }
             }

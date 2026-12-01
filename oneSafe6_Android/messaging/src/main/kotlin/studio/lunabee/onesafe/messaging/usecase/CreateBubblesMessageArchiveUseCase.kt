@@ -19,28 +19,31 @@
 
 package studio.lunabee.onesafe.messaging.usecase
 
-import com.lunabee.lbcore.model.LBFlowResult
+import studio.lunabee.core.model.LBFlowResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.io.files.Path
 import studio.lunabee.messaging.domain.MessagingConstant
 import studio.lunabee.onesafe.domain.qualifier.ArchiveCacheDir
 import studio.lunabee.onesafe.domain.usecase.ZipFolderUseCase
+import studio.lunabee.onesafe.files.asFile
 import java.io.File
-import java.util.UUID
+import kotlin.uuid.Uuid
 import javax.inject.Inject
 
 class CreateBubblesMessageArchiveUseCase @Inject constructor(
     private val zipFolderUseCase: ZipFolderUseCase,
-    @param:ArchiveCacheDir(type = ArchiveCacheDir.Type.Message) private val archiveDir: File,
+    @param:ArchiveCacheDir(type = ArchiveCacheDir.Type.Message) private val archiveDir: Path,
 ) {
     operator fun invoke(
         messageData: ByteArray,
         attachmentFile: File?,
     ): Flow<LBFlowResult<File>> {
-        archiveDir.mkdirs()
-        val finalArchiveFile = File(archiveDir, "${UUID.randomUUID()}.zip")
-        val tempArchiveFile = File(archiveDir, UUID.randomUUID().toString())
-        val tempMessageFile = File(archiveDir, UUID.randomUUID().toString())
+        val archiveDirFile = archiveDir.asFile()
+        archiveDirFile.mkdirs()
+        val finalArchiveFile = File(archiveDirFile, "${Uuid.random()}.zip")
+        val tempArchiveFile = File(archiveDirFile, Uuid.random().toString())
+        val tempMessageFile = File(archiveDirFile, Uuid.random().toString())
         attachmentFile?.let {
             val finalAttachmentFile = File(tempArchiveFile, MessagingConstant.AttachmentFileName)
             attachmentFile.copyTo(finalAttachmentFile)

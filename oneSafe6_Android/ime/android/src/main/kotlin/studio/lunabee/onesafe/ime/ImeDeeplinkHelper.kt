@@ -27,7 +27,7 @@ import studio.lunabee.onesafe.bubbles.ui.home.BubblesHomeTab
 import studio.lunabee.onesafe.bubbles.ui.welcome.OnBoardingBubblesDestination
 import studio.lunabee.onesafe.commonui.CommonUiConstants
 import studio.lunabee.onesafe.messaging.writemessage.destination.WriteMessageDestination
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 object ImeDeeplinkHelper {
     fun deeplinkBubblesHomeContact(context: Context) {
@@ -39,7 +39,7 @@ object ImeDeeplinkHelper {
         context.startActivity(contactIntent)
     }
 
-    fun deeplinkBubblesWriteMessage(context: Context, contactId: UUID) {
+    fun deeplinkBubblesWriteMessage(context: Context, contactId: Uuid) {
         val packageManager = context.packageManager
         val contactIntent = packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
             val stringUri = CommonUiConstants.Deeplink.MainNavScheme + "://" + WriteMessageDestination.getRouteFromContactId(contactId)

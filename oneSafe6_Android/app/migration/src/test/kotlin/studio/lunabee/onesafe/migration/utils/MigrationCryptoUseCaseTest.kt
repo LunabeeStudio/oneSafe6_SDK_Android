@@ -24,7 +24,6 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
-import org.junit.After
 import org.junit.Rule
 import studio.lunabee.onesafe.cryptography.android.CryptoEngine
 import studio.lunabee.onesafe.cryptography.android.DatastoreEngine
@@ -55,33 +54,31 @@ class MigrationCryptoUseCaseTest : OSHiltUnitTest() {
     @DatastoreEngineProvider(DataStoreType.Plain)
     lateinit var dataStoreEngine: DatastoreEngine
 
-    private val cipherFile = File("cipher_temp")
-
-    @After
-    fun tearsDown() {
-        cipherFile.delete()
-    }
-
     /**
      * Test encrypt & getCipherOutputStream with version code 0
      */
     @Test
     fun encrypt_v0_test(): TestResult = runTest {
+        val cipherFile = createCipherFile()
         val key = OSTestConfig.random.nextBytes(32)
         val plainData = OSTestConfig.random.nextBytes(128)
         val ad = OSTestConfig.random.nextBytes(32)
         dataStoreEngine.insertValue(MigrationConstant.DatastoreUsernameV0, ad)
 
-        val actualCipherData = migrationCryptoUseCase.encrypt(plainData, key, 0)
-        migrationCryptoUseCase.getCipherOutputStream(cipherFile.outputStream(), key, 0).use { outputStream ->
-            outputStream.write(plainData)
+        try {
+            val actualCipherData = migrationCryptoUseCase.encrypt(plainData, key, 0)
+            migrationCryptoUseCase.getCipherOutputStream(cipherFile.outputStream(), key, 0).use { outputStream ->
+                outputStream.write(plainData)
+            }
+
+            val actualPlainData = cryptoEngine.decrypt(actualCipherData, key, ad).getOrThrow()
+            assertContentEquals(plainData, actualPlainData)
+
+            val actualPlainDataFile = cryptoEngine.decrypt(cipherFile.readBytes(), key, ad).getOrThrow()
+            assertContentEquals(plainData, actualPlainDataFile)
+        } finally {
+            cipherFile.delete()
         }
-
-        val actualPlainData = cryptoEngine.decrypt(actualCipherData, key, ad).getOrThrow()
-        assertContentEquals(plainData, actualPlainData)
-
-        val actualPlainDataFile = cryptoEngine.decrypt(cipherFile.readBytes(), key, ad).getOrThrow()
-        assertContentEquals(plainData, actualPlainDataFile)
     }
 
     /**
@@ -89,6 +86,7 @@ class MigrationCryptoUseCaseTest : OSHiltUnitTest() {
      */
     @Test
     fun decrypt_v0_test(): TestResult = runTest {
+        val cipherFile = createCipherFile()
         val key = OSTestConfig.random.nextBytes(32)
         val plainData = OSTestConfig.random.nextBytes(128)
         val ad = OSTestConfig.random.nextBytes(32)
@@ -96,11 +94,15 @@ class MigrationCryptoUseCaseTest : OSHiltUnitTest() {
         dataStoreEngine.insertValue(MigrationConstant.DatastoreUsernameV0, ad)
         cipherFile.writeBytes(cryptoEngine.encrypt(plainData, key, ad).getOrThrow())
 
-        val actualData = migrationCryptoUseCase.decrypt(cipherData, key, 0)
-        assertContentEquals(plainData, actualData)
+        try {
+            val actualData = migrationCryptoUseCase.decrypt(cipherData, key, 0)
+            assertContentEquals(plainData, actualData)
 
-        val actualDataFile = migrationCryptoUseCase.getDecryptStream(AtomicFile(cipherFile), key, 0).readAllBytes()
-        assertContentEquals(plainData, actualDataFile)
+            val actualDataFile = migrationCryptoUseCase.getDecryptStream(AtomicFile(cipherFile), key, 0).readAllBytes()
+            assertContentEquals(plainData, actualDataFile)
+        } finally {
+            cipherFile.delete()
+        }
     }
 
     /**
@@ -108,19 +110,24 @@ class MigrationCryptoUseCaseTest : OSHiltUnitTest() {
      */
     @Test
     fun encrypt_v1_test(): TestResult = runTest {
+        val cipherFile = createCipherFile()
         val key = OSTestConfig.random.nextBytes(32)
         val plainData = OSTestConfig.random.nextBytes(128)
 
-        val actualCipherData = migrationCryptoUseCase.encrypt(plainData, key, 1)
-        migrationCryptoUseCase.getCipherOutputStream(cipherFile.outputStream(), key, 1).use { outputStream ->
-            outputStream.write(plainData)
+        try {
+            val actualCipherData = migrationCryptoUseCase.encrypt(plainData, key, 1)
+            migrationCryptoUseCase.getCipherOutputStream(cipherFile.outputStream(), key, 1).use { outputStream ->
+                outputStream.write(plainData)
+            }
+
+            val actualPlainData = cryptoEngine.decrypt(actualCipherData, key, null).getOrThrow()
+            assertContentEquals(plainData, actualPlainData)
+
+            val actualPlainDataFile = cryptoEngine.decrypt(cipherFile.readBytes(), key, null).getOrThrow()
+            assertContentEquals(plainData, actualPlainDataFile)
+        } finally {
+            cipherFile.delete()
         }
-
-        val actualPlainData = cryptoEngine.decrypt(actualCipherData, key, null).getOrThrow()
-        assertContentEquals(plainData, actualPlainData)
-
-        val actualPlainDataFile = cryptoEngine.decrypt(cipherFile.readBytes(), key, null).getOrThrow()
-        assertContentEquals(plainData, actualPlainDataFile)
     }
 
     /**
@@ -128,15 +135,22 @@ class MigrationCryptoUseCaseTest : OSHiltUnitTest() {
      */
     @Test
     fun decrypt_v1_test(): TestResult = runTest {
+        val cipherFile = createCipherFile()
         val key = OSTestConfig.random.nextBytes(32)
         val plainData = OSTestConfig.random.nextBytes(128)
         val cipherData = cryptoEngine.encrypt(plainData, key, null).getOrThrow()
         cipherFile.writeBytes(cryptoEngine.encrypt(plainData, key, null).getOrThrow())
 
-        val actualData = migrationCryptoUseCase.decrypt(cipherData, key, 1)
-        assertContentEquals(plainData, actualData)
+        try {
+            val actualData = migrationCryptoUseCase.decrypt(cipherData, key, 1)
+            assertContentEquals(plainData, actualData)
 
-        val actualDataFile = migrationCryptoUseCase.getDecryptStream(AtomicFile(cipherFile), key, 1).readAllBytes()
-        assertContentEquals(plainData, actualDataFile)
+            val actualDataFile = migrationCryptoUseCase.getDecryptStream(AtomicFile(cipherFile), key, 1).readAllBytes()
+            assertContentEquals(plainData, actualDataFile)
+        } finally {
+            cipherFile.delete()
+        }
     }
+
+    private fun createCipherFile(): File = File.createTempFile("cipher_temp_", null)
 }

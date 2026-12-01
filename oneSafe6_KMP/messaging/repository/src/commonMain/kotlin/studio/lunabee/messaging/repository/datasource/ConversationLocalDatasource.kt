@@ -19,11 +19,12 @@
 
 package studio.lunabee.messaging.repository.datasource
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
+
 import studio.lunabee.messaging.domain.model.EncConversation
 
 interface ConversationLocalDatasource {
     suspend fun insert(conversation: EncConversation)
 
-    suspend fun getById(id: DoubleRatchetUUID): EncConversation?
+    suspend fun getById(id: Uuid): EncConversation?
 }

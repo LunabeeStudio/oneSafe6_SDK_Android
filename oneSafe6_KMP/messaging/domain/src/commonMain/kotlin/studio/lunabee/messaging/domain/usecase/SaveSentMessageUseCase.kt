@@ -19,12 +19,10 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.bubbles.domain.repository.BubblesCryptoRepository
 import studio.lunabee.bubbles.domain.repository.BubblesSafeRepository
 import studio.lunabee.bubbles.domain.repository.ContactKeyRepository
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
-import studio.lunabee.doubleratchet.model.createRandomUUID
 import studio.lunabee.messaging.domain.model.SentMessage
 import studio.lunabee.messaging.domain.model.SharedMessage
 import studio.lunabee.messaging.domain.repository.SentMessageRepository
@@ -32,6 +30,7 @@ import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.domain.model.crypto.EncryptEntry
 import studio.lunabee.onesafe.error.OSError
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 /**
  * Save a new sent message in permanent storage and also as a [SentMessage] use to re-send a message
@@ -56,11 +55,11 @@ class SaveSentMessageUseCase @Inject constructor(
     suspend operator fun invoke(
         plainMessage: SharedMessage,
         messageString: ByteArray,
-        contactId: DoubleRatchetUUID,
+        contactId: Uuid,
         createdAt: Instant,
         channel: String?,
     ): LBResult<SentMessage?> {
-        val messageId = createRandomUUID()
+        val messageId = Uuid.random()
         val orderRes = saveMessageUseCase(
             plainMessage = plainMessage,
             contactId = contactId,
@@ -70,6 +69,7 @@ class SaveSentMessageUseCase @Inject constructor(
         )
         return when (orderRes) {
             is LBResult.Failure -> LBResult.Failure(orderRes.throwable)
+
             is LBResult.Success -> OSError.runCatching {
                 val key = contactKeyRepository.getContactLocalKey(contactId)
                 val encContent = bubblesCryptoRepository.localEncrypt(key, EncryptEntry(messageString))

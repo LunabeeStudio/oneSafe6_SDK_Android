@@ -19,7 +19,7 @@
 
 package studio.lunabee.onesafe.migration.migration
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.migration.LBMigration
 import studio.lunabee.onesafe.domain.model.safeitem.ItemOrder
 import studio.lunabee.onesafe.domain.repository.ItemSettingsRepository
 import studio.lunabee.onesafe.migration.MigrationSafeData0
@@ -30,10 +30,12 @@ import javax.inject.Inject
  */
 class MigrationFromV7ToV8 @Inject constructor(
     private val itemSettingsRepository: ItemSettingsRepository,
-) : AppMigration0(7, 8) {
-    override suspend fun migrate(migrationSafeData: MigrationSafeData0): LBResult<Unit> {
-        val safeId = migrationSafeData.id
+) : LBMigration<MigrationSafeData0> {
+    override val startVersion: Int = 7
+    override val endVersion: Int = 8
+
+    override suspend fun migrate(input: MigrationSafeData0) {
+        val safeId = input.id
         itemSettingsRepository.setItemOrdering(safeId, ItemOrder.Position)
-        return LBResult.Success(Unit)
     }
 }

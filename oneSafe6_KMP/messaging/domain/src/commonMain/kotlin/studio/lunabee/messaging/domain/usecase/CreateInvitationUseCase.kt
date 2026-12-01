@@ -27,10 +27,9 @@ import studio.lunabee.doubleratchet.DoubleRatchetEngine
 import studio.lunabee.doubleratchet.crypto.DoubleRatchetKeyRepository
 import studio.lunabee.doubleratchet.model.AsymmetricKeyPair
 import studio.lunabee.doubleratchet.model.DRSharedSecret
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
-import studio.lunabee.doubleratchet.model.createRandomUUID
 import studio.lunabee.messaging.domain.model.HandShakeData
 import studio.lunabee.onesafe.di.Inject
+import kotlin.uuid.Uuid
 
 class CreateInvitationUseCase @Inject constructor(
     private val doubleRatchetEngine: DoubleRatchetEngine,
@@ -47,10 +46,10 @@ class CreateInvitationUseCase @Inject constructor(
      *
      * @return the message string to send
      */
-    suspend operator fun invoke(contactName: String, sharingMode: MessageSharingMode): DoubleRatchetUUID {
+    suspend operator fun invoke(contactName: String, sharingMode: MessageSharingMode): Uuid {
         val keyPair: AsymmetricKeyPair = doubleRatchetKeyRepository.generateKeyPair()
-        val contactId = createRandomUUID()
-        val sharedConversationId = createRandomUUID()
+        val contactId = Uuid.random()
+        val sharedConversationId = Uuid.random()
         createContactUseCase(
             PlainContact(
                 id = contactId,

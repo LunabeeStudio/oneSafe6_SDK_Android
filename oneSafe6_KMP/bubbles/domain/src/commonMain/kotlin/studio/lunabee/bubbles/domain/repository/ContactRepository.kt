@@ -23,39 +23,39 @@ import kotlinx.coroutines.flow.Flow
 import studio.lunabee.bubbles.domain.model.contact.Contact
 import studio.lunabee.bubbles.domain.model.contactkey.ContactLocalKey
 import studio.lunabee.bubbles.domain.model.contactkey.ContactSharedKey
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 interface ContactRepository {
     suspend fun save(contact: Contact, key: ContactLocalKey)
 
-    fun getAllContactsFlow(safeId: DoubleRatchetUUID): Flow<List<Contact>>
+    fun getAllContactsFlow(safeId: Uuid): Flow<List<Contact>>
 
-    fun getRecentContactsFlow(maxNumber: Int, safeId: DoubleRatchetUUID): Flow<List<Contact>>
+    fun getRecentContactsFlow(maxNumber: Int, safeId: Uuid): Flow<List<Contact>>
 
-    fun getContactFlow(id: DoubleRatchetUUID): Flow<Contact?>
+    fun getContactFlow(id: Uuid): Flow<Contact?>
 
-    suspend fun getContact(id: DoubleRatchetUUID): Contact?
+    suspend fun getContact(id: Uuid): Contact?
 
-    suspend fun getContactInSafe(id: DoubleRatchetUUID, safeId: DoubleRatchetUUID): Contact?
+    suspend fun getContactInSafe(id: Uuid, safeId: Uuid): Contact?
 
-    suspend fun getSharedKey(id: DoubleRatchetUUID): ContactSharedKey?
+    suspend fun getSharedKey(id: Uuid): ContactSharedKey?
 
-    suspend fun addContactSharedKey(id: DoubleRatchetUUID, sharedKey: ContactSharedKey)
+    suspend fun addContactSharedKey(id: Uuid, sharedKey: ContactSharedKey)
 
-    suspend fun deleteContact(id: DoubleRatchetUUID)
+    suspend fun deleteContact(id: Uuid)
 
-    suspend fun updateMessageSharingMode(id: DoubleRatchetUUID, encSharingMode: ByteArray, updateAt: Instant)
+    suspend fun updateMessageSharingMode(id: Uuid, encSharingMode: ByteArray, updateAt: Instant)
 
-    suspend fun updateUpdatedAt(id: DoubleRatchetUUID, updateAt: Instant)
+    suspend fun updateUpdatedAt(id: Uuid, updateAt: Instant)
 
-    suspend fun updateContact(id: DoubleRatchetUUID, encSharingMode: ByteArray, encName: ByteArray, updateAt: Instant)
+    suspend fun updateContact(id: Uuid, encSharingMode: ByteArray, encName: ByteArray, updateAt: Instant)
 
-    suspend fun updateContactConsultedAt(id: DoubleRatchetUUID, consultedAt: Instant)
+    suspend fun updateContactConsultedAt(id: Uuid, consultedAt: Instant)
 
-    suspend fun getContactCount(safeId: DoubleRatchetUUID): Int
+    suspend fun getContactCount(safeId: Uuid): Int
 
-    fun getContactCountFlow(safeId: DoubleRatchetUUID): Flow<Int>
+    fun getContactCountFlow(safeId: Uuid): Flow<Int>
 
-    suspend fun updateContactResetConversationDate(id: DoubleRatchetUUID, encResetConversationDate: ByteArray)
+    suspend fun updateContactResetConversationDate(id: Uuid, encResetConversationDate: ByteArray)
 }

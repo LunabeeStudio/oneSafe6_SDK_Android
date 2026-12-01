@@ -22,6 +22,7 @@ package studio.lunabee.onesafe.bubbles.ui.contact.form.frominvitation
 import android.net.Uri
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import studio.lunabee.compose.presenter.hilt.PresentScreen
 import studio.lunabee.onesafe.commonui.OSDestination
 
 object CreateContactFromInvitationDestination : OSDestination {
@@ -34,11 +35,13 @@ object CreateContactFromInvitationDestination : OSDestination {
     ): String = route.replace("{$MessageString}", Uri.encode(messageString))
 }
 
-context(CreateContactFromInvitationNavScope)
+context(createContactFromInvitationNavScope: CreateContactFromInvitationNavScope)
 fun NavGraphBuilder.createContactFromInvitationScreen() {
     composable(
         route = CreateContactFromInvitationDestination.route,
     ) {
-        CreateContactFromInvitationRoute()
+        PresentScreen<CreateContactFromInvitationNavScope, CreateContactFromInvitationPresenter>(
+            createContactFromInvitationNavScope,
+        )
     }
 }

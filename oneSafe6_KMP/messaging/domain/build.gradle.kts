@@ -46,7 +46,7 @@ kotlin {
         }
 
         jvmMain.dependencies {
-            implementation(libs.paging.common.ktx)
+            implementation(libs.paging.common)
         }
 
         jvmTest.dependencies {

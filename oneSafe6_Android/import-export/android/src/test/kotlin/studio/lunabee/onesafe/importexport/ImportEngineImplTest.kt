@@ -20,8 +20,8 @@
 package studio.lunabee.onesafe.importexport
 
 import android.content.Context
-import com.lunabee.lbcore.model.LBFlowResult
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.core.model.LBFlowResult
+import studio.lunabee.logger.LBLogger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -39,7 +39,6 @@ import studio.lunabee.bubbles.domain.usecase.ContactLocalDecryptUseCase
 import studio.lunabee.compose.androidtest.helper.LbcFolderResource
 import studio.lunabee.compose.androidtest.helper.LbcResourcesHelper
 import studio.lunabee.di.CryptoConstantsTestModule
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.repository.ConversationRepository
 import studio.lunabee.messaging.domain.repository.MessageRepository
 import studio.lunabee.onesafe.cryptography.android.CryptoConstants
@@ -60,6 +59,9 @@ import studio.lunabee.onesafe.domain.usecase.search.CreateIndexWordEntriesFromIt
 import studio.lunabee.onesafe.domain.usecase.search.CreateIndexWordEntriesFromItemUseCase
 import studio.lunabee.onesafe.domain.utils.CrossSafeData
 import studio.lunabee.onesafe.error.OSImportExportError
+import studio.lunabee.onesafe.files.asPath
+import studio.lunabee.onesafe.files.exists
+import studio.lunabee.onesafe.files.inputStream
 import studio.lunabee.onesafe.test.InitialTestState
 import studio.lunabee.onesafe.test.OSHiltUnitTest
 import studio.lunabee.onesafe.test.assertFailure
@@ -69,7 +71,7 @@ import studio.lunabee.onesafe.test.firstSafeId
 import studio.lunabee.onesafe.test.testUUIDs
 import java.io.File
 import java.nio.ByteBuffer
-import java.util.UUID
+import kotlin.uuid.Uuid
 import javax.inject.Inject
 import kotlin.random.Random
 import kotlin.system.measureTimeMillis
@@ -135,7 +137,7 @@ class ImportEngineImplTest : OSHiltUnitTest() {
 
             val metadata: ImportMetadata
             val metadataExecTime = measureTimeMillis {
-                metadata = importEngine.getMetadata(testFolder)
+                metadata = importEngine.getMetadata(testFolder.asPath())
             }
             logger.d("[getMetadata] $metadataExecTime ms")
 
@@ -143,7 +145,7 @@ class ImportEngineImplTest : OSHiltUnitTest() {
             val authExecTime = measureTimeMillis {
                 authResult = importEngine
                     .authenticateAndExtractData(
-                        archiveExtractedDirectory = testFolder,
+                        archiveExtractedDirectory = testFolder.asPath(),
                         password = "a".toCharArray(),
                     ).last()
             }
@@ -156,14 +158,14 @@ class ImportEngineImplTest : OSHiltUnitTest() {
             val prepareDataExecTime = measureTimeMillis {
                 prepareDataImportResult = importEngine
                     .prepareDataForImport(
-                        archiveExtractedDirectory = testFolder,
+                        archiveExtractedDirectory = testFolder.asPath(),
                         mode = ImportMode.Replace,
                     ).last()
             }
             logger.d("[prepareDataForImport] $prepareDataExecTime ms")
             assertSuccess(prepareDataImportResult)
 
-            val saveImportDataResult: LBFlowResult<UUID?>
+            val saveImportDataResult: LBFlowResult<Uuid?>
             val saveExecTime = measureTimeMillis {
                 saveImportDataResult = importEngine.saveImportData(mode = ImportMode.Replace).last()
             }
@@ -235,7 +237,7 @@ class ImportEngineImplTest : OSHiltUnitTest() {
                 expectedSearchIndex.addAll(createIndexWordEntriesFromItemFieldUseCase(itemFieldDataToIndex))
             }
 
-            val allContacts = contactRepository.getAllContactsFlow(DoubleRatchetUUID(firstSafeId.id)).first()
+            val allContacts = contactRepository.getAllContactsFlow(firstSafeId.value).first()
             allContacts.forEach { contact ->
                 assertSuccess(contactLocalDecryptUseCase(contact.encName, contact.id, String::class))
                 assertNotEquals(null, conversationRepository.getConversation(contact.id))
@@ -283,11 +285,11 @@ class ImportEngineImplTest : OSHiltUnitTest() {
                 context = context,
                 deviceDestinationFile = testFolder,
             )
-            importEngine.getMetadata(testFolder)
+            importEngine.getMetadata(testFolder.asPath())
 
             val authResult: LBFlowResult<Unit> = importEngine
                 .authenticateAndExtractData(
-                    archiveExtractedDirectory = testFolder,
+                    archiveExtractedDirectory = testFolder.asPath(),
                     password = "a".toCharArray(),
                 ).last()
 
@@ -304,11 +306,11 @@ class ImportEngineImplTest : OSHiltUnitTest() {
                 context = context,
                 deviceDestinationFile = testFolder,
             )
-            importEngine.getMetadata(testFolder)
+            importEngine.getMetadata(testFolder.asPath())
 
             val authResultPassword: LBFlowResult<Unit> = importEngine
                 .authenticateAndExtractData(
-                    archiveExtractedDirectory = testFolder,
+                    archiveExtractedDirectory = testFolder.asPath(),
                     password = "b".toCharArray(),
                 ).last()
 
@@ -326,11 +328,11 @@ class ImportEngineImplTest : OSHiltUnitTest() {
                 deviceDestinationFile = testFolder,
             )
             File(testFolder, ArchiveConstants.DataFile).delete()
-            importEngine.getMetadata(testFolder)
+            importEngine.getMetadata(testFolder.asPath())
 
             val authResult = importEngine
                 .authenticateAndExtractData(
-                    archiveExtractedDirectory = testFolder,
+                    archiveExtractedDirectory = testFolder.asPath(),
                     password = "b".toCharArray(),
                 ).last()
 
@@ -350,7 +352,7 @@ class ImportEngineImplTest : OSHiltUnitTest() {
             )
             File(testFolder, ArchiveConstants.MetadataFile).delete()
             val error = assertThrows<OSImportExportError> {
-                importEngine.getMetadata(testFolder)
+                importEngine.getMetadata(testFolder.asPath())
             }
             assertEquals(OSImportExportError.Code.METADATA_FILE_NOT_FOUND, error.code)
         }
@@ -436,17 +438,17 @@ class ImportEngineImplTest : OSHiltUnitTest() {
         }
     }
 
-    private suspend fun importFlow(testFolder: File): LBFlowResult<UUID?> {
+    private suspend fun importFlow(testFolder: File): LBFlowResult<Uuid?> {
         importEngine
             .authenticateAndExtractData(
-                archiveExtractedDirectory = testFolder,
+                archiveExtractedDirectory = testFolder.asPath(),
                 password = "a".toCharArray(),
             ).last()
 
         importEngine.setDataToImport(importBubbles = true, importItems = true)
         importEngine
             .prepareDataForImport(
-                archiveExtractedDirectory = testFolder,
+                archiveExtractedDirectory = testFolder.asPath(),
                 mode = ImportMode.Replace,
             ).last()
 
@@ -462,7 +464,7 @@ class ImportEngineImplTest : OSHiltUnitTest() {
         private const val MetadataFile: String = "metadata"
 
         // Don't use common's testUUIDs to match the test archive
-        private val importTestUUIDs: List<UUID> by lazy {
+        private val importTestUUIDs: List<Uuid> by lazy {
             val random = Random(0)
             val randomBytes = ByteArray(16)
             val buffer = ByteBuffer.wrap(randomBytes)
@@ -475,7 +477,7 @@ class ImportEngineImplTest : OSHiltUnitTest() {
                 val firstLong = buffer.long
                 val secondLong = buffer.long
                 buffer.rewind()
-                UUID(firstLong, secondLong)
+                Uuid.fromLongs(firstLong, secondLong)
             }
         }
 

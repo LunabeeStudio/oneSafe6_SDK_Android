@@ -19,7 +19,7 @@
 
 package studio.lunabee.di
 
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.components.SingletonComponent

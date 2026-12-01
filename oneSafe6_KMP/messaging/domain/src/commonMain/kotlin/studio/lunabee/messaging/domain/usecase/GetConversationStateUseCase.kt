@@ -19,38 +19,44 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.bubbles.domain.repository.ContactRepository
 import studio.lunabee.doubleratchet.model.Conversation
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.model.ConversationState
 import studio.lunabee.messaging.domain.repository.ConversationRepository
 import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.error.BubblesMessagingError
 import studio.lunabee.onesafe.error.OSError
+import kotlin.uuid.Uuid
 
 class GetConversationStateUseCase @Inject constructor(
     private val conversationRepository: ConversationRepository,
     private val getHandShakeDataUseCase: GetHandShakeDataUseCase,
     private val contactRepository: ContactRepository,
 ) {
-    suspend operator fun invoke(id: DoubleRatchetUUID): LBResult<ConversationState> = OSError.runCatching {
+    suspend operator fun invoke(id: Uuid): LBResult<ConversationState> = OSError.runCatching {
         val conversation: Conversation? = conversationRepository.getConversation(id)
         val contact = contactRepository.getContact(id)
         when {
             // Conversation does not exist
             conversation == null -> throw BubblesMessagingError(BubblesMessagingError.Code.CONVERSATION_NOT_FOUND)
+
             // Conversation has bubbles key but double ratchet crypto is not initialized
             conversation.sendingChainKey == null && contact?.encSharedKey != null -> ConversationState.Reset
+
             // Conversation does not have a sending key
             conversation.sendingChainKey == null -> ConversationState.WaitingForReply
+
             // Conversation has a sending key but still have handshake data
             getHandShakeDataUseCase(id)
                 .getOrThrow("Unable to get handshake data") != null -> ConversationState.WaitingForFirstMessage
+
             // Conversation is setup but you never sent a message
             conversation.nextMessageNumber == 0 -> ConversationState.FullySetup
+
             // Conversation has sent at least one message
             conversation.nextMessageNumber > 0 -> ConversationState.Running
+
             else -> throw BubblesMessagingError(BubblesMessagingError.Code.UNKNOWN_ERROR)
         }
     }

@@ -22,10 +22,10 @@ package studio.lunabee.messaging.domain.usecase
 import studio.lunabee.bubbles.domain.repository.BubblesCryptoRepository
 import studio.lunabee.bubbles.domain.repository.ContactKeyRepository
 import studio.lunabee.bubbles.domain.repository.ContactRepository
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.domain.model.crypto.EncryptEntry
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 class UpdateContactResetConversationDateUseCase @Inject constructor(
     private val contactRepository: ContactRepository,
@@ -33,7 +33,7 @@ class UpdateContactResetConversationDateUseCase @Inject constructor(
     private val bubblesCryptoRepository: BubblesCryptoRepository,
 ) {
 
-    suspend operator fun invoke(contactId: DoubleRatchetUUID, instant: Instant) {
+    suspend operator fun invoke(contactId: Uuid, instant: Instant) {
         val contactKey = contactKeyRepository.getContactLocalKey(contactId)
         val encResetConversationDate = bubblesCryptoRepository.localEncrypt(contactKey, EncryptEntry(instant))
         contactRepository.updateContactResetConversationDate(

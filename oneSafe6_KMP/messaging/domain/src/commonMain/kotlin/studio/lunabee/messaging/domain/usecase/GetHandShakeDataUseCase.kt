@@ -19,18 +19,18 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.messaging.domain.model.HandShakeData
 import studio.lunabee.messaging.domain.repository.HandShakeDataRepository
 import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.error.OSError
+import kotlin.uuid.Uuid
 
 class GetHandShakeDataUseCase @Inject constructor(
     private val handShakeDataRepository: HandShakeDataRepository,
     private val cryptoHandShakeDataUseCase: CryptoHandShakeDataUseCase,
 ) {
-    suspend operator fun invoke(conversationLocalId: DoubleRatchetUUID): LBResult<HandShakeData?> = OSError.runCatching {
+    suspend operator fun invoke(conversationLocalId: Uuid): LBResult<HandShakeData?> = OSError.runCatching {
         handShakeDataRepository.getById(conversationLocalId)?.let { encHandShakeData ->
             cryptoHandShakeDataUseCase.decrypt(encHandShakeData)
         }

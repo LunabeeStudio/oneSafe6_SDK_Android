@@ -19,20 +19,20 @@
 
 package studio.lunabee.onesafe.storage.extension
 
+import kotlinx.io.files.Path
 import studio.lunabee.onesafe.domain.model.safe.SafeId
 import studio.lunabee.onesafe.storage.dao.BackupDao
 import studio.lunabee.onesafe.storage.model.RoomCloudBackup
 import studio.lunabee.onesafe.storage.model.RoomLocalBackup
 import studio.lunabee.onesafe.test.firstSafeId
 import studio.lunabee.onesafe.test.testUUIDs
-import java.io.File
-import java.time.Instant
+import kotlin.time.Instant
 
 suspend fun BackupDao.testInsertCloud(
     id: String = testUUIDs[0].toString(),
     name: String = id,
     remoteId: String = id,
-    date: Instant = Instant.EPOCH,
+    date: Instant = Instant.fromEpochMilliseconds(0),
     safeId: SafeId? = firstSafeId,
 ): RoomCloudBackup = RoomCloudBackup(
     id = id,
@@ -44,8 +44,8 @@ suspend fun BackupDao.testInsertCloud(
 
 suspend fun BackupDao.testInsertLocal(
     id: String = testUUIDs[0].toString(),
-    localFile: File = File(id),
-    date: Instant = Instant.EPOCH,
+    localFile: Path = Path(id),
+    date: Instant = Instant.fromEpochMilliseconds(0),
     safeId: SafeId = firstSafeId,
 ): RoomLocalBackup = RoomLocalBackup(
     id = id,

@@ -21,8 +21,8 @@ package studio.lunabee.onesafe.messaging.usecase
 
 import android.content.Context
 import android.net.Uri
-import com.lunabee.lbcore.model.LBFlowResult
-import com.lunabee.lbcore.model.LBFlowResult.Companion.transformResult
+import studio.lunabee.core.model.LBFlowResult
+import studio.lunabee.core.model.LBFlowResult.Companion.transformResult
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -33,7 +33,10 @@ import studio.lunabee.messaging.domain.model.DecryptResult
 import studio.lunabee.onesafe.domain.qualifier.ArchiveCacheDir
 import studio.lunabee.onesafe.domain.usecase.authentication.IsSafeReadyUseCase
 import studio.lunabee.onesafe.domain.utils.mkdirs
+import kotlinx.io.asSource
+import kotlinx.io.files.Path
 import studio.lunabee.onesafe.error.OSDomainError
+import studio.lunabee.onesafe.files.asFile
 import studio.lunabee.onesafe.importexport.usecase.ArchiveUnzipUseCase
 import java.io.File
 import java.io.FileNotFoundException
@@ -45,12 +48,12 @@ class HandleBubblesFileMessageUseCase @Inject constructor(
     private val isSafeReadyUseCase: IsSafeReadyUseCase,
     private val unzipUseCase: ArchiveUnzipUseCase,
     private val decryptBubblesSafeItemMessageUseCase: DecryptBubblesSafeItemMessageUseCase,
-    @ArchiveCacheDir(type = ArchiveCacheDir.Type.Message) private val messageArchiveDir: File,
+    @ArchiveCacheDir(type = ArchiveCacheDir.Type.Message) private val messageArchiveDir: Path,
 ) {
     operator fun invoke(fileUri: Uri): Flow<LBFlowResult<DecryptResult?>> = flow {
         isSafeReadyUseCase.wait()
         emit(LBFlowResult.Loading())
-        messageArchiveDir.mkdirs(override = true)
+        messageArchiveDir.asFile().mkdirs(override = true)
         context.contentResolver.openInputStream(fileUri)?.use { stream ->
             emitAll(unzip(stream))
         }
@@ -58,16 +61,17 @@ class HandleBubblesFileMessageUseCase @Inject constructor(
         when (e) {
             is FileNotFoundException -> // ignore non-file URIs
                 emit(LBFlowResult.Success(null))
+
             else -> throw e
         }
     }
 
-    private fun unzip(stream: InputStream): Flow<LBFlowResult<DecryptResult?>> = unzipUseCase(stream, messageArchiveDir)
+    private fun unzip(stream: InputStream): Flow<LBFlowResult<DecryptResult?>> = unzipUseCase(stream.asSource(), messageArchiveDir)
         .transformResult {
             // Assert that file is really a message file
-            val messageFile = File(messageArchiveDir, MessagingConstant.MessageFileName)
+            val messageFile = File(messageArchiveDir.asFile(), MessagingConstant.MessageFileName)
             val result = if (messageFile.exists()) {
-                decryptBubblesSafeItemMessageUseCase(messageArchiveDir).asFlowResult()
+                decryptBubblesSafeItemMessageUseCase(messageArchiveDir.asFile()).asFlowResult()
             } else {
                 LBFlowResult.Success(null)
             }
@@ -79,6 +83,7 @@ class HandleBubblesFileMessageUseCase @Inject constructor(
                         LBFlowResult
                             .Failure(OSDomainError(code = OSDomainError.Code.DECRYPT_MESSAGE_NOT_BASE64, cause = e)),
                     )
+
                 else -> throw e
             }
         }

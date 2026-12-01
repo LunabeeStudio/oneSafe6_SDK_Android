@@ -37,5 +37,9 @@ data class BubblesCryptoError(
         DECRYPTION_FAILED_BAD_KEY("Unable to decrypt with the provided key"),
         BUBBLES_MASTER_KEY_NOT_LOADED("Bubbles contact key not loaded in memory"),
         ILLEGAL_VALUE("Unexpected value"),
+        ;
+
+        override fun get(message: String?, cause: Throwable?): BubblesCryptoError =
+            BubblesCryptoError(this, message ?: this.message, cause)
     }
 }

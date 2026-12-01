@@ -29,7 +29,6 @@ android {
 
     defaultConfig {
         missingDimensionStrategy("crypto", AndroidConfig.CryptoBackendFlavorDefault)
-        testInstrumentationRunner = "studio.lunabee.onesafe.test.HiltTestRunner"
     }
 
     flavorDimensions += "environment"
@@ -53,7 +52,13 @@ android {
     }
 
     sourceSets {
-        getByName("androidTest").assets.srcDir("$projectDir/schemas")
+        getByName("test").assets.srcDir("$projectDir/schemas")
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
     }
 }
 
@@ -70,31 +75,24 @@ dependencies {
     implementation(libs.lbcore)
     implementation(libs.lbextensions)
     implementation(libs.lblogger)
+    implementation(libs.lbmigration)
     implementation(libs.sqlite.ktx)
     implementation(libs.work.runtime)
 
     implementation(project(":bubbles"))
-    implementation(project(":common-protobuf"))
     implementation(project(":crypto-android"))
     implementation(projects.app.settings)
-    implementation(projects.commonJvm)
-    implementation(projects.domainJvm)
     implementation(projects.importExportAndroid)
-    implementation(projects.importExportDomain)
     implementation(projects.localAndroid)
+    implementation(projects.oneSafe6KMP.cryptoProto)
+    implementation(projects.oneSafe6KMP.domain)
     implementation(projects.oneSafe6KMP.error)
-    implementation(project(":repository"))
-
-    kspAndroidTest(libs.dagger.hilt.compiler)
-    androidTestImplementation(libs.junit4)
-    androidTestImplementation(projects.commonTestAndroid)
-    androidTestImplementation(projects.dependencyInjection.testComponent)
-    androidTestImplementation(projects.oneSafe6KMP.shared)
-    androidTestImplementation(libs.room.testing)
+    implementation(projects.oneSafe6KMP.importExportDomain)
+    implementation(projects.oneSafe6KMP.repository)
 
     testImplementation(project(":common-test-robolectric"))
     kspTest(libs.dagger.hilt.compiler)
     testImplementation(libs.hilt.android.testing)
     testImplementation(projects.dependencyInjection.testComponent)
-    testImplementation(projects.oneSafe6KMP.shared)
+    testImplementation(libs.room.testing)
 }

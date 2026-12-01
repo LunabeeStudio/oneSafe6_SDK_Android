@@ -20,6 +20,7 @@
 package studio.lunabee.onesafe.storage.dao
 
 import androidx.core.database.getStringOrNull
+import kotlinx.io.files.Path
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -36,13 +37,14 @@ import studio.lunabee.onesafe.storage.MainDatabase
 import studio.lunabee.onesafe.storage.extension.testInsertCloud
 import studio.lunabee.onesafe.storage.extension.testInsertLocal
 import studio.lunabee.onesafe.storage.model.RoomBackup
-import studio.lunabee.onesafe.storage.utils.toSqlBlobString
+import studio.lunabee.onesafe.storage.extension.toSqlBlobString
 import studio.lunabee.onesafe.test.CommonTestUtils
 import studio.lunabee.onesafe.test.firstSafeId
 import studio.lunabee.onesafe.test.testUUIDs
-import java.io.File
-import java.time.Clock
-import java.time.Instant
+
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 import javax.inject.Inject
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -83,8 +85,8 @@ class BackupDaoTest {
         )
 
         val remoteBackups = listOf(
-            CloudBackup(testUUIDs[1].toString(), testUUIDs[1].toString(), Instant.now(clock).plusMillis(1), firstSafeId),
-            CloudBackup(testUUIDs[0].toString(), testUUIDs[0].toString(), Instant.now(clock), firstSafeId),
+            CloudBackup(testUUIDs[1].toString(), testUUIDs[1].toString(), clock.now() + 1.milliseconds, firstSafeId),
+            CloudBackup(testUUIDs[0].toString(), testUUIDs[0].toString(), clock.now(), firstSafeId),
         )
 
         dao.refreshCloudBackups(remoteBackups)
@@ -133,7 +135,7 @@ class BackupDaoTest {
         dao.deleteLocalBackup("backup_1")
         // Assert backup_1 deleted & backup_2 kept
         assertContentEquals(
-            cloudBackups.map { RoomBackup(it.id, it.remoteId, File("backup_2"), it.date, firstSafeId, "backup_2") },
+            cloudBackups.map { RoomBackup(it.id, it.remoteId, Path("backup_2"), it.date, firstSafeId, "backup_2") },
             getAll(firstSafeId),
         )
 
@@ -155,8 +157,8 @@ class BackupDaoTest {
                 RoomBackup(
                     id = cursor.getString(0),
                     remoteId = cursor.getString(1),
-                    localFile = cursor.getStringOrNull(2)?.let { File(it) },
-                    date = Instant.ofEpochMilli(cursor.getLong(3)),
+                    localFile = cursor.getStringOrNull(2)?.let(::Path),
+                    date = Instant.fromEpochMilliseconds(cursor.getLong(3)),
                     safeId = SafeId(cursor.getBlob(4)),
                     name = cursor.getString(5),
                 )

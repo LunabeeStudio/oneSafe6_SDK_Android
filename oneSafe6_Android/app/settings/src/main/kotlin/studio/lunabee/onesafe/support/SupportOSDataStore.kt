@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import studio.lunabee.onesafe.repository.datasource.SupportOSDataSource
-import java.time.Instant
+import kotlin.time.Instant
 import javax.inject.Inject
 
 class SupportOSDataStore @Inject constructor(
@@ -56,7 +56,7 @@ class SupportOSDataStore @Inject constructor(
     override val dismissInstant: Flow<Instant?> = datastore.data.map { preferences ->
         val timeStamp = preferences[dismissTimeStampKey]
         if (timeStamp != null) {
-            Instant.ofEpochMilli(timeStamp)
+            Instant.fromEpochMilliseconds(timeStamp)
         } else {
             null
         }
@@ -65,7 +65,7 @@ class SupportOSDataStore @Inject constructor(
     override val ratingInstant: Flow<Instant?> = datastore.data.map { preferences ->
         val timeStamp = preferences[ratingTimeStampKey]
         if (timeStamp != null) {
-            Instant.ofEpochMilli(timeStamp)
+            Instant.fromEpochMilliseconds(timeStamp)
         } else {
             null
         }
@@ -74,7 +74,7 @@ class SupportOSDataStore @Inject constructor(
     override val visibleSince: Flow<Instant?> = datastore.data.map { preferences ->
         val timeStamp = preferences[visibleSinceTimeStampKey]
         if (timeStamp != null) {
-            Instant.ofEpochMilli(timeStamp)
+            Instant.fromEpochMilliseconds(timeStamp)
         } else {
             null
         }
@@ -106,7 +106,7 @@ class SupportOSDataStore @Inject constructor(
     override suspend fun setRattingInstant(instant: Instant?) {
         datastore.edit { preferences ->
             if (instant != null) {
-                preferences[dismissTimeStampKey] = instant.toEpochMilli()
+                preferences[dismissTimeStampKey] = instant.toEpochMilliseconds()
             } else {
                 preferences.remove(dismissTimeStampKey)
             }
@@ -116,7 +116,7 @@ class SupportOSDataStore @Inject constructor(
     override suspend fun setRatingInstant(instant: Instant?) {
         datastore.edit { preferences ->
             if (instant != null) {
-                preferences[ratingTimeStampKey] = instant.toEpochMilli()
+                preferences[ratingTimeStampKey] = instant.toEpochMilliseconds()
             } else {
                 preferences.remove(ratingTimeStampKey)
             }
@@ -141,7 +141,7 @@ class SupportOSDataStore @Inject constructor(
     override suspend fun setVisibleSince(visibleSince: Instant?) {
         datastore.edit { preferences ->
             if (visibleSince != null) {
-                preferences[visibleSinceTimeStampKey] = visibleSince.toEpochMilli()
+                preferences[visibleSinceTimeStampKey] = visibleSince.toEpochMilliseconds()
             } else {
                 preferences.remove(visibleSinceTimeStampKey)
             }

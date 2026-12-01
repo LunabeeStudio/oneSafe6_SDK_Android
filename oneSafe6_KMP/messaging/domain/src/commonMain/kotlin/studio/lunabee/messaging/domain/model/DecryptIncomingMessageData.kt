@@ -20,29 +20,29 @@
 package studio.lunabee.messaging.domain.model
 
 import studio.lunabee.doubleratchet.model.DRMessageKey
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.MessagingConstant
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 sealed interface DecryptIncomingMessageData {
-    val contactId: DoubleRatchetUUID
+    val contactId: Uuid
 
     data class NewMessage(
-        override val contactId: DoubleRatchetUUID,
+        override val contactId: Uuid,
         val osPlainMessage: SharedMessage?,
         val messageKey: DRMessageKey,
     ) : DecryptIncomingMessageData
 
     data class DecryptOwnMessage(
-        override val contactId: DoubleRatchetUUID,
+        override val contactId: Uuid,
     ) : DecryptIncomingMessageData
 
     data class AlreadyDecryptedMessage(
-        override val contactId: DoubleRatchetUUID,
+        override val contactId: Uuid,
     ) : DecryptIncomingMessageData
 
     data class ResetMessage(
-        override val contactId: DoubleRatchetUUID,
+        override val contactId: Uuid,
         val receivedAt: Instant,
     ) : DecryptIncomingMessageData {
         // `sentAt` is at `clock.now()` to have the reset indicator as last received message
@@ -54,6 +54,6 @@ sealed interface DecryptIncomingMessageData {
     }
 
     data class OutdatedConversationMessage(
-        override val contactId: DoubleRatchetUUID,
+        override val contactId: Uuid,
     ) : DecryptIncomingMessageData
 }

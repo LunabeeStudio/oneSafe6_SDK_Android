@@ -19,13 +19,12 @@
 
 package studio.lunabee.onesafe.migration.migration
 
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.migration.LBMigration
+import studio.lunabee.logger.LBLogger
 import studio.lunabee.onesafe.domain.Constant
 import studio.lunabee.onesafe.domain.repository.SafeItemFieldRepository
 import studio.lunabee.onesafe.domain.repository.SafeItemKeyRepository
 import studio.lunabee.onesafe.error.OSError
-import studio.lunabee.onesafe.jvm.toByteArray
 import studio.lunabee.onesafe.migration.MigrationSafeData0
 import studio.lunabee.onesafe.migration.utils.MigrationCryptoV1UseCase
 import javax.inject.Inject
@@ -39,10 +38,13 @@ class MigrationFromV11ToV12 @Inject constructor(
     private val safeItemFieldRepository: SafeItemFieldRepository,
     private val migrationCryptoV1UseCase: MigrationCryptoV1UseCase,
     private val safeItemKeyRepository: SafeItemKeyRepository,
-) : AppMigration0(11, 12) {
-    override suspend fun migrate(migrationSafeData: MigrationSafeData0): LBResult<Unit> = OSError.runCatching(logger) {
-        val safeId = migrationSafeData.id
-        val masterKey = migrationSafeData.masterKey
+) : LBMigration<MigrationSafeData0> {
+    override val startVersion: Int = 11
+    override val endVersion: Int = 12
+
+    override suspend fun migrate(input: MigrationSafeData0): Unit = OSError.runCatching(logger) {
+        val safeId = input.id
+        val masterKey = input.masterKey
         val allFields = safeItemFieldRepository.getAllSafeItemFields(safeId)
         allFields.forEach { field ->
             val key = safeItemKeyRepository.getSafeItemKey(field.itemId)
@@ -52,5 +54,5 @@ class MigrationFromV11ToV12 @Inject constructor(
             safeItemFieldRepository.saveThumbnailFileName(field.id, encThumbnailFileName)
         }
         logger.i("Added encThumbnailName placeholders on ${allFields.size} fields")
-    }
+    }.getOrThrow()
 }

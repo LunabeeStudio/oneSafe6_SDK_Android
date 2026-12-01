@@ -19,18 +19,32 @@
 
 package studio.lunabee.di
 
+import kotlinx.coroutines.flow.Flow
+import studio.lunabee.core.model.LBFlowResult
 import studio.lunabee.onesafe.domain.model.crypto.DatabaseKey
 import studio.lunabee.onesafe.domain.repository.DatabaseEncryptionManager
 import studio.lunabee.onesafe.error.OSStorageError
-import studio.lunabee.onesafe.jvm.get
 import studio.lunabee.onesafe.storage.SqlCipherDBManager
 
+/**
+ * Resolves [SqlCipherDBManager] lazily: constructing it loads the native sqlcipher library, which is not available
+ * in a JVM unit test running with an in-memory database.
+ */
 class InMemoryDatabaseEncryptionManager(
-    private val sqlCipherDBManager: SqlCipherDBManager,
+    sqlCipherDBManagerProvider: () -> SqlCipherDBManager,
     private val dbName: String,
-) : DatabaseEncryptionManager by sqlCipherDBManager {
+) : DatabaseEncryptionManager {
+
+    private val sqlCipherDBManager: SqlCipherDBManager by lazy(sqlCipherDBManagerProvider)
 
     var throwOnMigrate: Boolean = false
+
+    override suspend fun finishMigrationIfNeeded(
+        key: DatabaseKey?,
+        oldKey: DatabaseKey?,
+    ): Flow<LBFlowResult<DatabaseEncryptionManager.MigrationState>> = sqlCipherDBManager.finishMigrationIfNeeded(key, oldKey)
+
+    override fun isMissingDatabaseKeyError(error: Throwable): Boolean = sqlCipherDBManager.isMissingDatabaseKeyError(error)
 
     override fun checkDatabaseAccess(key: DatabaseKey?) {
         // Do not check database if name is blank (i.e in memory db)

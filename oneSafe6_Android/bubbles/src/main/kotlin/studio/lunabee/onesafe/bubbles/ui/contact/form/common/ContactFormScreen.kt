@@ -27,16 +27,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import studio.lunabee.compose.core.LbcTextSpec
 import studio.lunabee.onesafe.atom.OSScreen
 import studio.lunabee.onesafe.atom.lazyVerticalOSRegularSpacer
 import studio.lunabee.onesafe.bubbles.ui.contact.composables.ModeMessageShared
 import studio.lunabee.onesafe.bubbles.ui.contact.model.MessageSharingModeUi
+import studio.lunabee.onesafe.commonui.OSItemIllustrationHelper
+import studio.lunabee.onesafe.commonui.OSNameProvider
 import studio.lunabee.onesafe.commonui.action.topAppBarOptionNavBack
-import studio.lunabee.onesafe.model.OSItemIllustration
 import studio.lunabee.onesafe.molecule.OSTopAppBar
 import studio.lunabee.onesafe.ui.UiConstants
 import studio.lunabee.onesafe.ui.res.OSDimens
@@ -47,7 +48,6 @@ import studio.lunabee.onesafe.utils.OsDefaultPreview
 fun ContactFormScreen(
     type: ContactFormType,
     onBackClick: () -> Unit,
-    icon: OSItemIllustration,
     onInviteClick: () -> Unit,
     onSharingMessageModeChange: (MessageSharingModeUi) -> Unit,
     sharingMessageMode: MessageSharingModeUi,
@@ -55,6 +55,9 @@ fun ContactFormScreen(
     onContactNameChange: (String) -> Unit,
 ) {
     var bottomSheetMessageSharingIsVisible by rememberSaveable { mutableStateOf(false) }
+    val icon = remember(contactName) {
+        OSItemIllustrationHelper.get(OSNameProvider.fromName(name = contactName, hasIcon = false))
+    }
 
     OSScreen(testTag = UiConstants.TestTag.Screen.CreateContactScreen) {
         Column(
@@ -106,7 +109,6 @@ fun ContactFormScreenPreview() {
         ContactFormScreen(
             type = ContactFormType.FromScratch,
             onBackClick = {},
-            icon = OSItemIllustration.Text(LbcTextSpec.Raw("Toto"), color = null),
             onInviteClick = {},
             onSharingMessageModeChange = {},
             sharingMessageMode = MessageSharingModeUi.Deeplinks,

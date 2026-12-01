@@ -45,8 +45,8 @@ dependencies {
     implementation(libs.lbextensions)
     implementation(libs.lblogger)
 
-    implementation(projects.commonJvm)
-    implementation(projects.domainJvm)
+    implementation(projects.oneSafe6KMP.common)
+    implementation(projects.oneSafe6KMP.domain)
     implementation(projects.oneSafe6KMP.error)
-    implementation(project(":repository"))
+    implementation(projects.oneSafe6KMP.repository)
 }

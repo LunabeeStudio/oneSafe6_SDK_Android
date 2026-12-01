@@ -139,6 +139,7 @@ fun Modifier.keyboardTextfield(
 private fun EditorInfo.update(imeOptions: ImeOptions, textFieldValue: TextFieldValue) {
     this.imeOptions = when (imeOptions.imeAction) {
         ImeAction.Unspecified -> EditorInfo.IME_ACTION_UNSPECIFIED
+
         ImeAction.Default -> {
             if (imeOptions.singleLine) {
                 // this is the last resort to enable single line
@@ -149,41 +150,59 @@ private fun EditorInfo.update(imeOptions: ImeOptions, textFieldValue: TextFieldV
                 EditorInfo.IME_ACTION_UNSPECIFIED
             }
         }
+
         ImeAction.None -> EditorInfo.IME_ACTION_NONE
+
         ImeAction.Go -> EditorInfo.IME_ACTION_GO
+
         ImeAction.Next -> EditorInfo.IME_ACTION_NEXT
+
         ImeAction.Previous -> EditorInfo.IME_ACTION_PREVIOUS
+
         ImeAction.Search -> EditorInfo.IME_ACTION_SEARCH
+
         ImeAction.Send -> EditorInfo.IME_ACTION_SEND
+
         ImeAction.Done -> EditorInfo.IME_ACTION_DONE
+
         else -> error("invalid ImeAction ${imeOptions.imeAction}")
     }
     when (imeOptions.keyboardType) {
         KeyboardType.Unspecified -> InputType.TYPE_NULL
+
         KeyboardType.Text -> this.inputType = InputType.TYPE_CLASS_TEXT
+
         KeyboardType.Ascii -> {
             this.inputType = InputType.TYPE_CLASS_TEXT
             this.imeOptions = this.imeOptions or EditorInfo.IME_FLAG_FORCE_ASCII
         }
+
         KeyboardType.Number -> this.inputType = InputType.TYPE_CLASS_NUMBER
+
         KeyboardType.Phone -> this.inputType = InputType.TYPE_CLASS_PHONE
+
         KeyboardType.Uri ->
             this.inputType = InputType.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_URI
+
         KeyboardType.Email ->
             this.inputType =
                 InputType.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+
         KeyboardType.Password -> {
             this.inputType =
                 InputType.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_PASSWORD
         }
+
         KeyboardType.NumberPassword -> {
             this.inputType =
                 InputType.TYPE_CLASS_NUMBER or EditorInfo.TYPE_NUMBER_VARIATION_PASSWORD
         }
+
         KeyboardType.Decimal -> {
             this.inputType =
                 InputType.TYPE_CLASS_NUMBER or EditorInfo.TYPE_NUMBER_FLAG_DECIMAL
         }
+
         else -> error("Invalid Keyboard Type ${imeOptions.keyboardType}")
     }
     if (!imeOptions.singleLine) {
@@ -200,12 +219,15 @@ private fun EditorInfo.update(imeOptions: ImeOptions, textFieldValue: TextFieldV
             KeyboardCapitalization.Characters -> {
                 this.inputType = this.inputType or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
             }
+
             KeyboardCapitalization.Words -> {
                 this.inputType = this.inputType or InputType.TYPE_TEXT_FLAG_CAP_WORDS
             }
+
             KeyboardCapitalization.Sentences -> {
                 this.inputType = this.inputType or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             }
+
             else -> {
                 // do nothing
             }

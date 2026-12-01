@@ -19,16 +19,15 @@
 
 package studio.lunabee.onesafe.messaging.usecase
 
-import com.lunabee.lbcore.model.LBFlowResult
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBFlowResult
+import studio.lunabee.core.model.LBResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.MessagingConstant
 import studio.lunabee.messaging.domain.usecase.EncryptMessageUseCase
 import studio.lunabee.messaging.domain.usecase.GetSendMessageDataUseCase
 import java.io.File
-import java.util.UUID
+import kotlin.uuid.Uuid
 import javax.inject.Inject
 import kotlin.time.Clock
 
@@ -41,14 +40,15 @@ class CreateMessageWithItemSharedUseCase @Inject constructor(
 ) {
 
     operator fun invoke(
-        itemId: UUID,
+        itemId: Uuid,
         includeChildren: Boolean,
-        contactId: DoubleRatchetUUID,
+        contactId: Uuid,
     ): Flow<LBFlowResult<File>> = flow {
         // Generate the double ratchet data
         val sendMessageData = getSendMessageDataUseCase(contactId)
         when (sendMessageData) {
             is LBResult.Failure -> emit(LBFlowResult.Failure(sendMessageData.throwable))
+
             is LBResult.Success -> {
                 // Create the share item file encrypted with the doubleRatchet key
                 createBubblesShareItemFileUseCase
@@ -59,7 +59,9 @@ class CreateMessageWithItemSharedUseCase @Inject constructor(
                     ).collect { safeItemFileResult ->
                         when (safeItemFileResult) {
                             is LBFlowResult.Loading -> emit(LBFlowResult.Loading())
+
                             is LBFlowResult.Failure -> emit(safeItemFileResult)
+
                             is LBFlowResult.Success -> {
                                 // Generate the message data with ShareItem constant string
                                 val messageResult = encryptMessageUseCase.invoke(
@@ -70,6 +72,7 @@ class CreateMessageWithItemSharedUseCase @Inject constructor(
                                 )
                                 when (messageResult) {
                                     is LBResult.Failure -> emit(LBFlowResult.Failure(messageResult.throwable))
+
                                     is LBResult.Success -> {
                                         // Generate the final file
                                         createBubblesMessageArchiveUseCase(

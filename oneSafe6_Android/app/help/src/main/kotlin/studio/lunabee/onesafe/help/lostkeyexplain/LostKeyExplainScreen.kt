@@ -20,10 +20,10 @@ import studio.lunabee.onesafe.ui.theme.OSTheme
 import studio.lunabee.onesafe.utils.OsDefaultPreview
 
 @Composable
-context(LostKeyExplainNavigation)
+context(lostKeyExplainNavigation: LostKeyExplainNavigation)
 fun LostKeyExplainRoute() {
     LostKeyExplainScreen(
-        navigateBack = navigateBack,
+        navigateBack = lostKeyExplainNavigation.navigateBack,
     )
 }
 

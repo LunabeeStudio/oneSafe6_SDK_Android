@@ -33,7 +33,7 @@ import studio.lunabee.onesafe.commonui.OSString
 import studio.lunabee.onesafe.model.OSLazyCardContent
 import studio.lunabee.onesafe.organism.card.OSMessageCard
 import studio.lunabee.onesafe.ui.theme.LocalDesignSystem
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 object ImeContactScreenFactory {
     fun addEmptyCard(
@@ -64,20 +64,20 @@ object ImeContactScreenFactory {
         }
     }
 
-    context(LazyListScope)
+    context(lazyListScope: LazyListScope)
     fun addContacts(
         contacts: List<UIBubblesContactInfo>,
-        onClick: (contactId: UUID, isConversationReady: Boolean) -> Unit,
+        onClick: (contactId: Uuid, isConversationReady: Boolean) -> Unit,
     ) {
         val cardContents = mutableListOf<OSLazyCardContent>()
 
         cardContents += contacts.map { contact ->
             ContactItemCardContent(
                 contactInfo = contact,
-                key = contact.id.uuid,
+                key = contact.id,
                 onClick = {
                     onClick(
-                        contact.id.uuid,
+                        contact.id,
                         contact.isConversationReady,
                     )
                 },

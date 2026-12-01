@@ -27,7 +27,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,10 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import studio.lunabee.compose.core.LbcTextSpec
-import studio.lunabee.doubleratchet.model.createRandomUUID
 import studio.lunabee.onesafe.animation.OSTopBarAnimatedVisibility
 import studio.lunabee.onesafe.animation.rememberOSTopBarVisibilityNestedScrollConnection
 import studio.lunabee.onesafe.atom.OSScreen
@@ -58,58 +54,33 @@ import studio.lunabee.onesafe.ui.res.OSDimens
 import studio.lunabee.onesafe.ui.theme.OSPreviewBackgroundTheme
 import studio.lunabee.onesafe.ui.theme.OSUserTheme
 import studio.lunabee.onesafe.utils.OsDefaultPreview
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 @Composable
-context(ContactDetailNavScope)
-fun ContactDetailRoute(
-    viewModel: ContactDetailViewModel = hiltViewModel(),
+fun ContactDetailScreen(
+    uiState: ContactDetailUiState,
 ) {
-    val dialogState by viewModel.dialogState.collectAsStateWithLifecycle()
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    dialogState?.DefaultAlertDialog()
+    uiState.dialogState?.DefaultAlertDialog()
 
-    when (val safeUiState = uiState) {
-        is ContactDetailUiState.Data -> {
-            ContactDetailScreen(
-                onBackClick = navigateBack,
-                onConversationClick = { navigateToConversation(viewModel.contactId.uuid) },
-                uiState = safeUiState,
-                onRemoveClick = viewModel::deleteContact,
-                onMessageSharingModeChange = viewModel::updateSharingModeUi,
-                conversationState = safeUiState.conversationState,
-                onResendInvitationClick = { navigateToInvitation(viewModel.contactId.uuid) },
-                onResendResponseClick = { navigateToResponse(viewModel.contactId.uuid) },
-                onScanResponseClick = navigateToScanBarcode,
-                onEditClick = { navigateToContactEdition(viewModel.contactId.uuid) },
-                onResetConversation = viewModel::resetContactConversation,
-            )
-        }
-        is ContactDetailUiState.Idle -> OSScreen(testTag = "") {
+    val nameProvider = uiState.nameProvider
+    val conversationState = uiState.conversationState
+    if (nameProvider == null || conversationState == null) {
+        OSScreen(testTag = "") {
             Box(modifier = Modifier.fillMaxSize())
         }
-
-        is ContactDetailUiState.Exit -> {
-            LaunchedEffect(Unit) { navigateBackToBubbles() }
-            OSScreen(testTag = "") {
-                Box(modifier = Modifier.fillMaxSize())
-            }
-        }
+    } else {
+        ContactDetailScreen(
+            uiState = uiState,
+            nameProvider = nameProvider,
+            conversationState = conversationState,
+        )
     }
 }
 
 @Composable
-fun ContactDetailScreen(
-    onBackClick: () -> Unit,
-    onConversationClick: () -> Unit,
-    onResendInvitationClick: () -> Unit,
-    onResendResponseClick: () -> Unit,
-    onRemoveClick: () -> Unit,
-    onEditClick: () -> Unit,
-    uiState: ContactDetailUiState.Data,
-    onMessageSharingModeChange: (MessageSharingModeUi) -> Unit,
-    onResetConversation: () -> Unit,
-    onScanResponseClick: () -> Unit,
+private fun ContactDetailScreen(
+    uiState: ContactDetailUiState,
+    nameProvider: OSNameProvider,
     conversationState: UIConversationState,
 ) {
     val lazyListState: LazyListState = rememberLazyListState()
@@ -128,41 +99,41 @@ fun ContactDetailScreen(
                     top = OSDimens.ItemTopBar.Height,
                 ),
             ) {
-                ContactDetailScreenFactory.title(nameProvider = uiState.nameProvider, lazyListScope = this)
+                ContactDetailScreenFactory.title(nameProvider = nameProvider, lazyListScope = this)
                 ContactDetailScreenFactory.conversationStateCard(
                     conversationState = conversationState,
-                    contactName = uiState.nameProvider,
+                    contactName = nameProvider,
                     lazyListScope = this,
                 )
                 lazyVerticalOSRegularSpacer()
                 ContactDetailScreenFactory.actionCard(
                     conversationState = conversationState,
-                    onConversationClick = onConversationClick,
-                    onResendInvitationClick = onResendInvitationClick,
-                    onResendResponseClick = onResendResponseClick,
-                    onScanResponseClick = onScanResponseClick,
+                    onConversationClick = uiState.openConversation,
+                    onResendInvitationClick = uiState.resendInvitation,
+                    onResendResponseClick = uiState.resendResponse,
+                    onScanResponseClick = uiState.scanResponse,
                     lazyListScope = this,
-                    onResetConversation = onResetConversation,
+                    onResetConversation = uiState.resetConversation,
                 )
                 lazyVerticalOSRegularSpacer()
                 item {
                     ModeMessageShared(
                         sharingModeUi = uiState.messageSharingModeUi,
-                        onSharingMessageModeChange = onMessageSharingModeChange,
+                        onSharingMessageModeChange = uiState.changeMessageSharingMode,
                         isVisible = bottomSheetMessageSharingIsVisible,
                         onVisibleChange = { bottomSheetMessageSharingIsVisible = !bottomSheetMessageSharingIsVisible },
                     )
                 }
                 lazyVerticalOSRegularSpacer()
-                ContactDetailScreenFactory.removeContactCard(onClick = onRemoveClick, lazyListScope = this)
+                ContactDetailScreenFactory.removeContactCard(onClick = uiState.removeContact, lazyListScope = this)
             }
             OSTopBarAnimatedVisibility(visible = nestedScrollConnection.isTopBarVisible) {
                 val appBarOptions = buildList {
-                    this += topAppBarOptionNavBack(onBackClick)
+                    this += topAppBarOptionNavBack(uiState.navigateBack)
                     if (conversationState != UIConversationState.Indecipherable) {
                         this += topAppBarOptionEdit(
                             description = LbcTextSpec.StringResource(OSString.bubbles_contactDetail_editAction),
-                            onEditItemClick = onEditClick,
+                            onEditItemClick = uiState.editContact,
                         )
                     }
                 }
@@ -180,62 +151,43 @@ fun ContactDetailScreen(
 
 interface ContactDetailNavScope {
     val navigateBack: () -> Unit
-    val navigateToConversation: (UUID) -> Unit
-    val navigateToInvitation: (UUID) -> Unit
-    val navigateToResponse: (UUID) -> Unit
+    val navigateToConversation: (Uuid) -> Unit
+    val navigateToInvitation: (Uuid) -> Unit
+    val navigateToResponse: (Uuid) -> Unit
     val navigateToScanBarcode: () -> Unit
-    val navigateToContactEdition: (UUID) -> Unit
+    val navigateToContactEdition: (Uuid) -> Unit
     val navigateBackToBubbles: () -> Unit
 }
 
 @Composable
 @OsDefaultPreview
-fun ContactDetailScreenDataPreview() {
+private fun ContactDetailScreenDataPreview() {
     OSPreviewBackgroundTheme {
-        ContactDetailScreen(
-            onBackClick = {},
-            onConversationClick = {},
-            onResendInvitationClick = {},
-            onResendResponseClick = {},
-            onRemoveClick = {},
-            onEditClick = {},
-            uiState = ContactDetailUiState.Data(
-                id = createRandomUUID(),
-                nameProvider = OSNameProvider.fromName(loremIpsum(1), false),
-                messageSharingModeUi = MessageSharingModeUi.Deeplinks,
-                conversationState = UIConversationState.Running,
-                color = null,
-            ),
-            onMessageSharingModeChange = {},
-            onScanResponseClick = {},
-            conversationState = UIConversationState.Running,
-            onResetConversation = {},
-        )
+        ContactDetailScreen(previewUiState(UIConversationState.Running))
     }
 }
 
 @Composable
 @OsDefaultPreview
-fun ContactDetailScreenCorruptedPreview() {
+private fun ContactDetailScreenCorruptedPreview() {
     OSPreviewBackgroundTheme {
-        ContactDetailScreen(
-            onBackClick = {},
-            onConversationClick = {},
-            onResendInvitationClick = {},
-            onResendResponseClick = {},
-            onRemoveClick = {},
-            onEditClick = {},
-            uiState = ContactDetailUiState.Data(
-                id = createRandomUUID(),
-                nameProvider = OSNameProvider.fromName(loremIpsum(1), false),
-                messageSharingModeUi = MessageSharingModeUi.Deeplinks,
-                conversationState = UIConversationState.Running,
-                color = null,
-            ),
-            onMessageSharingModeChange = {},
-            onScanResponseClick = {},
-            conversationState = UIConversationState.Indecipherable,
-            onResetConversation = {},
-        )
+        ContactDetailScreen(previewUiState(UIConversationState.Indecipherable))
     }
 }
+
+private fun previewUiState(conversationState: UIConversationState): ContactDetailUiState = ContactDetailUiState(
+    nameProvider = OSNameProvider.fromName(loremIpsum(1), false),
+    messageSharingModeUi = MessageSharingModeUi.Deeplinks,
+    conversationState = conversationState,
+    color = null,
+    dialogState = null,
+    navigateBack = {},
+    openConversation = {},
+    resendInvitation = {},
+    resendResponse = {},
+    scanResponse = {},
+    editContact = {},
+    removeContact = {},
+    resetConversation = {},
+    changeMessageSharingMode = {},
+)

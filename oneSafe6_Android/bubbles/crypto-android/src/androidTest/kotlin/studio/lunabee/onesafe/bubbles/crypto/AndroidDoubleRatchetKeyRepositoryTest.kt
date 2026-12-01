@@ -27,7 +27,6 @@ import studio.lunabee.bubbles.repository.DoubleRatchetKeyRepositoryImpl
 import studio.lunabee.doubleratchet.model.DRChainKey
 import studio.lunabee.doubleratchet.model.DRRootKey
 import studio.lunabee.doubleratchet.model.DRSharedSecret
-import studio.lunabee.onesafe.jvm.toByteArray
 import studio.lunabee.onesafe.test.testUUIDs
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

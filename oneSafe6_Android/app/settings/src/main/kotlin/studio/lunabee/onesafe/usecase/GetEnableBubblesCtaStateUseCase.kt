@@ -29,9 +29,8 @@ import studio.lunabee.onesafe.domain.common.CtaState
 import studio.lunabee.onesafe.domain.repository.AppVisitRepository
 import studio.lunabee.onesafe.domain.repository.SafeRepository
 import studio.lunabee.onesafe.domain.repository.SafeSettingsRepository
-import java.time.Clock
-import java.time.Instant
 import javax.inject.Inject
+import kotlin.time.Clock
 
 class GetEnableBubblesCtaStateUseCase @Inject constructor(
     private val appSettingsRepository: SafeSettingsRepository,
@@ -47,7 +46,9 @@ class GetEnableBubblesCtaStateUseCase @Inject constructor(
                 emit(currentState)
 
                 when (currentState) {
-                    is CtaState.DismissedAt -> {} // keep dismiss
+                    is CtaState.DismissedAt -> {}
+
+                    // keep dismiss
                     CtaState.Hidden,
                     is CtaState.VisibleSince,
                     -> { // observe new value and update on value change
@@ -57,7 +58,7 @@ class GetEnableBubblesCtaStateUseCase @Inject constructor(
                             .collect { hasDoneOnBoardingBubbles ->
                                 val newState = when (hasDoneOnBoardingBubbles) {
                                     true -> CtaState.Hidden
-                                    false -> CtaState.VisibleSince(Instant.now(clock))
+                                    false -> CtaState.VisibleSince(clock.now())
                                 }
 
                                 if (newState::class != currentState::class) {

@@ -50,5 +50,9 @@ data class OSImportExportError(
         MISSING_MAPPED_BACKUP_FILE("Missing new mapped id for file"),
         BACKUP_SANITY_CHECK_RECOVERABLE_ERROR_FOUND("Sanity check found recoverable errors during backup"),
         BACKUP_SANITY_CHECK_ERROR_FOUND("Sanity check found errors during backup"),
+        ;
+
+        override fun get(message: String?, cause: Throwable?): OSImportExportError =
+            OSImportExportError(this, message ?: this.message, cause)
     }
 }

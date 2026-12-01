@@ -40,11 +40,11 @@ import studio.lunabee.onesafe.test.CommonTestUtils
 import studio.lunabee.onesafe.test.firstSafeId
 import studio.lunabee.onesafe.test.testUUIDs
 import java.io.File
-import java.time.Clock
-import java.time.ZonedDateTime
 import javax.inject.Inject
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -81,7 +81,7 @@ class AutoBackupErrorLocalDataSourceImplTest {
         val expected = listOf(
             AutoBackupError(
                 id = testUUIDs[0],
-                date = ZonedDateTime.now(clock),
+                date = clock.now(),
                 code = "error_code_0",
                 message = null,
                 source = AutoBackupMode.Synchronized,
@@ -89,7 +89,7 @@ class AutoBackupErrorLocalDataSourceImplTest {
             ),
             AutoBackupError(
                 id = testUUIDs[1],
-                date = ZonedDateTime.now(clock).plusDays(1),
+                date = clock.now() + 1.days,
                 code = "error_code_1",
                 message = "error_message_1",
                 source = AutoBackupMode.Synchronized,

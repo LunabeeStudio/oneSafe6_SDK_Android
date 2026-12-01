@@ -19,18 +19,19 @@
 
 package studio.lunabee.onesafe.messaging.usecase
 
+import kotlinx.io.files.Path
 import studio.lunabee.onesafe.domain.qualifier.ArchiveCacheDir
-import java.io.File
+import studio.lunabee.onesafe.files.asFile
 import javax.inject.Inject
 
 class DeleteBubblesArchiveUseCase @Inject constructor(
-    @ArchiveCacheDir(type = ArchiveCacheDir.Type.Message) private val archiveDir: File,
+    @ArchiveCacheDir(type = ArchiveCacheDir.Type.Message) private val archiveDir: Path,
 ) {
 
     /**
      * Deletes the archive file in [ArchiveCacheDir.Type.Message].
      */
     operator fun invoke() {
-        archiveDir.deleteRecursively()
+        archiveDir.asFile().deleteRecursively()
     }
 }

@@ -19,8 +19,8 @@
 
 package studio.lunabee.messaging.domain.model
 
-import com.lunabee.lbcore.model.LBResult
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import studio.lunabee.core.model.LBResult
+import kotlin.uuid.Uuid
 
 sealed interface PlainMessageContentData {
     class Default(
@@ -35,6 +35,6 @@ sealed interface PlainMessageContentData {
     data object ResetConversation : PlainMessageContentData
 
     data class SafeItemSharing(
-        val itemId: DoubleRatchetUUID?,
+        val itemId: Uuid?,
     ) : PlainMessageContentData
 }
