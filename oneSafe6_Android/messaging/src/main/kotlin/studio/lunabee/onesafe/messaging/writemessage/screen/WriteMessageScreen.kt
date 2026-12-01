@@ -63,8 +63,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import studio.lunabee.bubbles.domain.model.MessageSharingMode
 import studio.lunabee.compose.core.LbcTextSpec
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
-import studio.lunabee.doubleratchet.model.createRandomUUID
 import studio.lunabee.messaging.domain.model.MessageDirection
 import studio.lunabee.onesafe.atom.OSImageSpec
 import studio.lunabee.onesafe.atom.OSScreen
@@ -107,11 +105,12 @@ import studio.lunabee.onesafe.ui.res.OSDimens
 import studio.lunabee.onesafe.ui.theme.LocalDesignSystem
 import studio.lunabee.onesafe.ui.theme.OSTheme
 import studio.lunabee.onesafe.utils.OsDefaultPreview
-import java.time.Instant
-import java.util.UUID
+import kotlin.time.Instant
+import kotlin.time.Clock
+import kotlin.uuid.Uuid
 
 @Composable
-context(WriteMessageNavScope)
+context(writeMessageNavScope: WriteMessageNavScope)
 fun WriteMessageRoute(
     onChangeRecipient: (() -> Unit)?,
     sendMessage: (data: SentMessageData?, messageToSend: String, sharingMode: MessageSharingMode) -> Unit,
@@ -143,15 +142,16 @@ fun WriteMessageRoute(
 
     when (val state = uiState) {
         WriteMessageUiState.Initializing -> Box(modifier = Modifier.fillMaxSize())
+
         is WriteMessageUiState.Data -> {
             val messageTextLongPress: MessageTextLongPress by remember(isOneSafeK) {
                 mutableStateOf(
                     if (isOneSafeK) {
                         object : MessageTextLongPress() {
-                            override fun onLongClick(id: UUID) {
-                                deeplinkBubblesWriteMessage?.let { deeplink ->
+                            override fun onLongClick(id: Uuid) {
+                                writeMessageNavScope.deeplinkBubblesWriteMessage?.let { deeplink ->
                                     snackbarState = ConversationMoreOptionsSnackbarState {
-                                        deeplink(viewModel.contactId.value!!.uuid)
+                                        deeplink(viewModel.contactId.value!!)
                                     }
                                 }
                             }
@@ -160,13 +160,13 @@ fun WriteMessageRoute(
                         DropDownMenuMessageTextLongPress(
                             onResendClick = { sentMessageId ->
                                 coroutineScope.launch {
-                                    viewModel.getSentMessage(DoubleRatchetUUID(sentMessageId))?.let {
+                                    viewModel.getSentMessage(sentMessageId)?.let {
                                         resendMessage(it, state.messageSharingMode)
                                     }
                                 }
                             },
                             onDeleteMessageClick = {
-                                viewModel.deleteMessage(DoubleRatchetUUID(it))
+                                viewModel.deleteMessage(it)
                             },
                         )
                     },
@@ -174,22 +174,22 @@ fun WriteMessageRoute(
             }
             val safeItemMessageCombinedPress: SafeItemMessageCombinedPress = if (isOneSafeK) {
                 object : SafeItemMessageCombinedPress {
-                    override fun onLongClick(messageId: UUID) {
-                        deeplinkBubblesWriteMessage?.let { deeplink ->
+                    override fun onLongClick(messageId: Uuid) {
+                        writeMessageNavScope.deeplinkBubblesWriteMessage?.let { deeplink ->
                             snackbarState = ConversationMoreOptionsSnackbarState {
-                                deeplink(viewModel.contactId.value!!.uuid)
+                                deeplink(viewModel.contactId.value!!)
                             }
                         }
                     }
 
-                    override fun onClick(itemId: UUID) {
+                    override fun onClick(itemId: Uuid) {
                         // No - op in oneSafeK
                     }
                 }
             } else {
                 DropDownSafeItemMessageCombinedPress(
                     onDeleteMessageClick = viewModel::deleteMessage,
-                    onNavigateToItemClick = navigateToItemDetail,
+                    onNavigateToItemClick = writeMessageNavScope.navigateToItemDetail,
                 )
             }
             if (isOneSafeK) {
@@ -238,9 +238,9 @@ fun WriteMessageRoute(
                 WriteMessageScreen(
                     nameProvider = state.nameProvider,
                     message = state.message,
-                    onContactNameClick = onChangeRecipient ?: { navigateToContactDetail(state.contactId.uuid) },
+                    onContactNameClick = onChangeRecipient ?: { writeMessageNavScope.navigateToContactDetail(state.contactId) },
                     onResendInvitationClick = {
-                        navigationToInvitation(viewModel.contactId.value!!.uuid)
+                        writeMessageNavScope.navigationToInvitation(viewModel.contactId.value!!)
                     },
                     onPlainMessageChange = viewModel::onPlainMessageChange,
                     sendMessage = {
@@ -258,7 +258,7 @@ fun WriteMessageRoute(
                         }
                     },
                     conversation = conversation,
-                    onBackClick = navigateBack,
+                    onBackClick = writeMessageNavScope.navigateBack,
                     sendIcon = sendIcon,
                     conversationState = state.conversationState,
                     onPreviewClick = {
@@ -375,6 +375,7 @@ fun WriteMessageScreen(
                             onResendInvitationClick = onResendInvitationClick,
                         )
                     }
+
                     isConversationHidden || conversation.itemCount == 0 -> {
                         Box(
                             modifier = Modifier
@@ -387,6 +388,7 @@ fun WriteMessageScreen(
                             )
                         }
                     }
+
                     else -> {
                         val context = LocalContext.current
                         LazyColumn(
@@ -446,12 +448,14 @@ fun WriteMessageScreen(
                         }
                     }
                 }
+
                 WriteConversationState.Reset -> {
                     SendResetMessageLayout(
                         contactName = nameProvider.name,
                         onSendResetClick = onSendResetMessageClick,
                     )
                 }
+
                 WriteConversationState.WaitingForReply -> {
                     // no-op
                 }
@@ -484,7 +488,9 @@ private fun generateLazyColumnVerticalArrangement(
 ): Arrangement.Vertical =
     when {
         conversationIsHidden -> Arrangement.Bottom
+
         itemCount == 0 -> Arrangement.SpaceBetween
+
         else -> Arrangement.spacedBy(
             space = OSDimens.SystemSpacing.Small,
             alignment = Alignment.Bottom,
@@ -586,11 +592,11 @@ private fun ImeTrailingSlot(
 }
 
 interface WriteMessageNavScope {
-    val navigationToInvitation: (UUID) -> Unit
-    val navigateToContactDetail: (UUID) -> Unit
+    val navigationToInvitation: (Uuid) -> Unit
+    val navigateToContactDetail: (Uuid) -> Unit
     val navigateBack: () -> Unit
-    val deeplinkBubblesWriteMessage: ((contactId: UUID) -> Unit)?
-    val navigateToItemDetail: (UUID) -> Unit
+    val deeplinkBubblesWriteMessage: ((contactId: Uuid) -> Unit)?
+    val navigateToItemDetail: (Uuid) -> Unit
 }
 
 @OsDefaultPreview
@@ -601,19 +607,19 @@ fun WriteMessageScreenPreview() {
             PagingData.from(
                 listOf<ConversationUiData>(
                     ConversationUiData.Message.Text(
-                        id = createRandomUUID(),
+                        id = Uuid.random(),
                         text = LbcTextSpec.Raw("hello"),
                         direction = MessageDirection.RECEIVED,
-                        date = Instant.ofEpochSecond(0),
+                        date = Instant.fromEpochSeconds(0),
                         channelName = loremIpsum(1),
                         type = ConversationUiData.MessageType.Message,
                         hasCorruptedData = false,
                     ),
                     ConversationUiData.Message.Text(
-                        id = createRandomUUID(),
+                        id = Uuid.random(),
                         text = LbcTextSpec.Raw("hello hello"),
                         direction = MessageDirection.SENT,
-                        date = Instant.ofEpochSecond(0),
+                        date = Instant.fromEpochSeconds(0),
                         channelName = loremIpsum(1),
                         type = ConversationUiData.MessageType.Message,
                         hasCorruptedData = false,
@@ -637,7 +643,7 @@ fun WriteMessageScreenPreview() {
             onDeleteAllMessagesClick = {},
             isOneSafeK = false,
             messageTextLongPress = object : MessageTextLongPress() {
-                override fun onLongClick(id: UUID) {}
+                override fun onLongClick(id: Uuid) {}
             },
             focusRequester = remember { FocusRequester() },
             canSend = true,
@@ -658,28 +664,28 @@ fun ImeWriteMessageScreenPreview() {
             PagingData.from(
                 listOf<ConversationUiData>(
                     ConversationUiData.Message.Text(
-                        id = createRandomUUID(),
+                        id = Uuid.random(),
                         text = LbcTextSpec.Raw("hello"),
                         direction = MessageDirection.RECEIVED,
-                        date = Instant.ofEpochSecond(0),
+                        date = Instant.fromEpochSeconds(0),
                         channelName = loremIpsum(1),
                         type = ConversationUiData.MessageType.Message,
                         hasCorruptedData = false,
                     ),
                     ConversationUiData.Message.Text(
-                        id = createRandomUUID(),
+                        id = Uuid.random(),
                         text = LbcTextSpec.StringResource(OSString.bubbles_writeMessageScreen_corruptedMessage),
                         direction = MessageDirection.SENT,
-                        date = Instant.now(),
+                        date = Clock.System.now(),
                         channelName = null,
                         type = ConversationUiData.MessageType.Message,
                         hasCorruptedData = true,
                     ),
                     ConversationUiData.Message.Text(
-                        id = createRandomUUID(),
+                        id = Uuid.random(),
                         text = LbcTextSpec.Raw("hello hello"),
                         direction = MessageDirection.SENT,
-                        date = Instant.ofEpochSecond(0),
+                        date = Instant.fromEpochSeconds(0),
                         channelName = loremIpsum(1),
                         type = ConversationUiData.MessageType.Message,
                         hasCorruptedData = false,
@@ -703,7 +709,7 @@ fun ImeWriteMessageScreenPreview() {
             onDeleteAllMessagesClick = {},
             isOneSafeK = false,
             messageTextLongPress = object : MessageTextLongPress() {
-                override fun onLongClick(id: UUID) {}
+                override fun onLongClick(id: Uuid) {}
             },
             focusRequester = remember { FocusRequester() },
             canSend = true,
@@ -736,7 +742,7 @@ fun ImeWriteMessageScreenCorruptedPreview() {
             onDeleteAllMessagesClick = {},
             isOneSafeK = false,
             messageTextLongPress = object : MessageTextLongPress() {
-                override fun onLongClick(id: UUID) {}
+                override fun onLongClick(id: Uuid) {}
             },
             focusRequester = remember { FocusRequester() },
             canSend = false,

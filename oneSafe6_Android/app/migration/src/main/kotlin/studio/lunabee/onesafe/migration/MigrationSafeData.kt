@@ -27,10 +27,10 @@ class MigrationSafeData0(
     val version: Int,
     val id: SafeId,
     val salt: ByteArray,
-    val encTest: ByteArray,
-    val encIndexKey: ByteArray?,
-    val encBubblesKey: ByteArray?,
-    val encItemEditionKey: ByteArray?,
+    var encTest: ByteArray,
+    var encIndexKey: ByteArray?,
+    var encBubblesKey: ByteArray?,
+    var encItemEditionKey: ByteArray?,
     val biometricCryptoMaterial: BiometricCryptoMaterial?,
 ) {
     fun as15(): MigrationSafeData15 = MigrationSafeData15(

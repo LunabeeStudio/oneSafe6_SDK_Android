@@ -19,19 +19,18 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromByteArray
 import kotlinx.serialization.protobuf.ProtoBuf
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
-import studio.lunabee.doubleratchet.model.createRandomUUID
 import studio.lunabee.messaging.domain.MessagingConstant
 import studio.lunabee.messaging.domain.model.DecryptIncomingMessageData
 import studio.lunabee.messaging.domain.model.DecryptResult
 import studio.lunabee.messaging.domain.model.SharedMessage
 import studio.lunabee.messaging.domain.model.proto.ProtoInvitationMessage
 import studio.lunabee.onesafe.di.Inject
+import kotlin.uuid.Uuid
 
 /**
  * Take data, and decide if its a textMessage, an invitation or noting and use the good use case according to what it is.
@@ -53,9 +52,11 @@ class ManageIncomingMessageUseCase @Inject constructor(
             is LBResult.Success -> {
                 when (val successData = result.successData) {
                     is DecryptIncomingMessageData.ResetMessage -> LBResult.Success(manageResetMessage(successData))
+
                     is DecryptIncomingMessageData.NewMessage ->
                         LBResult
                             .Success(manageNewMessage(successData, channel))
+
                     is DecryptIncomingMessageData.AlreadyDecryptedMessage,
                     is DecryptIncomingMessageData.DecryptOwnMessage,
                     is DecryptIncomingMessageData.OutdatedConversationMessage,
@@ -68,6 +69,7 @@ class ManageIncomingMessageUseCase @Inject constructor(
                     }
                 }
             }
+
             is LBResult.Failure -> LBResult.Failure(result.throwable)
         }
     }
@@ -80,7 +82,7 @@ class ManageIncomingMessageUseCase @Inject constructor(
             plainMessage = result.osPlainMessage,
             contactId = result.contactId,
             channel = null,
-            id = createRandomUUID(),
+            id = Uuid.random(),
             safeItemId = null,
         )
         return ManagingIncomingMessageResultData.Message(
@@ -100,6 +102,7 @@ class ManageIncomingMessageUseCase @Inject constructor(
                     sharedMessage = message,
                 )
             }
+
             else -> {
                 val contactId = result.contactId
                 message?.let {
@@ -107,7 +110,7 @@ class ManageIncomingMessageUseCase @Inject constructor(
                         plainMessage = message,
                         contactId = contactId,
                         channel = channel,
-                        id = createRandomUUID(),
+                        id = Uuid.random(),
                         safeItemId = null,
                     )
                 }
@@ -119,8 +122,8 @@ class ManageIncomingMessageUseCase @Inject constructor(
     @OptIn(ExperimentalSerializationApi::class)
     private fun tryParseInvitationMessage(messageData: ByteArray): Boolean = try {
         val result = ProtoBuf.decodeFromByteArray<ProtoInvitationMessage>(messageData)
-        DoubleRatchetUUID.fromString(result.recipientId)
-        DoubleRatchetUUID.fromString(result.conversationId)
+        Uuid.parse(result.recipientId)
+        Uuid.parse(result.conversationId)
         true
     } catch (e: SerializationException) {
         false

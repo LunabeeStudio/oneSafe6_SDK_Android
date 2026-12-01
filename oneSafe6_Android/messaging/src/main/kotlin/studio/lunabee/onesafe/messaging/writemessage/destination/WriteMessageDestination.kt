@@ -53,7 +53,7 @@ import studio.lunabee.onesafe.messaging.writemessage.model.SentMessageData
 import studio.lunabee.onesafe.messaging.writemessage.screen.WriteMessageNavScope
 import studio.lunabee.onesafe.messaging.writemessage.screen.WriteMessageRoute
 import studio.lunabee.onesafe.messaging.writemessage.viewmodel.WriteMessageViewModel
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 object WriteMessageDestination : OSDestination {
 
@@ -70,13 +70,13 @@ object WriteMessageDestination : OSDestination {
         .Builder()
         .apply {
             path(Path)
-            appendQueryParameter(ContactIdArg, decryptResult.contactId.uuidString())
+            appendQueryParameter(ContactIdArg, decryptResult.contactId.toHexDashString())
             decryptResult.error?.let { appendQueryParameter(ErrorArg, it.name) }
         }.build()
         .toString()
 
     fun getRouteFromContactId(
-        contactId: UUID,
+        contactId: Uuid,
     ): String = Uri
         .Builder()
         .apply {
@@ -86,7 +86,7 @@ object WriteMessageDestination : OSDestination {
         .toString()
 }
 
-context(WriteMessageNavScope)
+context(writeMessageNavScope: WriteMessageNavScope)
 fun NavGraphBuilder.writeMessageScreen(
     createMessagingViewModel: @Composable (NavBackStackEntry) -> Unit,
 ) {
@@ -145,6 +145,7 @@ fun NavGraphBuilder.writeMessageScreen(
                     MessageSharingMode.Deeplink,
                     MessageSharingMode.CypherText,
                     -> context.getTextSharingIntent(messageToSend).let(launcher::launch)
+
                     MessageSharingMode.Archive -> {
                         viewModel.createAndShareArchive(messageToSend) { file ->
                             val intent = context.getFileSharingIntent(file, MessagingConstants.MessageArchiveMimeType)
@@ -163,8 +164,10 @@ fun NavGraphBuilder.writeMessageScreen(
                                 .getTextSharingIntent(it)
                                 .let(launcher::launch)
                         }
+
                     MessageSharingMode.CypherText ->
                         context.getTextSharingIntent(messageToSend).let(launcher::launch)
+
                     MessageSharingMode.Archive -> {
                         viewModel.createAndShareArchive(messageToSend) { file ->
                             val intent = context.getFileSharingIntent(file, MessagingConstants.MessageArchiveMimeType)

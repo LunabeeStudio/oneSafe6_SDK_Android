@@ -81,7 +81,9 @@ class AndroidWorkerCryptoRepository @Inject constructor(
                 is KeyPermanentlyInvalidatedException,
                 is AEADBadTagException,
                 -> OSCryptoError(OSCryptoError.Code.ANDROID_KEYSTORE_KEY_PERMANENTLY_INVALIDATE, cause = e)
+
                 is IndexOutOfBoundsException -> OSCryptoError(OSCryptoError.Code.DECRYPTION_UNKNOWN_FAILURE, cause = e)
+
                 else -> e
             }
             throw error

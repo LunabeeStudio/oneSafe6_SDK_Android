@@ -20,9 +20,9 @@
 package studio.lunabee.onesafe.migration.migration
 
 import android.content.Context
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
-import com.lunabee.lblogger.e
+import studio.lunabee.migration.LBMigration
+import studio.lunabee.logger.LBLogger
+import studio.lunabee.logger.e
 import dagger.hilt.android.qualifiers.ApplicationContext
 import studio.lunabee.onesafe.domain.repository.SafeRepository
 import studio.lunabee.onesafe.importexport.usecase.DeleteOldLocalBackupsUseCase
@@ -30,9 +30,8 @@ import studio.lunabee.onesafe.migration.MigrationSafeData0
 import studio.lunabee.onesafe.migration.utils.MigrationGetSafeIdBeforeV14UseCase
 import studio.lunabee.onesafe.storage.dao.BackupDao
 import studio.lunabee.onesafe.storage.model.RoomLocalBackup
+import studio.lunabee.onesafe.files.asPath
 import java.io.File
-import java.time.Clock
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -40,6 +39,8 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import javax.inject.Inject
+import kotlin.time.Clock
+import kotlin.time.toKotlinInstant
 
 private val logger = LBLogger.get<MigrationFromV4ToV5>()
 
@@ -53,22 +54,25 @@ class MigrationFromV4ToV5 @Inject constructor(
     private val clock: Clock,
     private val safeRepository: SafeRepository,
     private val migrationGetSafeIdBeforeV14UseCase: MigrationGetSafeIdBeforeV14UseCase,
-) : AppMigration0(4, 5) {
+) : LBMigration<MigrationSafeData0> {
+    override val startVersion: Int = 4
+    override val endVersion: Int = 5
+
     private val backupsDir: File = File(context.filesDir, BackupDir)
 
-    override suspend fun migrate(migrationSafeData: MigrationSafeData0): LBResult<Unit> {
+    override suspend fun migrate(input: MigrationSafeData0) {
         val safeId = migrationGetSafeIdBeforeV14UseCase()
         val backupFiles = backupsDir.listFiles { _, name ->
             name.startsWith(ArchiveFilePrefix) && name.endsWith(ExtensionOs6Backup)
         }
-        return if (backupFiles?.isNotEmpty() == true) {
+        if (backupFiles?.isNotEmpty() == true) {
             val roomBackups = backupFiles.map { file ->
                 val chunks = file.nameWithoutExtension.split(ArchiveFileSeparator)
                 val date = if (chunks.size == 3) {
                     try {
                         val date = LocalDate.parse(chunks[1], ArchiveDateFormatter)
                         val time = LocalTime.parse(chunks[2], ArchiveTimeFormatter)
-                        LocalDateTime.of(date, time).toInstant(ZoneOffset.UTC)
+                        LocalDateTime.of(date, time).toInstant(ZoneOffset.UTC).toKotlinInstant()
                     } catch (e: DateTimeParseException) {
                         logger.e(e)
                         null
@@ -76,21 +80,18 @@ class MigrationFromV4ToV5 @Inject constructor(
                 } else {
                     logger.e("Unexpected backup name (chunks size != 3)")
                     null
-                } ?: Instant.now(clock) // fallback to now to preserve backup
+                } ?: clock.now() // fallback to now to preserve backup
 
                 logger.i("Migrate backup ${file.name}")
                 RoomLocalBackup(
                     id = file.name,
-                    localFile = file,
+                    localFile = file.asPath(),
                     date = date,
                     safeId = safeRepository.currentSafeId(),
                 )
             }
             backupDao.insertLocals(roomBackups)
             deleteOldLocalBackupsUseCase(safeId) // make sure we only have the expected backup count
-            LBResult.Success(Unit)
-        } else {
-            LBResult.Success(Unit)
         }
     }
 

@@ -19,12 +19,10 @@
 
 package studio.lunabee.onesafe.messaging.usecase
 
-import com.lunabee.lbcore.model.LBFlowResult
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBFlowResult
+import studio.lunabee.core.model.LBResult
 import kotlinx.coroutines.flow.first
 import studio.lunabee.doubleratchet.model.DRMessageKey
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
-import studio.lunabee.doubleratchet.model.createRandomUUID
 import studio.lunabee.messaging.domain.MessagingConstant
 import studio.lunabee.messaging.domain.model.DecryptResult
 import studio.lunabee.messaging.domain.usecase.ManageIncomingMessageUseCase
@@ -34,12 +32,15 @@ import studio.lunabee.onesafe.domain.model.importexport.ImportMode
 import studio.lunabee.onesafe.domain.qualifier.ArchiveCacheDir
 import studio.lunabee.onesafe.domain.utils.mkdirs
 import studio.lunabee.onesafe.error.OSError
+import studio.lunabee.onesafe.files.asFile
 import studio.lunabee.onesafe.importexport.usecase.ArchiveUnzipUseCase
 import studio.lunabee.onesafe.importexport.usecase.ImportAuthUseCase
 import studio.lunabee.onesafe.importexport.usecase.ImportSaveDataUseCase
-import studio.lunabee.onesafe.jvm.toCharArray
+import studio.lunabee.onesafe.toCharArray
+import kotlinx.io.asSource
+import kotlinx.io.files.Path
 import java.io.File
-import java.util.UUID
+import kotlin.uuid.Uuid
 import javax.inject.Inject
 
 class DecryptBubblesSafeItemMessageUseCase @Inject constructor(
@@ -48,7 +49,7 @@ class DecryptBubblesSafeItemMessageUseCase @Inject constructor(
     private val saveMessageUseCase: SaveMessageUseCase,
     private val importSaveDataUseCase: ImportSaveDataUseCase,
     private val unzipUseCase: ArchiveUnzipUseCase,
-    @ArchiveCacheDir(type = ArchiveCacheDir.Type.Import) private val importArchiveDir: File,
+    @ArchiveCacheDir(type = ArchiveCacheDir.Type.Import) private val importArchiveDir: Path,
 ) {
     suspend operator fun invoke(folder: File): LBResult<DecryptResult> {
         val messageFile = File(folder, MessagingConstant.MessageFileName)
@@ -56,30 +57,34 @@ class DecryptBubblesSafeItemMessageUseCase @Inject constructor(
         val result: LBResult<ManagingIncomingMessageResultData> = manageIncomingMessageUseCase(data, null)
         return when (result) {
             is LBResult.Failure -> LBResult.Failure(result.throwable)
+
             is LBResult.Success -> {
                 when (val messageResultData = result.successData) {
                     ManagingIncomingMessageResultData.Invitation -> error("should not happen")
+
                     is ManagingIncomingMessageResultData.Message -> {
                         LBResult.Success(messageResultData.decryptResult)
                     }
+
                     is ManagingIncomingMessageResultData.SafeItem -> {
                         val messageKey = (messageResultData.decryptResult as? DecryptResult.NewMessage)?.messageKey
                         if (messageKey == null) {
                             LBResult.Success(messageResultData.decryptResult)
                         } else {
-                            importArchiveDir.mkdirs(override = true)
+                            importArchiveDir.asFile().mkdirs(override = true)
                             val itemFile = File(folder, MessagingConstant.AttachmentFileName)
                             when (val importResult = importSafeFromFile(itemFile, messageKey)) {
                                 is LBResult.Failure -> {
                                     LBResult.Failure(importResult.throwable)
                                 }
+
                                 is LBResult.Success -> {
-                                    val saveId = importResult.successData?.let(::DoubleRatchetUUID)
+                                    val saveId = importResult.successData
                                     saveMessageUseCase(
                                         plainMessage = messageResultData.sharedMessage,
                                         contactId = messageResultData.decryptResult.contactId,
                                         channel = null,
-                                        id = createRandomUUID(),
+                                        id = Uuid.random(),
                                         safeItemId = saveId,
                                     )
                                     LBResult.Success(messageResultData.decryptResult)
@@ -95,9 +100,9 @@ class DecryptBubblesSafeItemMessageUseCase @Inject constructor(
     private suspend fun importSafeFromFile(
         attachmentFile: File,
         messageKey: DRMessageKey,
-    ): LBResult<UUID?> = OSError.runCatching {
+    ): LBResult<Uuid?> = OSError.runCatching {
         unzipUseCase
-            .invoke(attachmentFile.inputStream(), importArchiveDir)
+            .invoke(attachmentFile.inputStream().asSource(), importArchiveDir)
             .first { it !is LBFlowResult.Loading }
             .asResult()
             .getOrThrow()

@@ -29,7 +29,6 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.doubleratchet)
             implementation(libs.kotlinx.datetime)
 
             implementation(project(":oneSafe6_KMP:bubbles-domain"))

@@ -19,14 +19,14 @@
 
 package studio.lunabee.onesafe.migration.migration
 
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.migration.LBMigration
+import studio.lunabee.logger.LBLogger
 import studio.lunabee.onesafe.domain.repository.IconRepository
 import studio.lunabee.onesafe.domain.repository.SafeItemRepository
 import studio.lunabee.onesafe.domain.utils.CrossSafeData
 import studio.lunabee.onesafe.error.OSError
 import studio.lunabee.onesafe.migration.MigrationSafeData0
-import java.util.UUID
+import kotlin.uuid.Uuid
 import javax.inject.Inject
 
 private val logger = LBLogger.get<MigrationFromV10ToV11>()
@@ -37,17 +37,19 @@ private val logger = LBLogger.get<MigrationFromV10ToV11>()
 class MigrationFromV10ToV11 @Inject constructor(
     private val safeItemRepository: SafeItemRepository,
     private val iconRepository: IconRepository,
-) : AppMigration0(10, 11) {
+) : LBMigration<MigrationSafeData0> {
+    override val startVersion: Int = 10
+    override val endVersion: Int = 11
 
     @OptIn(CrossSafeData::class)
-    override suspend fun migrate(migrationSafeData: MigrationSafeData0): LBResult<Unit> = OSError.runCatching {
-        val safeId = migrationSafeData.id
+    override suspend fun migrate(input: MigrationSafeData0): Unit = OSError.runCatching {
+        val safeId = input.id
         val allIcons = iconRepository.getAllIcons()
         val allItemIcons = safeItemRepository.getAllSafeItems(safeId).mapNotNull { it.iconId?.toString() }
         val orphanIcons = allIcons.filterNot { it.name in allItemIcons }
         orphanIcons.forEach {
-            iconRepository.deleteIcon(UUID.fromString(it.name))
+            iconRepository.deleteIcon(Uuid.parse(it.name))
         }
         logger.i("Found & removed ${orphanIcons.size} orphan icons")
-    }
+    }.getOrThrow()
 }

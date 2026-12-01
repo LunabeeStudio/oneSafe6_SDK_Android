@@ -19,6 +19,8 @@
 
 package studio.lunabee.messaging.domain
 
+import kotlin.uuid.Uuid
+
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
@@ -27,8 +29,6 @@ import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
 import studio.lunabee.bubbles.domain.model.contactkey.ContactLocalKey
 import studio.lunabee.bubbles.domain.repository.BubblesCryptoRepository
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
-import studio.lunabee.doubleratchet.model.createRandomUUID
 import studio.lunabee.messaging.domain.model.MessageOrder
 import studio.lunabee.messaging.domain.repository.MessageOrderRepository
 import studio.lunabee.onesafe.domain.model.crypto.DecryptEntry
@@ -39,7 +39,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 class MessageOrderCalculatorTest {
-    private val contactId: DoubleRatchetUUID = createRandomUUID()
+    private val contactId: Uuid = Uuid.random()
     private val contactLocalKey = ContactLocalKey(byteArrayOf())
     private val messageCount = 5
 

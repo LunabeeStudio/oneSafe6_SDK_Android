@@ -19,33 +19,37 @@
 
 package studio.lunabee.onesafe.messaging.usecase
 
-import com.lunabee.lbcore.model.LBFlowResult
+import studio.lunabee.core.model.LBFlowResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.io.files.Path
 import studio.lunabee.doubleratchet.model.DRMessageKey
 import studio.lunabee.onesafe.domain.qualifier.ArchiveCacheDir
 import studio.lunabee.onesafe.domain.utils.mkdirs
 import studio.lunabee.onesafe.error.OSImportExportError
+import studio.lunabee.onesafe.files.asFile
+import studio.lunabee.onesafe.files.asPath
 import studio.lunabee.onesafe.importexport.engine.ShareExportEngine
 import studio.lunabee.onesafe.importexport.usecase.ExportShareUseCase
-import studio.lunabee.onesafe.jvm.toCharArray
+import studio.lunabee.onesafe.toCharArray
 import java.io.File
-import java.util.UUID
+import kotlin.uuid.Uuid
 import javax.inject.Inject
 
 class CreateBubblesShareItemFileUseCase @Inject constructor(
     private val exportShareUseCase: ExportShareUseCase,
     private val exportEngine: ShareExportEngine,
-    @ArchiveCacheDir(type = ArchiveCacheDir.Type.Message) private val archiveDir: File,
+    @ArchiveCacheDir(type = ArchiveCacheDir.Type.Message) private val archiveDir: Path,
 ) {
     operator fun invoke(
-        itemId: UUID,
+        itemId: Uuid,
         messageKey: DRMessageKey,
         includeChildren: Boolean,
     ): Flow<LBFlowResult<File>> = flow {
-        archiveDir.mkdirs(override = true)
-        val fileName = UUID.randomUUID().toString()
-        val archiveFile = File(archiveDir, fileName)
+        val archiveDirFile = archiveDir.asFile()
+        archiveDirFile.mkdirs(override = true)
+        val fileName = Uuid.random().toString()
+        val archiveFile = File(archiveDirFile, fileName)
         exportEngine
             .buildExportInfo(
                 password = messageKey.value.toCharArray(),
@@ -56,11 +60,11 @@ class CreateBubblesShareItemFileUseCase @Inject constructor(
                             exportEngine = exportEngine,
                             itemToShare = itemId,
                             includeChildren = includeChildren,
-                            archiveExtractedDirectory = archiveFile,
+                            archiveExtractedDirectory = archiveFile.asPath(),
                         ).collect { result ->
                             when (result) {
                                 is LBFlowResult.Success -> {
-                                    val file = result.data
+                                    val file = result.data?.asFile()
                                     if (file != null) {
                                         emit(LBFlowResult.Success(file))
                                     } else {
@@ -70,12 +74,16 @@ class CreateBubblesShareItemFileUseCase @Inject constructor(
                                         )
                                     }
                                 }
+
                                 is LBFlowResult.Failure -> emit(LBFlowResult.Failure(result.throwable))
+
                                 is LBFlowResult.Loading -> emit(LBFlowResult.Loading())
                             }
                         }
                     }
+
                     is LBFlowResult.Failure -> emit(LBFlowResult.Failure(prepareSharingResult.throwable))
+
                     is LBFlowResult.Loading -> emit(LBFlowResult.Loading())
                 }
             }

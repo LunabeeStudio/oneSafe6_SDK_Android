@@ -29,7 +29,7 @@ import androidx.work.ListenableWorker.Result
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import studio.lunabee.onesafe.commonui.OSString
@@ -47,10 +47,8 @@ import studio.lunabee.onesafe.importexport.usecase.ClearAutoBackupErrorUseCase
 import studio.lunabee.onesafe.importexport.usecase.StoreAutoBackupErrorUseCase
 import studio.lunabee.onesafe.importexport.utils.AutoBackupErrorIdProvider
 import studio.lunabee.onesafe.importexport.worker.AutoBackupWorkersHelper.Companion.RetriesBeforeShowError
-import studio.lunabee.onesafe.jvm.toByteArray
-import java.time.Clock
-import java.time.ZonedDateTime
 import javax.inject.Inject
+import kotlin.time.Clock
 
 private val logger = LBLogger.get<AutoBackupWorkersHelper>()
 
@@ -73,7 +71,7 @@ class AutoBackupWorkersHelper @Inject constructor(
         val data = Data
             .Builder()
             .putBoolean(AutoBackupSchedulerWorker.SynchronizeCloudFirstData, synchronizeCloudFirst)
-            .putByteArray(AutoBackupSchedulerWorker.ExportWorkerSafeIdData, backupSafeId.id.toByteArray())
+            .putByteArray(AutoBackupSchedulerWorker.ExportWorkerSafeIdData, backupSafeId.toByteArray())
             .build()
 
         val workRequest = OneTimeWorkRequestBuilder<AutoBackupSchedulerWorker>()
@@ -126,7 +124,7 @@ class AutoBackupWorkersHelper @Inject constructor(
             // Store error
             val autoBackupError = AutoBackupError(
                 id = autoBackupErrorIdProvider(),
-                date = ZonedDateTime.now(clock),
+                date = clock.now(),
                 code = error.codeText().string(context),
                 message = error?.stackTraceToString(),
                 source = errorSource,
@@ -184,6 +182,7 @@ class AutoBackupWorkersHelper @Inject constructor(
             OSDriveError.Code.DRIVE_CANNOT_DELETE_BACKUP_WITHOUT_SAFE_ID,
             null, // Retry by default
             -> true
+
             OSDriveError.Code.DRIVE_WRONG_ACCOUNT_TYPE,
             OSDriveError.Code.DRIVE_AUTHENTICATION_REQUIRED,
             OSDriveError.Code.DRIVE_UNEXPECTED_NULL_ACCOUNT,

@@ -21,7 +21,8 @@ package studio.lunabee.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore
-import androidx.datastore.dataStore
+import androidx.datastore.core.DataStoreFactory
+import androidx.datastore.core.okio.OkioStorage
 import androidx.room.Room
 import dagger.Module
 import dagger.Provides
@@ -30,15 +31,26 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.io.files.Path
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
 import studio.lunabee.onesafe.domain.qualifier.DatabaseName
 import studio.lunabee.onesafe.domain.qualifier.FileDispatcher
 import studio.lunabee.onesafe.domain.repository.DatabaseEncryptionManager
 import studio.lunabee.onesafe.storage.MainDatabase
 import studio.lunabee.onesafe.storage.MainDatabaseCallback
-import studio.lunabee.onesafe.storage.OSForceUpgradeProto.ForceUpgradeProtoData
+import studio.lunabee.onesafe.storage.MainDatabasePath
+import studio.lunabee.onesafe.storage.android.LocalRoomAndroidAppMaintenanceDatastoreModule
+import studio.lunabee.onesafe.storage.android.LocalRoomAndroidDatabaseModule
+import studio.lunabee.onesafe.storage.android.LocalRoomAndroidPasswordGeneratorConfigDatastoreModule
+import studio.lunabee.onesafe.storage.proto.ForceUpgradeProtoData
+import studio.lunabee.onesafe.storage.proto.PasswordGeneratorConfigProto
 import studio.lunabee.onesafe.storage.SqlCipherDBManager
 import studio.lunabee.onesafe.storage.datastore.ForceUpgradeDataSerializer
+import studio.lunabee.onesafe.storage.datastore.PasswordGeneratorConfigSerializer
+import java.io.File
 import javax.inject.Singleton
+import kotlin.uuid.Uuid
 
 // Use empty TestInstallIn + InstallIn to allow local override of the module (in SearchItemUseCaseTest for example)
 // See the note in @UninstallModules section of https://dagger.dev/hilt/testing.html
@@ -46,7 +58,7 @@ import javax.inject.Singleton
 @Module
 @TestInstallIn(
     components = [SingletonComponent::class],
-    replaces = [DatabaseModule::class],
+    replaces = [LocalRoomAndroidDatabaseModule::class, DatabaseNameModule::class],
 )
 object EmptyMainDatabaseModule
 
@@ -79,23 +91,61 @@ object InMemoryMainDatabaseModule {
         @ApplicationContext context: Context,
         @DatabaseName(DatabaseName.Type.Main) dbName: String,
         @DatabaseName(DatabaseName.Type.CipherTemp) tempDbName: String,
-    ): DatabaseEncryptionManager = InMemoryDatabaseEncryptionManager(SqlCipherDBManager(dispatcher, context, dbName, tempDbName), dbName)
+    ): DatabaseEncryptionManager = InMemoryDatabaseEncryptionManager(
+        sqlCipherDBManagerProvider = { SqlCipherDBManager(dispatcher, context, dbName, tempDbName) },
+        dbName = dbName,
+    )
+
+    @Provides
+    fun provideMainDatabasePath(@ApplicationContext context: Context): MainDatabasePath =
+        MainDatabasePath(Path(context.cacheDir.absolutePath, "test_main_database"))
 }
 
 @Module
 @TestInstallIn(
     components = [SingletonComponent::class],
-    replaces = [AppMaintenanceDatastoreModule::class],
+    replaces = [LocalRoomAndroidAppMaintenanceDatastoreModule::class],
 )
 object AppMaintenanceDatastoreTestModule {
 
-    private const val DatastoreFile: String = "force_upgrade_datastore"
+    @Provides
+    @Singleton
+    fun provideDatastore(@ApplicationContext context: Context): DataStore<ForceUpgradeProtoData> {
+        // Unique per provider invocation to avoid OkioStorage ActiveFilesTracker collisions
+        // across instrumented tests in the same process: each @HiltAndroidTest rebuilds the
+        // SingletonComponent and requests a fresh DataStore, but OkioStorage rejects a second
+        // active DataStore on the same file path, so randomize the path per instance.
+        val datastoreFile = "force_upgrade_datastore_${Uuid.random()}"
+        return DataStoreFactory.create(
+            storage = OkioStorage(
+                fileSystem = FileSystem.SYSTEM,
+                serializer = ForceUpgradeDataSerializer,
+                producePath = { File(context.filesDir, "datastore/$datastoreFile").toOkioPath() },
+            ),
+        )
+    }
+}
+
+@Module
+@TestInstallIn(
+    components = [SingletonComponent::class],
+    replaces = [LocalRoomAndroidPasswordGeneratorConfigDatastoreModule::class],
+)
+object PasswordGeneratorConfigDatastoreTestModule {
 
     @Provides
-    fun provideDatastore(@ApplicationContext context: Context): DataStore<ForceUpgradeProtoData> = context.dataStoreProto
-
-    private val Context.dataStoreProto: DataStore<ForceUpgradeProtoData> by dataStore(
-        fileName = DatastoreFile,
-        serializer = ForceUpgradeDataSerializer,
-    )
+    @Singleton
+    fun provideDatastore(@ApplicationContext context: Context): DataStore<PasswordGeneratorConfigProto> {
+        // Same OkioStorage ActiveFilesTracker collision rationale as
+        // [AppMaintenanceDatastoreTestModule.provideDatastore] — randomize the path per
+        // instance so consecutive @HiltAndroidTest test methods don't fight over the same file.
+        val datastoreFile = "password_generator_config_${Uuid.random()}"
+        return DataStoreFactory.create(
+            storage = OkioStorage(
+                fileSystem = FileSystem.SYSTEM,
+                serializer = PasswordGeneratorConfigSerializer,
+                producePath = { File(context.filesDir, "datastore/$datastoreFile").toOkioPath() },
+            ),
+        )
+    }
 }

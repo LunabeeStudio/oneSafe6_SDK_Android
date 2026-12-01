@@ -12,15 +12,11 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * Created by Lunabee Studio / Date - 10/4/2023 - for the oneSafe6 SDK.
- * Last modified 10/4/23, 4:30 PM
  */
 
 package studio.lunabee.onesafe.storage.datasource
 
 import androidx.test.platform.app.InstrumentationRegistry
-import com.lunabee.lbcore.model.LBResult
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -28,17 +24,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlinx.io.buffered
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.onesafe.domain.model.safe.SafeId
 import studio.lunabee.onesafe.domain.qualifier.InternalDir
 import studio.lunabee.onesafe.error.OSStorageError
 import studio.lunabee.onesafe.importexport.model.LocalBackup
-import studio.lunabee.onesafe.jvm.get
 import studio.lunabee.onesafe.storage.MainDatabase
 import studio.lunabee.onesafe.storage.dao.BackupDao
 import studio.lunabee.onesafe.storage.dao.SafeDao
@@ -47,14 +46,13 @@ import studio.lunabee.onesafe.test.assertThrows
 import studio.lunabee.onesafe.test.firstSafeId
 import studio.lunabee.onesafe.test.testUUIDs
 import java.io.File
-import java.time.Clock
-import java.time.Instant
 import javax.inject.Inject
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Clock
 
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -97,17 +95,22 @@ class BackupLocalDataSourceImplTest {
         tempDir.deleteRecursively()
     }
 
+    private fun createTempFile(name: String): Path {
+        val path = Path(tempDir.path, name)
+        SystemFileSystem.sink(path).buffered().use { /* create empty file */ }
+        return path
+    }
+
     /**
      * Main path (add backup -> get backup -> ok)
      */
     @Test
     fun addBackup_getBackups_test(): TestResult = runTest {
-        val backupFile = File(tempDir, testUUIDs[0].toString())
-        backupFile.createNewFile()
-        val localBackup = LocalBackup(Instant.now(clock), backupFile, SafeId(testUUIDs[0]))
+        val backupFile = createTempFile(testUUIDs[0].toString())
+        val localBackup = LocalBackup(clock.now(), backupFile, SafeId(testUUIDs[0]))
         val expected = listOf(
             LBResult.Success(
-                localBackup.copy(file = File(backupDir, backupFile.name)),
+                localBackup.copy(file = Path(backupDir.path, backupFile.name)),
             ),
         )
 
@@ -122,8 +125,8 @@ class BackupLocalDataSourceImplTest {
     @Test
     fun addBackup_error_test(): TestResult = runTest {
         val error = assertThrows<OSStorageError> {
-            val backupFile = File(tempDir, testUUIDs[0].toString())
-            val localBackup = LocalBackup(Instant.now(clock), backupFile, SafeId(testUUIDs[0]))
+            val backupFile = Path(tempDir.path, testUUIDs[0].toString())
+            val localBackup = LocalBackup(clock.now(), backupFile, SafeId(testUUIDs[0]))
             backupLocalDataSource.addBackup(localBackup)
         }
         assertEquals(OSStorageError.Code.UNKNOWN_FILE_ERROR, error.code)
@@ -141,18 +144,17 @@ class BackupLocalDataSourceImplTest {
     fun getBackups_error_test(): TestResult = runTest {
         val safeId = SafeId(testUUIDs[0])
         val filename = testUUIDs[0].toString()
-        val backupFile = File(tempDir, filename)
-        backupFile.createNewFile()
-        val localBackup = LocalBackup(Instant.now(clock), backupFile, safeId)
+        val backupFile = createTempFile(filename)
+        val localBackup = LocalBackup(clock.now(), backupFile, safeId)
         val expected = listOf(
             LBResult.Failure(
                 throwable = OSStorageError.Code.MISSING_BACKUP_FILE.get(),
-                failureData = localBackup.copy(file = File(backupDir, backupFile.name)),
+                failureData = localBackup.copy(file = Path(backupDir.path, backupFile.name)),
             ),
         )
 
         backupLocalDataSource.addBackup(localBackup)
-        backupDao.getLocalById(localBackup.id)!!.localFile.delete()
+        SystemFileSystem.delete(Path(backupDao.getLocalById(localBackup.id)!!.localFile), mustExist = false)
         val actual = backupLocalDataSource.getBackups(firstSafeId)
         assertContentEquals(expected, actual)
     }
@@ -162,15 +164,14 @@ class BackupLocalDataSourceImplTest {
      */
     @Test
     fun delete_test(): TestResult = runTest {
-        val backupFile = File(tempDir, testUUIDs[0].toString())
-        backupFile.createNewFile()
+        val backupFile = createTempFile(testUUIDs[0].toString())
         val localBackup = backupLocalDataSource
-            .addBackup(LocalBackup(Instant.now(clock), backupFile, SafeId(testUUIDs[0])))
+            .addBackup(LocalBackup(clock.now(), backupFile, SafeId(testUUIDs[0])))
 
         assertTrue(backupLocalDataSource.getBackups(firstSafeId).isNotEmpty())
-        assertTrue(localBackup.file.exists())
+        assertTrue(SystemFileSystem.exists(localBackup.file))
         backupLocalDataSource.delete(listOf(localBackup))
         assertTrue(backupLocalDataSource.getBackups(firstSafeId).isEmpty())
-        assertFalse(localBackup.file.exists())
+        assertFalse(SystemFileSystem.exists(localBackup.file))
     }
 }

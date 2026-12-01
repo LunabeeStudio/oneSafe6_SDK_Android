@@ -19,6 +19,8 @@
 
 package studio.lunabee.messaging.repository
 
+import kotlin.uuid.Uuid
+
 import studio.lunabee.bubbles.domain.repository.BubblesCryptoRepository
 import studio.lunabee.bubbles.domain.repository.ContactKeyRepository
 import studio.lunabee.doubleratchet.model.AsymmetricKeyPair
@@ -29,7 +31,6 @@ import studio.lunabee.doubleratchet.model.DRMessageKeyId
 import studio.lunabee.doubleratchet.model.DRPrivateKey
 import studio.lunabee.doubleratchet.model.DRPublicKey
 import studio.lunabee.doubleratchet.model.DRRootKey
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.doubleratchet.storage.DoubleRatchetLocalDatasource
 import studio.lunabee.messaging.domain.model.EncConversation
 import studio.lunabee.messaging.domain.model.EncDoubleRatchetKey
@@ -47,7 +48,7 @@ class DoubleRatchetDatasourceImpl @Inject constructor(
     private val contactKeyRepository: ContactKeyRepository,
 ) : DoubleRatchetLocalDatasource {
 
-    override suspend fun getConversation(id: DoubleRatchetUUID): Conversation? {
+    override suspend fun getConversation(id: Uuid): Conversation? {
         val key = contactKeyRepository.getContactLocalKey(id)
         return conversationLocalDatasource.getById(id)?.let { encConversation ->
             val decryptEntries = listOf(
@@ -81,7 +82,7 @@ class DoubleRatchetDatasourceImpl @Inject constructor(
 
     override suspend fun popMessageKey(id: DRMessageKeyId): DRMessageKey? {
         val key = doubleRatchetKeyLocalDatasource.getById(id.value)?.let { encData ->
-            val key = contactKeyRepository.getContactLocalKey(DoubleRatchetUUID.fromString(id.conversationId))
+            val key = contactKeyRepository.getContactLocalKey(Uuid.parse(id.conversationId))
             DRMessageKey(bubblesCryptoRepository.localDecrypt(key, DecryptEntry(encData, ByteArray::class)))
         }
         doubleRatchetKeyLocalDatasource.deleteById(id.value)
@@ -89,7 +90,7 @@ class DoubleRatchetDatasourceImpl @Inject constructor(
     }
 
     override suspend fun saveMessageKey(id: DRMessageKeyId, key: DRMessageKey) {
-        val contactKey = contactKeyRepository.getContactLocalKey(DoubleRatchetUUID.fromString(id.conversationId))
+        val contactKey = contactKeyRepository.getContactLocalKey(Uuid.parse(id.conversationId))
         val encDoubleRatchetKey = EncDoubleRatchetKey(
             id = id.value,
             data = bubblesCryptoRepository.localEncrypt(contactKey, EncryptEntry(key.value)),

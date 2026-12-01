@@ -19,13 +19,12 @@
 
 package studio.lunabee.onesafe.migration.migration
 
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.migration.LBMigration
+import studio.lunabee.logger.LBLogger
 import kotlinx.coroutines.flow.first
 import studio.lunabee.bubbles.domain.model.MessageSharingMode
 import studio.lunabee.bubbles.domain.repository.ContactKeyRepository
 import studio.lunabee.bubbles.domain.repository.ContactRepository
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.error.OSError
 import studio.lunabee.onesafe.migration.MigrationSafeData0
 import studio.lunabee.onesafe.migration.utils.MigrationCryptoUseCase
@@ -40,21 +39,23 @@ class MigrationFromV13ToV14 @Inject constructor(
     private val migrationCryptoV1UseCase: MigrationCryptoV1UseCase,
     private val contactKeyRepository: ContactKeyRepository,
     private val migrationCryptoUseCase: MigrationCryptoUseCase,
-) : AppMigration0(13, 14) {
+) : LBMigration<MigrationSafeData0> {
+    override val startVersion: Int = 13
+    override val endVersion: Int = 14
 
     /**
      * Migrate `isDeepLink` (Boolean) to [MessageSharingMode] for all contacts
      */
-    override suspend fun migrate(migrationSafeData: MigrationSafeData0): LBResult<Unit> = OSError.runCatching(logger) {
-        val safeId = migrationSafeData.id
-        val bubblesMasterKey = migrationSafeData.encBubblesKey?.let {
+    override suspend fun migrate(input: MigrationSafeData0): Unit = OSError.runCatching(logger) {
+        val safeId = input.id
+        val bubblesMasterKey = input.encBubblesKey?.let {
             migrationCryptoUseCase.decrypt(
-                cipherData = migrationSafeData.encBubblesKey,
-                key = migrationSafeData.masterKey,
-                safeVersion = migrationSafeData.version,
+                cipherData = it,
+                key = input.masterKey,
+                safeVersion = input.version,
             )
         }
-        contactRepository.getAllContactsFlow(DoubleRatchetUUID(safeId.id)).first().forEach { contact ->
+        contactRepository.getAllContactsFlow(safeId.value).first().forEach { contact ->
             val encKey = contactKeyRepository.getContactLocalKey(contact.id).encKey
 
             val encSharingMode = migrationCryptoV1UseCase.decrypt(encKey, bubblesMasterKey!!).use { key ->
@@ -64,5 +65,5 @@ class MigrationFromV13ToV14 @Inject constructor(
             }
             contactRepository.updateMessageSharingMode(contact.id, encSharingMode, contact.updatedAt)
         }
-    }
+    }.getOrThrow()
 }

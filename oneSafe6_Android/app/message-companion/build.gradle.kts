@@ -60,17 +60,14 @@ dependencies {
     implementation(libs.lblogger)
     implementation(libs.protobuf.kotlinlite)
 
-    implementation(projects.domainJvm)
     implementation(projects.oneSafe6KMP.bubblesDomain)
+    implementation(projects.oneSafe6KMP.domain)
     implementation(projects.oneSafe6KMP.error)
 
-    androidTestImplementation(project(":crypto-android"))
     androidTestImplementation(projects.commonTestAndroid)
     androidTestImplementation(projects.dependencyInjection.testComponent)
-    androidTestImplementation(projects.localAndroid)
-    androidTestImplementation(projects.oneSafe6KMP.shared)
-    androidTestImplementation(project(":remote"))
-    androidTestImplementation(project(":repository"))
+    androidTestImplementation(projects.oneSafe6KMP.remote)
+    androidTestImplementation(projects.oneSafe6KMP.repository)
     androidTestImplementation(libs.room.testing)
 }
 

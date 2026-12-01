@@ -25,14 +25,15 @@ import studio.lunabee.onesafe.storage.dao.ContactDao
 import studio.lunabee.onesafe.storage.model.RoomContact
 import studio.lunabee.onesafe.test.firstSafeId
 import studio.lunabee.onesafe.test.testUUIDs
-import java.time.Instant
-import java.util.UUID
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
+@OptIn(kotlin.uuid.ExperimentalUuidApi::class)
 suspend fun ContactDao.insert(
-    id: UUID = testUUIDs[0],
+    id: Uuid = testUUIDs[0],
     encName: ByteArray = byteArrayOf(),
     encSharedKey: ContactSharedKey = ContactSharedKey(byteArrayOf()),
-    updatedAt: Instant = Instant.EPOCH,
+    updatedAt: Instant = Instant.fromEpochMilliseconds(0),
     consultedAt: Instant? = null,
     safeId: SafeId = firstSafeId,
 ) {
@@ -42,7 +43,7 @@ suspend fun ContactDao.insert(
             encName = encName,
             encSharedKey = encSharedKey.encKey,
             updatedAt = updatedAt,
-            sharedConversationId = UUID.randomUUID(),
+            sharedConversationId = Uuid.random(),
             encSharingMode = byteArrayOf(),
             consultedAt = consultedAt,
             safeId = safeId,

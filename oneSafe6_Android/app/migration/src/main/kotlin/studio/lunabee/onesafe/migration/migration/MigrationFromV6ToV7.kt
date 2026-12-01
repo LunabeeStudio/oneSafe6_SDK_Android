@@ -19,7 +19,7 @@
 
 package studio.lunabee.onesafe.migration.migration
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.migration.LBMigration
 import studio.lunabee.onesafe.cryptography.android.AndroidCryptoDataMapper
 import studio.lunabee.onesafe.cryptography.android.CryptoEngine
 import studio.lunabee.onesafe.domain.repository.SafeItemKeyRepository
@@ -27,7 +27,6 @@ import studio.lunabee.onesafe.domain.repository.SafeItemRepository
 import studio.lunabee.onesafe.domain.usecase.item.SortItemNameUseCase
 import studio.lunabee.onesafe.error.OSCryptoError
 import studio.lunabee.onesafe.error.OSError
-import studio.lunabee.onesafe.jvm.get
 import studio.lunabee.onesafe.migration.MigrationSafeData0
 import javax.inject.Inject
 
@@ -40,11 +39,13 @@ class MigrationFromV6ToV7 @Inject constructor(
     private val cryptoEngine: CryptoEngine,
     private val cryptoDataMapper: AndroidCryptoDataMapper,
     private val sortItemNameUseCase: SortItemNameUseCase,
-) : AppMigration0(6, 7) {
+) : LBMigration<MigrationSafeData0> {
+    override val startVersion: Int = 6
+    override val endVersion: Int = 7
 
-    override suspend fun migrate(migrationSafeData: MigrationSafeData0): LBResult<Unit> = OSError.runCatching {
-        val safeId = migrationSafeData.id
-        val masterKey = migrationSafeData.masterKey
+    override suspend fun migrate(input: MigrationSafeData0): Unit = OSError.runCatching {
+        val safeId = input.id
+        val masterKey = input.masterKey
         val items = safeItemRepository.getAllSafeItemIdName(safeId).map { item ->
             val itemKey = safeItemKeyRepository.getSafeItemKey(item.id)
             val itemKeyRaw = cryptoEngine.decrypt(itemKey.encValue, masterKey, null).getOrElse {
@@ -60,5 +61,5 @@ class MigrationFromV6ToV7 @Inject constructor(
         }
         val sortedItemsId = sortItemNameUseCase(items)
         safeItemRepository.setAlphaIndices(sortedItemsId)
-    }
+    }.getOrThrow()
 }

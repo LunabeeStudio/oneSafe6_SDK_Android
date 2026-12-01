@@ -59,8 +59,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.zIndex
 import androidx.core.app.ActivityCompat
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.PermissionState
 import com.google.accompanist.permissions.PermissionStatus
@@ -77,7 +75,6 @@ import studio.lunabee.onesafe.commonui.dialog.DialogState
 import studio.lunabee.onesafe.commonui.dialog.rememberDialogState
 import studio.lunabee.onesafe.commonui.extension.findFragmentActivity
 import studio.lunabee.onesafe.commonui.notification.NotificationPermissionRationaleDialogState
-import studio.lunabee.onesafe.commonui.snackbar.SnackbarState
 import studio.lunabee.onesafe.domain.model.safe.SafeId
 import studio.lunabee.onesafe.importexport.model.CloudBackup
 import studio.lunabee.onesafe.importexport.model.LatestBackups
@@ -92,23 +89,21 @@ import studio.lunabee.onesafe.ui.extensions.topAppBarElevation
 import studio.lunabee.onesafe.ui.res.OSDimens
 import studio.lunabee.onesafe.ui.theme.OSPreviewOnSurfaceTheme
 import studio.lunabee.onesafe.utils.OsDefaultPreview
-import java.io.File
-import java.net.URI
-import java.time.Instant
-import java.util.UUID
+import studio.lunabee.onesafe.domain.model.uri.OSUri
+import kotlin.uuid.Uuid
+import kotlinx.io.files.Path
+import kotlin.time.Clock
 
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
-fun AutoBackupSettingsRoute(
-    navigateBack: () -> Unit,
-    viewModel: AutoBackupSettingsViewModel = hiltViewModel(),
-    navigateToRestoreBackup: (String) -> Unit,
+fun AutoBackupSettingsScreen(
+    uiState: AutoBackupSettingsUiState,
 ) {
     val context = LocalContext.current
-    val uiState: AutoBackupSettingsUiState? by viewModel.uiState.collectAsStateWithLifecycle()
 
     var permissionDialogState by rememberDialogState()
     permissionDialogState?.DefaultAlertDialog()
+    uiState.dialogState?.DefaultAlertDialog()
 
     val notificationPermissionState = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS) {}
@@ -117,8 +112,8 @@ fun AutoBackupSettingsRoute(
     }
 
     val accountLauncher = rememberAccountLauncher(
-        setupCloudBackup = viewModel::setupCloudBackupAndSync,
-        showError = viewModel::showError,
+        setupCloudBackup = uiState.setupCloudBackup,
+        showError = uiState.showError,
     )
 
     val accountsPermissionState = accountPermissionState(
@@ -127,7 +122,7 @@ fun AutoBackupSettingsRoute(
     )
 
     // TODO <multisafe> verify it works as expected (i.e it shows the notification permission only on enabling auto backup)
-    val autoBackupState = uiState?.isAutoBackupEnabled
+    val autoBackupState = uiState.settings?.isAutoBackupEnabled
     val initialAutoBackupState = remember { autoBackupState }
     if (initialAutoBackupState != autoBackupState && autoBackupState == true) {
         LaunchedEffect(key1 = autoBackupState) {
@@ -135,32 +130,33 @@ fun AutoBackupSettingsRoute(
         }
     }
 
-    val authorizeDrive: AutoBackupSettingsDriveAuth? by viewModel.authorizeDrive.collectAsStateWithLifecycle()
-    authorizeDrive?.let { DriveAuthorize(it) }
+    uiState.authorizeDriveIntent?.let { intent ->
+        DriveAuthorize(intent = intent, onAuthorize = uiState.driveAuthorizeResult)
+    }
 
     val snackbarHostState = remember { SnackbarHostState() }
-    val errorSnackbarState: SnackbarState? by viewModel.snackbarState.collectAsStateWithLifecycle()
-    val errorSnackBarVisual = errorSnackbarState?.snackbarVisuals
-    LaunchedEffect(errorSnackbarState) {
+    val errorSnackBarVisual = uiState.snackbarState?.snackbarVisuals
+    LaunchedEffect(uiState.snackbarState) {
         errorSnackBarVisual?.let {
             snackbarHostState.showSnackbar(it)
+            uiState.snackbarShown()
         }
     }
 
-    val dialogState by viewModel.dialogState.collectAsStateWithLifecycle()
-    dialogState?.DefaultAlertDialog()
-
-    when (val state = uiState) {
+    when (val settings = uiState.settings) {
         null -> OSScreen(UiConstants.TestTag.Screen.AutoBackupSettingsScreen) {}
+
         else -> {
+            val cloudBackupEnabledState = settings.cloudBackupEnabledState(uiState.isCloudLoading)
             AutoBackupSettingsScreen(
-                uiState = state,
-                navigateBack = navigateBack,
-                toggleAutoBackup = viewModel::toggleAutoBackupSetting,
-                toggleCloudBackup = when (state.cloudBackupEnabledState) {
-                    OSSwitchState.True -> {
-                        { viewModel.disableCloudBackupSettings() }
-                    }
+                settings = settings,
+                cloudBackupEnabledState = cloudBackupEnabledState,
+                navigateBack = uiState.navigateBack,
+                toggleAutoBackup = uiState.toggleAutoBackup,
+                toggleKeepLocalBackup = uiState.toggleKeepLocalBackup,
+                toggleCloudBackup = when (cloudBackupEnabledState) {
+                    OSSwitchState.True -> uiState.disableCloudBackup
+
                     OSSwitchState.False -> {
                         {
                             enableCloudBackup(
@@ -168,23 +164,29 @@ fun AutoBackupSettingsRoute(
                                 context = context,
                                 accountLauncher = accountLauncher,
                                 setPermissionDialogState = { permissionDialogState = it },
-                                state = state,
+                                settings = settings,
                             )
                         }
                     }
+
                     OSSwitchState.Loading -> {
                         { /* no-op */ }
                     }
                 },
-                setAutoBackupFrequency = { viewModel.setAutoBackupFrequency(it) },
-                setAutoBackupMaxNumber = { viewModel.setAutoBackupMaxNumber(it) },
-                navigateToRestoreBackup = navigateToRestoreBackup,
-                openFileManager = { viewModel.openInternalBackupStorage(context) },
-                featureFlagCloudBackup = viewModel.featureFlagCloudBackup,
+                setAutoBackupFrequency = uiState.setAutoBackupFrequency,
+                setAutoBackupMaxNumber = uiState.setAutoBackupMaxNumber,
+                navigateToRestoreBackup = uiState.navigateToRestoreBackup,
+                openFileManager = uiState.openFileManager,
+                featureFlagCloudBackup = uiState.featureFlagCloudBackup,
                 snackbarHostState = snackbarHostState,
             )
         }
     }
+}
+
+interface AutoBackupSettingsNavScope {
+    val navigateBack: () -> Unit
+    val navigateToRestoreBackup: (String) -> Unit
 }
 
 @OptIn(ExperimentalPermissionsApi::class)
@@ -193,10 +195,11 @@ private fun enableCloudBackup(
     context: Context,
     accountLauncher: ManagedActivityResultLauncher<Intent, ActivityResult>,
     setPermissionDialogState: (DialogState?) -> Unit,
-    state: AutoBackupSettingsUiState,
+    settings: AutoBackupSettings,
 ) {
     when (accountsPermissionState?.status) {
-        PermissionStatus.Granted -> enableCloudBackupSettings(state, context, accountLauncher)
+        PermissionStatus.Granted -> enableCloudBackupSettings(settings, context, accountLauncher)
+
         is PermissionStatus.Denied -> {
             if (accountsPermissionState.status.shouldShowRationale) {
                 setPermissionDialogState(
@@ -212,16 +215,17 @@ private fun enableCloudBackup(
                 accountsPermissionState.launchPermissionRequest()
             }
         }
-        null -> enableCloudBackupSettings(state, context, accountLauncher)
+
+        null -> enableCloudBackupSettings(settings, context, accountLauncher)
     }
 }
 
 private fun enableCloudBackupSettings(
-    uiState: AutoBackupSettingsUiState,
+    settings: AutoBackupSettings,
     context: Context,
     accountLauncher: ManagedActivityResultLauncher<Intent, ActivityResult>,
 ) {
-    launchAccountChooser(context, accountLauncher, uiState.driveAccount)
+    launchAccountChooser(context, accountLauncher, settings.driveAccount)
 }
 
 @Composable
@@ -243,24 +247,26 @@ private fun rememberAccountLauncher(
 )
 
 @Composable
-private fun DriveAuthorize(authorizeDrive: AutoBackupSettingsDriveAuth) {
+private fun DriveAuthorize(intent: Intent, onAuthorize: (Boolean) -> Unit) {
     val driveAuthLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult(),
         onResult = { result ->
-            authorizeDrive.onAuthorize(result.resultCode == Activity.RESULT_OK)
+            onAuthorize(result.resultCode == Activity.RESULT_OK)
         },
     )
 
-    LaunchedEffect(authorizeDrive) {
-        driveAuthLauncher.launch(authorizeDrive.authorizeIntent)
+    LaunchedEffect(intent) {
+        driveAuthLauncher.launch(intent)
     }
 }
 
 @Composable
 private fun AutoBackupSettingsScreen(
-    uiState: AutoBackupSettingsUiState,
+    settings: AutoBackupSettings,
+    cloudBackupEnabledState: OSSwitchState,
     navigateBack: () -> Unit,
     toggleAutoBackup: () -> Unit,
+    toggleKeepLocalBackup: () -> Unit,
     toggleCloudBackup: (() -> Unit)?,
     setAutoBackupFrequency: (AutoBackupFrequency) -> Unit,
     setAutoBackupMaxNumber: (AutoBackupMaxNumber) -> Unit,
@@ -272,7 +278,7 @@ private fun AutoBackupSettingsScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
     val coroutineScope = rememberCoroutineScope()
-    val mainCardUiState = if (uiState.isAutoBackupEnabled) {
+    val mainCardUiState = if (settings.isAutoBackupEnabled) {
         var isAutoBackupFrequencyBottomSheetVisible by rememberSaveable { mutableStateOf(value = false) }
         var isAutoBackupMaxNumberBottomSheetVisible by rememberSaveable { mutableStateOf(value = false) }
 
@@ -280,25 +286,25 @@ private fun AutoBackupSettingsScreen(
             isVisible = isAutoBackupFrequencyBottomSheetVisible,
             onSelect = setAutoBackupFrequency,
             onBottomSheetClosed = { isAutoBackupFrequencyBottomSheetVisible = false },
-            selectedAutoBackupFrequency = uiState.autoBackupFrequency,
+            selectedAutoBackupFrequency = settings.autoBackupFrequency,
         )
 
         AutoBackupMaxNumberBottomSheet(
             isVisible = isAutoBackupMaxNumberBottomSheetVisible,
             onSelect = setAutoBackupMaxNumber,
             onBottomSheetClosed = { isAutoBackupMaxNumberBottomSheetVisible = false },
-            selectedAutoBackupMaxNumber = uiState.autoBackupMaxNumber,
+            selectedAutoBackupMaxNumber = settings.autoBackupMaxNumber,
         )
 
         AutoBackupSettingsMainCardUiState.Enabled(
             toggleAutoBackup = toggleAutoBackup,
             selectAutoBackupFrequency = { isAutoBackupFrequencyBottomSheetVisible = true },
             selectAutoBackupMaxNumber = { isAutoBackupMaxNumberBottomSheetVisible = true },
-            autoBackupFrequency = uiState.autoBackupFrequency,
-            autoBackupMaxNumber = uiState.autoBackupMaxNumber,
-            isCloudBackupEnabled = uiState.cloudBackupEnabledState,
-            isKeepLocalBackupEnabled = uiState.isKeepLocalBackupEnabled,
-            toggleKeepLocalBackup = { uiState.toggleKeepLocalBackup() },
+            autoBackupFrequency = settings.autoBackupFrequency,
+            autoBackupMaxNumber = settings.autoBackupMaxNumber,
+            isCloudBackupEnabled = cloudBackupEnabledState,
+            isKeepLocalBackupEnabled = settings.isKeepLocalBackupEnabled,
+            toggleKeepLocalBackup = toggleKeepLocalBackup,
             toggleCloudBackup = toggleCloudBackup,
         )
     } else {
@@ -341,12 +347,12 @@ private fun AutoBackupSettingsScreen(
                 )
             }
 
-            if (uiState.isAutoBackupEnabled) {
+            if (settings.isAutoBackupEnabled) {
                 item {
                     AutoBackupSettingsAccessBackupCard(
                         onAccessLocalClick = openFileManager,
-                        onAccessRemoteClick = if (uiState.cloudBackupEnabledState.checked && featureFlagCloudBackup) {
-                            uiState.driveUri?.let { { context.startActivity(Intent.parseUri(it.toString(), 0)) } }
+                        onAccessRemoteClick = if (cloudBackupEnabledState.checked && featureFlagCloudBackup) {
+                            settings.driveUri?.let { { context.startActivity(Intent.parseUri(it.value, 0)) } }
                         } else {
                             null
                         },
@@ -355,7 +361,7 @@ private fun AutoBackupSettingsScreen(
                 item {
                     AutoBackupSettingsRestoreCard(
                         onRestoreBackupClick = {
-                            val backupId = uiState.latestBackups?.latest?.id
+                            val backupId = settings.latestBackups?.latest?.id
                             if (backupId != null) {
                                 navigateToRestoreBackup(backupId)
                             } else {
@@ -370,7 +376,7 @@ private fun AutoBackupSettingsScreen(
                 }
                 item {
                     AutoBackupSettingsInformationCard(
-                        latestBackups = uiState.latestBackups,
+                        latestBackups = settings.latestBackups,
                     )
                 }
             }
@@ -405,6 +411,7 @@ private fun requestNotificationPermission(
                 notificationPermissionState.launchPermissionRequest()
             }
         }
+
         PermissionStatus.Granted,
         null,
         -> {
@@ -468,22 +475,24 @@ private fun accountPermissionState(
 private fun AutoBackupSettingsScreenOnPreview() {
     OSPreviewOnSurfaceTheme {
         AutoBackupSettingsScreen(
-            uiState = AutoBackupSettingsUiState(
+            settings = AutoBackupSettings(
                 isAutoBackupEnabled = true,
                 autoBackupFrequency = AutoBackupFrequency.WEEKLY,
                 autoBackupMaxNumber = AutoBackupMaxNumber.FIVE,
                 latestBackups = LatestBackups(
-                    LocalBackup(date = Instant.now(), file = File(""), safeId = SafeId(UUID.randomUUID())),
-                    CloudBackup(remoteId = "", name = "", date = Instant.now(), safeId = SafeId(UUID.randomUUID())),
+                    LocalBackup(date = Clock.System.now(), file = Path(""), safeId = SafeId(Uuid.random())),
+                    CloudBackup(remoteId = "", name = "", date = Clock.System.now(), safeId = SafeId(Uuid.random())),
                 ),
-                cloudBackupEnabledState = OSSwitchState.True,
+                isCloudBackupEnabled = true,
                 isKeepLocalBackupEnabled = true,
-                toggleKeepLocalBackup = {},
-                driveUri = URI.create(""),
+                hasBackup = true,
+                driveUri = OSUri(""),
                 driveAccount = "",
             ),
+            cloudBackupEnabledState = OSSwitchState.True,
             navigateBack = {},
             toggleAutoBackup = {},
+            toggleKeepLocalBackup = {},
             toggleCloudBackup = {},
             setAutoBackupFrequency = {},
             setAutoBackupMaxNumber = {},
@@ -500,9 +509,11 @@ private fun AutoBackupSettingsScreenOnPreview() {
 private fun AutoBackupSettingsScreenOffPreview() {
     OSPreviewOnSurfaceTheme {
         AutoBackupSettingsScreen(
-            uiState = AutoBackupSettingsUiState.disabled(),
+            settings = AutoBackupSettings.disabled(),
+            cloudBackupEnabledState = OSSwitchState.False,
             navigateBack = {},
             toggleAutoBackup = {},
+            toggleKeepLocalBackup = {},
             toggleCloudBackup = {},
             setAutoBackupFrequency = {},
             setAutoBackupMaxNumber = {},

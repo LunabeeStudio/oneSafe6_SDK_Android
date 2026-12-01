@@ -23,7 +23,7 @@ import androidx.core.util.AtomicFile
 import com.google.crypto.tink.aead.internal.InsecureNonceChaCha20Poly1305
 import com.google.crypto.tink.aead.internal.Poly1305
 import com.google.crypto.tink.subtle.ChaCha20Poly1305
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream

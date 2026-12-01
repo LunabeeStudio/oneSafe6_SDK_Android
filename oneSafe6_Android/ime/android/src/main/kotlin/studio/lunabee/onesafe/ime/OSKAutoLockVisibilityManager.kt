@@ -49,6 +49,7 @@ class OSKAutoLockVisibilityManager @Inject constructor(
                 OSKImeState.Hidden,
                 OSKImeState.Keyboard,
                 -> launchLock()
+
                 OSKImeState.ScreenWithKeyboard,
                 OSKImeState.Screen,
                 -> cancelLock()
@@ -58,9 +59,7 @@ class OSKAutoLockVisibilityManager @Inject constructor(
 
     private fun launchLock() {
         coroutineScope.launch {
-            if (isSafeReadyUseCase.flow().first() &&
-                oskVisibilityChangeJob == null || oskVisibilityChangeJob?.isActive == false
-            ) {
+            if ((isSafeReadyUseCase.flow().first() && (oskVisibilityChangeJob == null)) || (oskVisibilityChangeJob?.isActive == false)) {
                 oskVisibilityChangeJob = coroutineScope.launch {
                     autoLockBackgroundUseCase.osk()
                 }

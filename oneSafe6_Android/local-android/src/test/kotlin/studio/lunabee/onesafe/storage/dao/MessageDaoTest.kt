@@ -32,7 +32,7 @@ import org.robolectric.annotation.Config
 import studio.lunabee.onesafe.storage.extension.insert
 import studio.lunabee.onesafe.test.CommonTestUtils
 import studio.lunabee.onesafe.test.testUUIDs
-import java.util.UUID
+import kotlin.uuid.Uuid
 import javax.inject.Inject
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -66,8 +66,8 @@ class MessageDaoTest {
      */
     @Test
     fun getMessageOrderAtByContact_test(): TestResult = runTest {
-        val contactId = UUID.randomUUID()
-        val contactId2 = UUID.randomUUID()
+        val contactId = Uuid.random()
+        val contactId2 = Uuid.random()
         val expectedOrder = floatArrayOf(3.5f, 1.3f, 0f)
 
         contactDao.insert(id = contactId)

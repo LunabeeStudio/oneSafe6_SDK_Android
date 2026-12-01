@@ -20,16 +20,16 @@
 package studio.lunabee.onesafe.test
 
 import studio.lunabee.onesafe.domain.common.UuidProvider
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 class IncrementalIdProvider : UuidProvider {
     private var idx = 0
 
-    override fun invoke(): UUID = testUUIDs[idx++]
+    override fun invoke(): Uuid = testUUIDs[idx++]
 }
 
 object StaticIdProvider : UuidProvider {
-    lateinit var id: UUID
+    lateinit var id: Uuid
 
-    override fun invoke(): UUID = id
+    override fun invoke(): Uuid = id
 }

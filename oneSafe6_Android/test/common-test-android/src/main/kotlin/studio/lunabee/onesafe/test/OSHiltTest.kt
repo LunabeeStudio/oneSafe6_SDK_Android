@@ -24,7 +24,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.test.platform.app.InstrumentationRegistry
-import com.lunabee.lbcore.model.LBResult
 import dagger.hilt.android.testing.HiltAndroidRule
 import io.mockk.unmockkAll
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +33,7 @@ import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Before
 import org.threeten.extra.MutableClock
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.onesafe.cryptography.android.DatastoreEngine
 import studio.lunabee.onesafe.cryptography.android.qualifier.DataStoreType
 import studio.lunabee.onesafe.cryptography.android.qualifier.DatastoreEngineProvider
@@ -90,6 +90,8 @@ abstract class OSHiltTest : OSTest() {
 
     @Inject lateinit var cryptoRepository: MainCryptoRepository
 
+    @Inject lateinit var fileCryptoRepository: studio.lunabee.onesafe.domain.repository.FileCryptoRepository
+
     @Inject lateinit var lockAppUseCase: LockAppUseCase
 
     @Inject lateinit var appSettingsRepository: SafeSettingsRepository
@@ -119,11 +121,17 @@ abstract class OSHiltTest : OSTest() {
     internal lateinit var dataStoreEngine: DatastoreEngine
 
     @Inject
+    @DatastoreEngineProvider(DataStoreType.Encrypted)
+    internal lateinit var encryptedDataStoreEngine: DatastoreEngine
+
+    @Inject
     @DatabaseName(DatabaseName.Type.Main)
     lateinit var mainDatabaseName: String
 
     protected val testClock: MutableClock
         get() = clock as MutableClock
+
+    protected val testKotlinClock: kotlin.time.Clock = OSTestConfig.kotlinClock
 
     /**
      * See [InitialTestState] for more details.
@@ -153,7 +161,9 @@ abstract class OSHiltTest : OSTest() {
     private suspend fun initialize() {
         signOut()
         when (val state = initialTestState) {
-            is InitialTestState.SignedOut -> {} // Nothing to do
+            is InitialTestState.SignedOut -> {}
+
+            // Nothing to do
             is InitialTestState.SignedUp -> {
                 signupAll()
                 setAppVisibleUseCase.setHasVisitedLoginKey()
@@ -163,6 +173,7 @@ abstract class OSHiltTest : OSTest() {
                 state.onSignup?.invoke()
                 logout()
             }
+
             is InitialTestState.Home -> {
                 signupAll()
                 setAppVisibleUseCase.setHasVisitedLoginKey()
@@ -184,33 +195,35 @@ abstract class OSHiltTest : OSTest() {
                 }?.forEach {
                     it.deleteRecursively()
                 }
-            context.filesDir.deleteRecursively()
+            // DataStore caches become inconsistent if filesDir is wiped under them — clear DataStore-backed state first.
             resetCryptography()
+            preferencesDataStore.edit { it.clear() }
+            context.filesDir.deleteRecursively()
             mainDatabaseName.takeIf { it.isNotBlank() }?.let { mainDatabaseName ->
                 context.getDatabasePath(mainDatabaseName)?.let { dbFile ->
                     SQLiteDatabase.deleteDatabase(dbFile)
                 }
             } ?: mainDatabase.clearAllTables() // in-memory db
-            preferencesDataStore.edit {
-                it.clear()
-            }
             safeRepository.clearSafeId()
         }
     }
 
     private suspend fun resetCryptography() {
         dataStoreEngine.clearDataStore()
+        if (java.security.Security.getProvider("AndroidKeyStore") != null) {
+            encryptedDataStoreEngine.clearDataStore()
+        }
         cryptoRepository.unloadMasterKeys()
     }
 
     private suspend fun signupAll() {
         OSTestConfig.extraSafeIds.forEach {
-            StaticIdProvider.id = it.id
-            generateCryptoForNewSafeUseCase(it.id.toString().toCharArray())
+            StaticIdProvider.id = it.value
+            generateCryptoForNewSafeUseCase(it.toString().toCharArray())
             finishSafeCreationUseCase()
             safeRepository.setSafeVersion(it, Int.MAX_VALUE)
         }
-        StaticIdProvider.id = firstSafeId.id
+        StaticIdProvider.id = firstSafeId.value
         signup()
     }
 
@@ -218,11 +231,11 @@ abstract class OSHiltTest : OSTest() {
      * Signup user with [password] and save credential. A master key will be generated at this point.
      */
     suspend fun signup(password: CharArray = testPassword.toCharArray(), safeId: SafeId = firstSafeId) {
-        StaticIdProvider.id = safeId.id
+        StaticIdProvider.id = safeId.value
         generateCryptoForNewSafeUseCase(password)
         finishSafeCreationUseCase()
         safeRepository.setSafeVersion(safeId, Int.MAX_VALUE)
-        StaticIdProvider.id = firstSafeId.id
+        StaticIdProvider.id = firstSafeId.value
     }
 
     /**

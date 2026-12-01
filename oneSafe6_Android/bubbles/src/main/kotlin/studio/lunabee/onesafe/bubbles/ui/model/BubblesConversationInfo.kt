@@ -19,12 +19,13 @@
 
 package studio.lunabee.onesafe.bubbles.ui.model
 
+import kotlin.uuid.Uuid
+
 import studio.lunabee.compose.core.LbcTextSpec
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.commonui.OSNameProvider
 
 data class BubblesConversationInfo(
-    val id: DoubleRatchetUUID,
+    val id: Uuid,
     val nameProvider: OSNameProvider,
     val subtitle: ConversationSubtitle?,
     val hasUnreadMessage: Boolean,

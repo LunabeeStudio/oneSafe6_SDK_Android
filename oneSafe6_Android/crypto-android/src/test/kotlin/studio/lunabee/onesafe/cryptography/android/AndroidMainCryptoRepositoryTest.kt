@@ -56,6 +56,7 @@ import studio.lunabee.onesafe.test.testUUIDs
 import java.lang.Thread.UncaughtExceptionHandler
 import javax.inject.Inject
 import kotlin.concurrent.thread
+import kotlin.coroutines.CoroutineContext
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -97,17 +98,7 @@ class AndroidMainCryptoRepositoryTest {
     @CryptoDispatcher
     internal lateinit var cryptoDispatcher: CoroutineDispatcher
 
-    private val repository: AndroidMainCryptoRepository by lazy {
-        AndroidMainCryptoRepository(
-            crypto = crypto,
-            hashEngine = hashEngine,
-            biometricEngine = mockk(),
-            randomKeyProvider = randomKeyProvider,
-            mapper = mapper,
-            dispatcher = cryptoDispatcher,
-            safeRepository = safeRepository,
-        )
-    }
+    private val repository: AndroidMainCryptoRepository by lazy { createRepository() }
 
     @Before
     fun setUp() {
@@ -319,6 +310,25 @@ class AndroidMainCryptoRepositoryTest {
     }
 
     @Test
+    fun isCryptoDataInMemory_stalled_dispatcher_test(): TestResult = runTest {
+        // Every task blocks the crypto thread longer than the timeout, like a GC pause on a loaded CI agent
+        val stalledDispatcher = object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) {
+                cryptoDispatcher.dispatch(context) {
+                    Thread.sleep(15)
+                    block.run()
+                }
+            }
+        }
+        val repository = createRepository(stalledDispatcher)
+        generateAndLoadCrypto(repository)
+
+        val isInMemory = repository.isCryptoDataInMemory(10.milliseconds)
+
+        assertTrue(isInMemory)
+    }
+
+    @Test
     fun regenerateAndOverrideLoadedCrypto_test(): TestResult = runTest {
         val key = ByteArray(32) { it.toByte() }
         val newSafeCrypto = this@AndroidMainCryptoRepositoryTest.repository.generateCrypto(
@@ -434,6 +444,17 @@ class AndroidMainCryptoRepositoryTest {
         loadThreads.forEach { it.join() }
         error?.let { throw it }
     }
+
+    private fun createRepository(dispatcher: CoroutineDispatcher = cryptoDispatcher): AndroidMainCryptoRepository =
+        AndroidMainCryptoRepository(
+            crypto = crypto,
+            hashEngine = hashEngine,
+            biometricEngine = mockk(),
+            randomKeyProvider = randomKeyProvider,
+            mapper = mapper,
+            dispatcher = dispatcher,
+            safeRepository = safeRepository,
+        )
 
     private suspend fun generateAndLoadCrypto(repository: AndroidMainCryptoRepository = this.repository) {
         val cryptoSafe = repository.generateCrypto(masterKey, salt, null)

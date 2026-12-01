@@ -71,7 +71,7 @@ interface MessagingGraphNavScope :
     WriteMessageNavScope,
     SendItemBubblesSelectContactNavScope
 
-context(MessagingGraphNavScope)
+context(messagingGraphNavScope: MessagingGraphNavScope)
 fun NavGraphBuilder.messagingNavGraph(
     navController: NavController,
 ) {

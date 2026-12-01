@@ -29,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import studio.lunabee.compose.core.LbcTextSpec
-import studio.lunabee.doubleratchet.model.createRandomUUID
 import studio.lunabee.onesafe.atom.OSImageSpec
 import studio.lunabee.onesafe.atom.button.defaults.OSIconButtonDefaults
 import studio.lunabee.onesafe.atom.lazyVerticalOSRegularSpacer
@@ -47,13 +46,13 @@ import studio.lunabee.onesafe.ui.res.OSDimens
 import studio.lunabee.onesafe.ui.theme.LocalDesignSystem
 import studio.lunabee.onesafe.ui.theme.OSPreviewBackgroundTheme
 import studio.lunabee.onesafe.utils.OsDefaultPreview
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 @Composable
 fun ImeContactFilledScreen(
-    uiState: ImeContactUiState.Data,
+    contacts: List<UIBubblesContactInfo>,
     navigateBack: () -> Unit,
-    onClickOnContact: (contactId: UUID, isConversationReady: Boolean) -> Unit,
+    onClickOnContact: (contactId: Uuid, isConversationReady: Boolean) -> Unit,
     @DrawableRes exitIcon: Int,
     navigateToBubblesHomeContact: () -> Unit,
 ) {
@@ -75,7 +74,7 @@ fun ImeContactFilledScreen(
         ) {
             ImeContactScreenFactory.addInfoCard(this)
             lazyVerticalOSRegularSpacer()
-            ImeContactScreenFactory.addContacts(uiState.contacts, onClickOnContact)
+            ImeContactScreenFactory.addContacts(contacts, onClickOnContact)
             lazyVerticalOSRegularSpacer()
             ImeContactScreenFactory.addManageContactsCard(
                 lazyListScope = this,
@@ -110,11 +109,9 @@ fun ImeContactFilledScreen(
 private fun ImeContactFilledScreenPreview() {
     OSPreviewBackgroundTheme {
         ImeContactFilledScreen(
-            uiState = ImeContactUiState.Data(
-                listOf(true, false).map {
-                    UIBubblesContactInfo(createRandomUUID(), DefaultNameProvider(it.toString()), it)
-                },
-            ),
+            contacts = listOf(true, false).map {
+                UIBubblesContactInfo(Uuid.random(), DefaultNameProvider(it.toString()), it)
+            },
             navigateBack = { },
             onClickOnContact = { _, _ -> },
             exitIcon = OSDrawable.ic_back,

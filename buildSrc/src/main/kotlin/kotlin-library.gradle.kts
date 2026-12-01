@@ -33,7 +33,7 @@ val libs: LibrariesForLibs = the<LibrariesForLibs>()
 dependencies {
     implementation(libs.javax.inject)
     testImplementation(platform(libs.kotlinx.coroutines.bom))
-    testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.logback.classic)
 }
@@ -42,6 +42,7 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().all {
     compilerOptions {
         jvmTarget.set(ProjectConfig.JvmTarget)
         freeCompilerArgs.add("-opt-in=kotlin.time.ExperimentalTime")
+        freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")
     }
 }
 

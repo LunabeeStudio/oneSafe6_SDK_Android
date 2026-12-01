@@ -23,8 +23,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
-import studio.lunabee.onesafe.jvm.getAsFlow
-import studio.lunabee.onesafe.jvm.store
+import studio.lunabee.onesafe.getAsFlow
+import studio.lunabee.onesafe.store
 import studio.lunabee.onesafe.repository.datasource.GlobalSettingsLocalDataSource
 import javax.inject.Inject
 
@@ -47,15 +47,15 @@ class GlobalSettingsDataStore @Inject constructor(
     override fun hasDoneTutorialLockOsk(): Flow<Boolean> = getAsFlow(OSPreferenceTips.HasDoneTutorialLockOsk)
 
     override suspend fun setHasVisitedLogin(value: Boolean) {
-        store(true, OSPreferenceTips.HasVisitedLogin)
+        store(value, OSPreferenceTips.HasVisitedLogin)
     }
 
     override suspend fun setHasDoneTutorialOpenOsk(value: Boolean) {
-        store(true, OSPreferenceTips.HasDoneTutorialOpenOsk)
+        store(value, OSPreferenceTips.HasDoneTutorialOpenOsk)
     }
 
     override suspend fun setHasDoneTutorialLockOsk(value: Boolean) {
-        store(true, OSPreferenceTips.HasDoneTutorialLockOsk)
+        store(value, OSPreferenceTips.HasDoneTutorialLockOsk)
     }
 
     override suspend fun getAppVersion(): Int? = get(OSPreferenceTips.AppVersion).takeIf { it != OSPreferenceTips.AppVersion.defaultValue }

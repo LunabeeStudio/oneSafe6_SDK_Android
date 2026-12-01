@@ -29,12 +29,12 @@ import studio.lunabee.onesafe.bubbles.ui.contact.ContactScreenFactory
 import studio.lunabee.onesafe.bubbles.ui.home.composable.ConversationScreenMenu
 import studio.lunabee.onesafe.bubbles.ui.model.BubblesConversationInfo
 import studio.lunabee.onesafe.ui.res.OSDimens
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 @Composable
 fun AppFilledConversationScreen(
     contacts: List<BubblesConversationInfo>,
-    onConversationClick: (UUID) -> Unit,
+    onConversationClick: (Uuid) -> Unit,
     onDecryptClick: () -> Unit,
     onSettingClick: () -> Unit,
     isOSKShown: Boolean,
@@ -46,7 +46,7 @@ fun AppFilledConversationScreen(
     ) {
         ContactScreenFactory.addConversations(
             conversations = contacts,
-            onClick = { onConversationClick(it.uuid) },
+            onClick = { onConversationClick(it) },
         )
         lazyVerticalOSRegularSpacer()
         item {

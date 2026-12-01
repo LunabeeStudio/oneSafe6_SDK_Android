@@ -19,7 +19,7 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.encodeToByteArray
 import kotlinx.serialization.protobuf.ProtoBuf
@@ -27,7 +27,6 @@ import studio.lunabee.bubbles.domain.repository.BubblesCryptoRepository
 import studio.lunabee.bubbles.domain.repository.ContactKeyRepository
 import studio.lunabee.bubbles.domain.repository.ContactRepository
 import studio.lunabee.bubbles.domain.usecase.ContactLocalDecryptUseCase
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.doubleratchet.storage.DoubleRatchetLocalDatasource
 import studio.lunabee.messaging.domain.model.proto.ProtoResetInvitationMessage
 import studio.lunabee.messaging.domain.model.proto.ProtoTimestamp
@@ -36,6 +35,7 @@ import studio.lunabee.onesafe.error.BubblesDomainError
 import studio.lunabee.onesafe.error.BubblesMessagingError
 import studio.lunabee.onesafe.error.OSError
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 class GetResetMessageUseCase @Inject constructor(
     private val doubleRatchetLocalDatasource: DoubleRatchetLocalDatasource,
@@ -51,7 +51,7 @@ class GetResetMessageUseCase @Inject constructor(
      * use the existing bubbles crypto to encrypt a `ProtoResetInvitationMessage` containing the new doubleRatchet data
      */
     @OptIn(ExperimentalSerializationApi::class)
-    suspend operator fun invoke(contactId: DoubleRatchetUUID): LBResult<ByteArray> = OSError.runCatching {
+    suspend operator fun invoke(contactId: Uuid): LBResult<ByteArray> = OSError.runCatching {
         val contact = contactRepository.getContact(contactId)
         val sharedKey = contactRepository.getSharedKey(contactId)
             ?: throw BubblesMessagingError(BubblesMessagingError.Code.CONTACT_NOT_FOUND)
@@ -65,8 +65,8 @@ class GetResetMessageUseCase @Inject constructor(
         } ?: Instant.DISTANT_PAST
         val resetMessageProto = ProtoResetInvitationMessage(
             doubleRatchetPublicKey = conversation.personalKeyPair.publicKey.value,
-            conversationId = handShakeData.conversationSharedId.uuidString(),
-            recipientId = handShakeData.conversationLocalId.uuidString(),
+            conversationId = handShakeData.conversationSharedId.toHexDashString(),
+            recipientId = handShakeData.conversationLocalId.toHexDashString(),
             conversationResetDate = ProtoTimestamp.fromInstant(contactResetDate),
         )
         val messageByteArray = ProtoBuf.encodeToByteArray(resetMessageProto)

@@ -19,7 +19,6 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
@@ -36,13 +35,13 @@ import studio.lunabee.bubbles.domain.repository.ContactKeyRepository
 import studio.lunabee.bubbles.domain.repository.ContactRepository
 import studio.lunabee.bubbles.domain.usecase.ContactLocalDecryptUseCase
 import studio.lunabee.bubbles.domain.usecase.GetAllContactsUseCase
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.doubleratchet.DoubleRatchetEngine
 import studio.lunabee.doubleratchet.crypto.DoubleRatchetKeyRepository
 import studio.lunabee.doubleratchet.model.DRPrivateKey
 import studio.lunabee.doubleratchet.model.DRPublicKey
 import studio.lunabee.doubleratchet.model.DRSharedSecret
 import studio.lunabee.doubleratchet.model.DoubleRatchetError
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.doubleratchet.model.MessageHeader
 import studio.lunabee.messaging.domain.MessagingConstant
 import studio.lunabee.messaging.domain.extension.asBubblesError
@@ -62,6 +61,7 @@ import studio.lunabee.onesafe.error.BubblesDomainError
 import studio.lunabee.onesafe.error.OSError
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 /**
  * Try to decrypt a message with every contact key
@@ -112,13 +112,15 @@ class DecryptIncomingMessageUseCase @Inject constructor(
         localKey: ContactLocalKey,
     ): LBResult<DecryptIncomingMessageData> = when {
         // If the sharedConversationId don't correspond to the proto conversationId, it means that its the wrong contact
-        handShakeMessage.conversationId != contact.sharedConversationId.uuidString() -> LBResult.Failure(
+        handShakeMessage.conversationId != contact.sharedConversationId.toHexDashString() -> LBResult.Failure(
             BubblesDomainError(BubblesDomainError.Code.WRONG_CONTACT),
         )
+
         // If recipientID equals the contact id, it mean that its a message we send that message and we can't decrypt it
-        handShakeMessage.recipientId == contact.id.uuidString() -> LBResult.Success(
+        handShakeMessage.recipientId == contact.id.toHexDashString() -> LBResult.Success(
             DecryptIncomingMessageData.DecryptOwnMessage(contact.id),
         )
+
         else -> OSError.runCatching {
             decryptHandShake(handShakeMessage, contact, localKey)
         }
@@ -152,7 +154,7 @@ class DecryptIncomingMessageUseCase @Inject constructor(
                 sequenceNumber = plainMessageProto.header.sequenceMessageNumber,
                 publicKey = DRPublicKey(plainMessageProto.header.publicKey),
             ),
-            recipientId = DoubleRatchetUUID.fromString(plainMessageProto.recipientId),
+            recipientId = Uuid.parse(plainMessageProto.recipientId),
         )
         // We skip the handshake step if we already did one
         if (contact.encSharedKey == null) {
@@ -219,8 +221,11 @@ class DecryptIncomingMessageUseCase @Inject constructor(
                     .OutdatedConversationMessage(
                         contact.id,
                     )
+
             plainMessageProto != null -> decryptSafeMessage(contact, plainMessageProto)
+
             plainResetInvitationMessage != null -> handleResetMessage(contact, plainResetInvitationMessage)
+
             else -> throw BubblesDomainError(BubblesDomainError.Code.NOT_A_BUBBLES_MESSAGE)
         }
     }
@@ -237,11 +242,12 @@ class DecryptIncomingMessageUseCase @Inject constructor(
                 sequenceNumber = plainMessageProto.header.sequenceMessageNumber,
                 publicKey = DRPublicKey(plainMessageProto.header.publicKey),
             ),
-            recipientId = DoubleRatchetUUID.fromString(plainMessageProto.recipientId),
+            recipientId = Uuid.parse(plainMessageProto.recipientId),
         )
         handShakeDataRepository.delete(contact.id)
         return when (plainMessage.recipientId) {
             contact.id -> DecryptIncomingMessageData.DecryptOwnMessage(contact.id)
+
             else -> {
                 val messageKey = try {
                     doubleRatchetEngine.getReceiveKey(messageHeader = plainMessage.messageHeader, contact.id)
@@ -299,8 +305,8 @@ class DecryptIncomingMessageUseCase @Inject constructor(
     private fun tryParseHandShakeMessage(messageData: ByteArray): ProtoHandShakeMessage? {
         return try {
             val result = ProtoBuf.decodeFromByteArray<ProtoHandShakeMessage>(messageData)
-            DoubleRatchetUUID.fromString(result.recipientId)
-            DoubleRatchetUUID.fromString(result.conversationId)
+            Uuid.parse(result.recipientId)
+            Uuid.parse(result.conversationId)
             return result
         } catch (e: SerializationException) {
             null
@@ -315,8 +321,8 @@ class DecryptIncomingMessageUseCase @Inject constructor(
     private fun tryParseResetMessage(messageData: ByteArray): ProtoResetInvitationMessage? {
         return try {
             val result = ProtoBuf.decodeFromByteArray<ProtoResetInvitationMessage>(messageData)
-            DoubleRatchetUUID.fromString(result.recipientId)
-            DoubleRatchetUUID.fromString(result.conversationId)
+            Uuid.parse(result.recipientId)
+            Uuid.parse(result.conversationId)
             return result
         } catch (e: SerializationException) {
             null
@@ -331,7 +337,7 @@ class DecryptIncomingMessageUseCase @Inject constructor(
     private fun tryParseMessage(messageData: ByteArray): ProtoMessage? {
         return try {
             val result = ProtoBuf.decodeFromByteArray<ProtoMessage>(messageData)
-            DoubleRatchetUUID.fromString(result.recipientId)
+            Uuid.parse(result.recipientId)
             return result
         } catch (e: SerializationException) {
             null

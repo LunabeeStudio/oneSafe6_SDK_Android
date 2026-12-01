@@ -22,14 +22,14 @@ package studio.lunabee.bubbles.repository
 import studio.lunabee.bubbles.domain.model.contactkey.ContactLocalKey
 import studio.lunabee.bubbles.domain.repository.ContactKeyRepository
 import studio.lunabee.bubbles.repository.datasource.ContactKeyLocalDataSource
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.error.BubblesDomainError
+import kotlin.uuid.Uuid
 
 class ContactKeyRepositoryImpl @Inject constructor(
     private val localDataSource: ContactKeyLocalDataSource,
 ) : ContactKeyRepository {
 
-    override suspend fun getContactLocalKey(contactId: DoubleRatchetUUID): ContactLocalKey =
+    override suspend fun getContactLocalKey(contactId: Uuid): ContactLocalKey =
         localDataSource.getContactLocalKey(contactId) ?: throw BubblesDomainError(BubblesDomainError.Code.CONTACT_KEY_NOT_FOUND)
 }

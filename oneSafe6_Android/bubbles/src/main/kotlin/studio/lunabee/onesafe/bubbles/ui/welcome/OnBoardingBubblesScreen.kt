@@ -40,7 +40,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import studio.lunabee.compose.core.LbcTextSpec
 import studio.lunabee.onesafe.atom.OSExtraLargeSpacer
 import studio.lunabee.onesafe.atom.OSRegularSpacer
@@ -58,23 +57,8 @@ import studio.lunabee.onesafe.ui.theme.OSPreviewBackgroundTheme
 import studio.lunabee.onesafe.utils.OsDefaultPreview
 
 @Composable
-context(OnBoardingBubblesNavScope)
-fun OnBoardingBubblesRoute(
-    viewModel: OnBoardingBubblesViewModel = hiltViewModel(),
-) {
-    OnBoardingBubblesScreen(
-        onBackClick = navigateBack,
-        onStartClick = {
-            viewModel.setHasDoneOnBoarding()
-            navigateOnBoardingToBubblesHome()
-        },
-    )
-}
-
-@Composable
 fun OnBoardingBubblesScreen(
-    onBackClick: () -> Unit,
-    onStartClick: () -> Unit,
+    uiState: OnBoardingBubblesUiState,
 ) {
     OSScreen(
         testTag = UiConstants.TestTag.Screen.OnBoardingBubblesScreen,
@@ -88,7 +72,7 @@ fun OnBoardingBubblesScreen(
             OSTopAppBar(
                 options = listOf(
                     topAppBarOptionNavBack(
-                        onBackClick,
+                        uiState.navigateBack,
                         true,
                     ),
                 ),
@@ -127,7 +111,7 @@ fun OnBoardingBubblesScreen(
                 OSExtraLargeSpacer()
                 OSFilledButton(
                     text = LbcTextSpec.StringResource(OSString.bubbles_welcomeScreen_startButton),
-                    onClick = onStartClick,
+                    onClick = uiState.start,
                 )
             }
         }
@@ -144,8 +128,10 @@ interface OnBoardingBubblesNavScope {
 private fun OnBoardingBubblesScreenPreview() {
     OSPreviewBackgroundTheme {
         OnBoardingBubblesScreen(
-            onBackClick = {},
-            onStartClick = {},
+            uiState = OnBoardingBubblesUiState(
+                navigateBack = {},
+                start = {},
+            ),
         )
     }
 }

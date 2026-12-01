@@ -32,15 +32,15 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.lunabee.lbcore.model.LBFlowResult
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import studio.lunabee.core.model.LBFlowResult
+import studio.lunabee.core.model.LBResult
+import studio.lunabee.logger.LBLogger
 import studio.lunabee.onesafe.commonui.OSString
 import studio.lunabee.onesafe.commonui.notification.OSNotificationManager
 import studio.lunabee.onesafe.commonui.utils.setForegroundSafe
@@ -51,8 +51,7 @@ import studio.lunabee.onesafe.importexport.model.AutoBackupMode
 import studio.lunabee.onesafe.importexport.usecase.DeleteOldLocalBackupsUseCase
 import studio.lunabee.onesafe.importexport.usecase.LocalAutoBackupUseCase
 import studio.lunabee.onesafe.importexport.utils.ForegroundInfoCompat
-import studio.lunabee.onesafe.jvm.toByteArray
-import studio.lunabee.onesafe.jvm.toUUID
+import studio.lunabee.onesafe.toUuid
 
 private val logger = LBLogger.get<LocalBackupWorker>()
 
@@ -70,7 +69,7 @@ class LocalBackupWorker @AssistedInject constructor(
     private val featureFlags: FeatureFlags,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val safeId = SafeId(inputData.getByteArray(ExportWorkerSafeIdData)!!.toUUID())
+        val safeId = SafeId(inputData.getByteArray(ExportWorkerSafeIdData)!!.toUuid())
         val flowResult = localAutoBackupUseCase(safeId)
             .catch { error ->
                 emit(LBFlowResult.Failure(error))
@@ -91,6 +90,7 @@ class LocalBackupWorker @AssistedInject constructor(
                 errorSource = AutoBackupMode.LocalOnly,
                 safeId = safeId,
             )
+
             is LBResult.Success -> {
                 deleteOldBackupsUseCase(safeId)
                 autoBackupWorkersHelper.onBackupWorkerSucceed(AutoBackupMode.LocalOnly, safeId)
@@ -138,10 +138,10 @@ class LocalBackupWorker @AssistedInject constructor(
         private const val ProgressDataKey: String = "375f2850-9884-4ef7-a50b-6e58be73a483"
         private const val ExportWorkerSafeIdData = "c403bc67-67ea-42b9-b6df-e3ee6bf47a7f"
 
-        internal fun getWorkRequest(setExpedited: Boolean, safeId: SafeId): OneTimeWorkRequest {
+        fun getWorkRequest(setExpedited: Boolean, safeId: SafeId): OneTimeWorkRequest {
             val data = Data
                 .Builder()
-                .putByteArray(ExportWorkerSafeIdData, safeId.id.toByteArray())
+                .putByteArray(ExportWorkerSafeIdData, safeId.toByteArray())
                 .build()
             val workRequestBuilder = OneTimeWorkRequestBuilder<LocalBackupWorker>()
             workRequestBuilder

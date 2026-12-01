@@ -19,8 +19,9 @@
 
 package studio.lunabee.onesafe.bubbles.ui.contact
 
+import kotlin.uuid.Uuid
+
 import androidx.compose.foundation.lazy.LazyListScope
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.atom.osLazyCard
 import studio.lunabee.onesafe.bubbles.ui.composables.ContactItemCardContent
 import studio.lunabee.onesafe.bubbles.ui.composables.ConversationCardContent
@@ -30,17 +31,17 @@ import studio.lunabee.onesafe.model.OSLazyCardContent
 
 object ContactScreenFactory {
 
-    context(LazyListScope)
+    context(lazyListScope: LazyListScope)
     fun addContacts(
         contacts: List<UIBubblesContactInfo>,
-        onClick: (DoubleRatchetUUID) -> Unit,
+        onClick: (Uuid) -> Unit,
     ) {
         val cardContents = mutableListOf<OSLazyCardContent>()
 
         cardContents += contacts.map { contact ->
             ContactItemCardContent(
                 contactInfo = contact,
-                key = contact.id.uuid,
+                key = contact.id,
                 onClick = { onClick(contact.id) },
             )
         }
@@ -48,16 +49,16 @@ object ContactScreenFactory {
         osLazyCard(cardContents)
     }
 
-    context(LazyListScope)
+    context(lazyListScope: LazyListScope)
     fun addConversations(
         conversations: List<BubblesConversationInfo>,
-        onClick: (DoubleRatchetUUID) -> Unit,
+        onClick: (Uuid) -> Unit,
     ) {
         val cardContents = mutableListOf<OSLazyCardContent>()
         cardContents += conversations.map { contact ->
             ConversationCardContent(
                 conversationInfo = contact,
-                key = contact.id.uuid,
+                key = contact.id,
                 onClick = { onClick(contact.id) },
             )
         }

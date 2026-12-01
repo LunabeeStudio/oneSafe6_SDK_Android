@@ -30,12 +30,11 @@ import studio.lunabee.doubleratchet.DoubleRatchetEngine
 import studio.lunabee.doubleratchet.crypto.DoubleRatchetKeyRepository
 import studio.lunabee.doubleratchet.model.DRPublicKey
 import studio.lunabee.doubleratchet.model.DRSharedSecret
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
-import studio.lunabee.doubleratchet.model.createRandomUUID
 import studio.lunabee.messaging.domain.model.HandShakeData
 import studio.lunabee.messaging.domain.model.proto.ProtoInvitationMessage
 import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.error.BubblesDomainError
+import kotlin.uuid.Uuid
 
 class AcceptInvitationUseCase @Inject constructor(
     private val doubleRatchetEngine: DoubleRatchetEngine,
@@ -51,7 +50,7 @@ class AcceptInvitationUseCase @Inject constructor(
      * @return the id of the contact created
      */
     @OptIn(ExperimentalSerializationApi::class)
-    suspend operator fun invoke(contactName: String, sharingMode: MessageSharingMode, invitationMessage: ByteArray): DoubleRatchetUUID {
+    suspend operator fun invoke(contactName: String, sharingMode: MessageSharingMode, invitationMessage: ByteArray): Uuid {
         val invitationMessageProto = try {
             ProtoBuf.decodeFromByteArray<ProtoInvitationMessage>(invitationMessage)
         } catch (e: Exception) {
@@ -59,7 +58,7 @@ class AcceptInvitationUseCase @Inject constructor(
         } catch (e: IllegalArgumentException) {
             throw BubblesDomainError(BubblesDomainError.Code.NOT_AN_INVITATION_MESSAGE)
         }
-        val contactId = createRandomUUID()
+        val contactId = Uuid.random()
         val keyPair = doubleRatchetKeyRepository.generateKeyPair()
         val sharedSecretKey = doubleRatchetKeyRepository.createDiffieHellmanSharedSecret(
             DRPublicKey(invitationMessageProto.oneSafePublicKey),
@@ -70,12 +69,12 @@ class AcceptInvitationUseCase @Inject constructor(
                 id = contactId,
                 name = contactName,
                 sharedKey = sharedSecretKey.value,
-                sharedConversationId = DoubleRatchetUUID.fromString(invitationMessageProto.conversationId),
+                sharedConversationId = Uuid.parse(invitationMessageProto.conversationId),
                 sharingMode = sharingMode,
             ),
         )
         val sharedSalt = bubblesCryptoRepository.deriveUUIDToKey(
-            DoubleRatchetUUID.fromString(invitationMessageProto.conversationId),
+            Uuid.parse(invitationMessageProto.conversationId),
             doubleRatchetKeyRepository.rootKeyByteSize,
         )
         doubleRatchetEngine.createNewConversationFromInvitation(
@@ -88,7 +87,7 @@ class AcceptInvitationUseCase @Inject constructor(
             conversationLocalId = contactId,
             oneSafePublicKey = keyPair.publicKey.value,
             oneSafePrivateKey = null,
-            conversationSharedId = DoubleRatchetUUID.fromString(invitationMessageProto.conversationId),
+            conversationSharedId = Uuid.parse(invitationMessageProto.conversationId),
         )
         insertHandShakeDataUseCase(handShakeData)
         return contactId

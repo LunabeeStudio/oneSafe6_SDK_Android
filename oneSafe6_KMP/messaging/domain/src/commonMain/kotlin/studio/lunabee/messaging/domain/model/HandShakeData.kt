@@ -19,11 +19,11 @@
 
 package studio.lunabee.messaging.domain.model
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
 
 data class HandShakeData(
-    val conversationLocalId: DoubleRatchetUUID,
-    val conversationSharedId: DoubleRatchetUUID,
+    val conversationLocalId: Uuid,
+    val conversationSharedId: Uuid,
     val oneSafePrivateKey: ByteArray?,
     val oneSafePublicKey: ByteArray?,
 )

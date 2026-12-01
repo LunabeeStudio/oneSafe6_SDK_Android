@@ -24,11 +24,11 @@ import studio.lunabee.onesafe.cryptography.toByteArray
 import studio.lunabee.onesafe.cryptography.toLong
 import studio.lunabee.onesafe.domain.model.common.IdentifiableObject
 import studio.lunabee.onesafe.domain.model.safeitem.SafeItemFieldKind
-import studio.lunabee.onesafe.jvm.toByteArray
-import studio.lunabee.onesafe.jvm.toUUID
-import java.util.UUID
+import studio.lunabee.onesafe.toUuid
 import javax.inject.Inject
 import kotlin.reflect.KClass
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 class AndroidCryptoDataMapper @Inject constructor(
     private val cryptoDataMapper: CryptoDataMapper,
@@ -36,8 +36,8 @@ class AndroidCryptoDataMapper @Inject constructor(
     operator fun <Data : Any> invoke(mapBlock: ((Data) -> ByteArray)?, data: Data): ByteArray = when {
         mapBlock != null -> mapBlock(data)
         data is IdentifiableObject -> data.toByteArray()
-        data is UUID -> data.toByteArray()
-        data is java.time.Instant -> data.toEpochMilli().toByteArray()
+        data is Uuid -> data.toByteArray()
+        data is Instant -> data.toEpochMilliseconds().toByteArray()
         else -> cryptoDataMapper(null, data)
     }
 
@@ -50,8 +50,8 @@ class AndroidCryptoDataMapper @Inject constructor(
         return when {
             mapBlock != null -> rawData.mapBlock()
             clazz == SafeItemFieldKind::class -> rawData.toSafeItemFieldKind() as Data
-            clazz == UUID::class -> rawData.toUUID() as Data
-            clazz == java.time.Instant::class -> java.time.Instant.ofEpochMilli(rawData.toLong()) as Data
+            clazz == Uuid::class -> rawData.toUuid() as Data
+            clazz == Instant::class -> Instant.fromEpochMilliseconds(rawData.toLong()) as Data
             else -> cryptoDataMapper(null, rawData, clazz)
         }
     }

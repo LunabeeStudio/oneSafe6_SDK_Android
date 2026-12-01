@@ -59,6 +59,12 @@ android {
         compose = true
         buildConfig = true
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 dependencies {
@@ -69,6 +75,7 @@ dependencies {
 
     ksp(libs.androidx.hilt.compiler)
     ksp(libs.dagger.hilt.compiler)
+    ksp(libs.lbcpresenter.hilt.ksp)
 
     implementation(libs.accompanist.permissions)
     implementation(libs.compose.material3)
@@ -79,6 +86,7 @@ dependencies {
     implementation(libs.hilt.work)
     implementation(libs.lbccore)
     implementation(libs.lbcore)
+    implementation(libs.lbcpresenter.hilt)
     implementation(libs.lbextensions)
     implementation(libs.lblogger)
     implementation(libs.lifecycle.runtime.compose)
@@ -86,46 +94,40 @@ dependencies {
     implementation(libs.play.services.auth.base) // required to get GoogleAuthUtil class
     implementation(libs.work.runtime)
 
-    implementation(project(":import-export-core"))
-    implementation(project(":import-export-proto"))
-    implementation(project(":import-export-repository"))
     implementation(projects.app.commonUi)
     implementation(projects.app.coreUi)
     implementation(projects.app.settings)
-    implementation(projects.commonJvm)
-    implementation(projects.domainJvm)
-    api(projects.importExportDomain)
     implementation(projects.importExportDrive)
+    implementation(projects.oneSafe6KMP.common)
+    implementation(projects.oneSafe6KMP.domain)
     implementation(projects.oneSafe6KMP.error)
+    implementation(projects.oneSafe6KMP.importExportCore)
+    api(projects.oneSafe6KMP.importExportDomain)
+    implementation(projects.oneSafe6KMP.importExportProto)
+    implementation(projects.oneSafe6KMP.importExportRepository)
 
     debugImplementation(libs.compose.ui.tooling)
 
     androidTestImplementation(libs.androidx.test.rules)
-    androidTestImplementation(libs.compose.ui.test.junit4)
-    androidTestImplementation(project(":crypto-android"))
     kspAndroidTest(libs.dagger.hilt.compiler)
     androidTestImplementation(project(":dependency-injection"))
     androidTestImplementation(libs.lblogger)
     androidTestImplementation(projects.app.settings)
     androidTestImplementation(projects.commonTestAndroid)
     androidTestImplementation(projects.dependencyInjection.testComponent)
-    androidTestImplementation(projects.oneSafe6KMP.shared)
-    androidTestImplementation(libs.room.testing)
-    androidTestImplementation(libs.work.testing)
 
     testImplementation(libs.androidx.test.rules)
     testImplementation(project(":common-test-robolectric"))
     testImplementation(libs.compose.ui.test.junit4)
-    testImplementation(project(":crypto-android"))
     kspTest(libs.dagger.hilt.compiler)
     testImplementation(project(":dependency-injection"))
     testImplementation(libs.doubleratchet)
     testImplementation(libs.hilt.android.testing)
     testImplementation(libs.lblogger)
     testImplementation(projects.app.settings)
-    testImplementation(projects.commonTestAndroid)
     testImplementation(projects.dependencyInjection.testComponent)
-    testImplementation(projects.oneSafe6KMP.shared)
+    testImplementation(projects.oneSafe6KMP.bubblesDomain)
+    testImplementation(projects.oneSafe6KMP.messagingDomain)
     testImplementation(libs.room.testing)
     testImplementation(libs.work.testing)
 }

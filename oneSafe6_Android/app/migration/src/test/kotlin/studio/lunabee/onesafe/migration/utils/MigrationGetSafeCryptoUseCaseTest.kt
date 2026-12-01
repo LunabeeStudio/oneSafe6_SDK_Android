@@ -65,12 +65,11 @@ class MigrationGetSafeCryptoUseCaseTest : OSHiltUnitTest() {
 
         migrationGetSafeCryptoUseCase.invoke(charArrayOf('a')).let { result ->
             val data = assertSuccess(result).successData
-            assertEquals(testUUIDs[0], data.id.id)
+            assertEquals(testUUIDs[0].toString(), data.id.toString())
         }
         migrationGetSafeCryptoUseCase.invoke(charArrayOf('b')).let { result ->
             val data = assertSuccess(result).successData
-            assertEquals(testUUIDs[1], data.id.id)
-            println(data)
+            assertEquals(testUUIDs[1].toString(), data.id.toString())
         }
     }
 }

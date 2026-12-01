@@ -24,4 +24,6 @@ object MigrationConstant {
 
     // Copy of AndroidMainCryptoRepository to fix values as of v0
     const val DatastoreUsernameV0: String = "792bb428-b9bd-45bd-9a10-5d68de628b61"
+    const val DatastoreMasterKeyTestV0: String = "f9e3fa44-2f54-4246-8ba6-2784a18b63ea"
+    const val DatastoreSearchIndexKeyV0: String = "f0ab7671-5314-41dc-9f57-3c689180ab33"
 }

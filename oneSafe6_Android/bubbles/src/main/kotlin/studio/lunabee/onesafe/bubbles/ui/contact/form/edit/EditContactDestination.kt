@@ -23,19 +23,20 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import studio.lunabee.compose.presenter.hilt.PresentScreen
 import studio.lunabee.onesafe.commonui.OSDestination
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 object EditContactDestination : OSDestination {
     const val ContactIdArgs: String = "contactId"
     override val route: String = "edit_contact/{$ContactIdArgs}"
 
     fun getRoute(
-        contactId: UUID,
+        contactId: Uuid,
     ): String = route.replace("{$ContactIdArgs}", contactId.toString())
 }
 
-context(EditContactNavScope)
+context(editContactNavScope: EditContactNavScope)
 fun NavGraphBuilder.editContactScreen() {
     composable(
         route = EditContactDestination.route,
@@ -45,6 +46,6 @@ fun NavGraphBuilder.editContactScreen() {
             },
         ),
     ) {
-        EditContactRoute()
+        PresentScreen<EditContactNavScope, EditContactPresenter>(editContactNavScope)
     }
 }

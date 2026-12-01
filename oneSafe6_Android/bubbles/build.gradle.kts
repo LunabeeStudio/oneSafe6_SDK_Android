@@ -59,6 +59,7 @@ dependencies {
     implementation(platform(libs.lunabee.bom))
 
     ksp(libs.dagger.hilt.compiler)
+    ksp(libs.lbcpresenter.hilt.ksp)
 
     implementation(libs.accompanist.permissions)
     implementation(libs.android.material)
@@ -76,6 +77,7 @@ dependencies {
     implementation(libs.lbccore)
     implementation(libs.lbchaptic)
     implementation(libs.lbcore)
+    implementation(libs.lbcpresenter.hilt)
     implementation(libs.lbextensions)
     implementation(libs.lbloading.hilt)
     implementation(libs.lblogger)
@@ -86,9 +88,8 @@ dependencies {
     implementation(projects.app.commonUi)
     implementation(projects.app.coreUi)
     implementation(projects.app.settings)
-    implementation(projects.commonJvm)
-    implementation(projects.domainJvm)
     api(projects.oneSafe6KMP.bubblesDomain)
+    implementation(projects.oneSafe6KMP.domain)
     implementation(projects.oneSafe6KMP.error)
     implementation(projects.oneSafe6KMP.messagingDomain)
 

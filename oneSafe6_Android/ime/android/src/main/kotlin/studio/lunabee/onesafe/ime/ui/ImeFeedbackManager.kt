@@ -19,15 +19,16 @@
 
 package studio.lunabee.onesafe.ime.ui
 
+import kotlin.uuid.Uuid
+
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
 import android.net.Uri
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import dagger.hilt.android.qualifiers.ApplicationContext
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.usecase.IncomingMessageState
 import studio.lunabee.onesafe.bubbles.ui.home.BubblesHomeDestination
 import studio.lunabee.onesafe.commonui.CommonUiConstants
@@ -57,6 +58,7 @@ class ImeFeedbackManager @Inject constructor(
                     pendingIntent = getContactPendingIntent(null)
                 }
             }
+
             is LBResult.Success -> {
                 val messageState = result.successData
                 when (messageState) {
@@ -64,6 +66,7 @@ class ImeFeedbackManager @Inject constructor(
                         title = context.getString(OSString.notification_messaging_enqueued_description)
                         pendingIntent = getContactPendingIntent(null)
                     }
+
                     is IncomingMessageState.Processed -> {
                         pendingIntent = getContactPendingIntent(messageState.contactId)
                         title = context.getString(OSString.notification_messaging_processed_description)
@@ -98,11 +101,11 @@ class ImeFeedbackManager @Inject constructor(
 
     // TODO oSK improve to send the enqueued message id so we can redirect when the queue is processed
     // TODO oSK update or dismiss notification if the enqueued message has been processed
-    private fun getContactPendingIntent(contactId: DoubleRatchetUUID?): PendingIntent? {
+    private fun getContactPendingIntent(contactId: Uuid?): PendingIntent? {
         val packageManager = context.packageManager
         val launchIntent = packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
             val route = if (contactId != null) {
-                WriteMessageDestination.getRouteFromContactId(contactId.uuid)
+                WriteMessageDestination.getRouteFromContactId(contactId)
             } else {
                 BubblesHomeDestination.route
             }

@@ -28,5 +28,9 @@ data class OSRepositoryError(
     enum class Code(override val message: String) : ErrorCode<Code, OSRepositoryError> {
         SAFE_ID_NOT_LOADED("No SafeId loaded in cache"),
         NO_BIOMETRIC_SAFE_FOUND("No safe with biometric master key found"),
+        ;
+
+        override fun get(message: String?, cause: Throwable?): OSRepositoryError =
+            OSRepositoryError(this, message ?: this.message, cause)
     }
 }

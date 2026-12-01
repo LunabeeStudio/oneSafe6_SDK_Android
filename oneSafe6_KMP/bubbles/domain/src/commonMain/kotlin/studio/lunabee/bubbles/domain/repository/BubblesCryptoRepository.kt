@@ -21,9 +21,9 @@ package studio.lunabee.bubbles.domain.repository
 
 import studio.lunabee.bubbles.domain.model.contactkey.ContactLocalKey
 import studio.lunabee.bubbles.domain.model.contactkey.ContactSharedKey
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.domain.model.crypto.DecryptEntry
 import studio.lunabee.onesafe.domain.model.crypto.EncryptEntry
+import kotlin.uuid.Uuid
 
 interface BubblesCryptoRepository {
     suspend fun generateLocalKeyForContact(): ContactLocalKey
@@ -40,5 +40,5 @@ interface BubblesCryptoRepository {
 
     suspend fun sharedDecrypt(data: ByteArray, localKey: ContactLocalKey, sharedKey: ContactSharedKey): ByteArray
 
-    suspend fun deriveUUIDToKey(uuid: DoubleRatchetUUID, keyLength: Int): ByteArray
+    suspend fun deriveUUIDToKey(uuid: Uuid, keyLength: Int): ByteArray
 }

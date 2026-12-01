@@ -49,6 +49,7 @@ class OSKAutoLockInactivityManager @Inject constructor(
                 OSKImeState.Hidden,
                 OSKImeState.Keyboard,
                 -> stopAutoLockInactivity()
+
                 OSKImeState.ScreenWithKeyboard,
                 OSKImeState.Screen,
                 -> startAutoLockInactivity()

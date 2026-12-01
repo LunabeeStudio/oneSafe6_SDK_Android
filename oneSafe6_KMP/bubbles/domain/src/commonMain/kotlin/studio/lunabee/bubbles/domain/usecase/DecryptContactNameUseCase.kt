@@ -16,13 +16,13 @@
 
 package studio.lunabee.bubbles.domain.usecase
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.di.Inject
+import kotlin.uuid.Uuid
 
 class DecryptContactNameUseCase @Inject constructor(
     private val contactLocalDecryptUseCase: ContactLocalDecryptUseCase,
 ) {
-    suspend operator fun invoke(encName: ByteArray, contactId: DoubleRatchetUUID): String? = contactLocalDecryptUseCase
+    suspend operator fun invoke(encName: ByteArray, contactId: Uuid): String? = contactLocalDecryptUseCase
         .invoke(
             encName,
             contactId,

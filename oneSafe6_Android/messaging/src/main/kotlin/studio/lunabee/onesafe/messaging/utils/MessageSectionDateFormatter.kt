@@ -23,11 +23,13 @@ import android.content.Context
 import studio.lunabee.compose.core.LbcTextSpec
 import studio.lunabee.onesafe.commonui.OSString
 import studio.lunabee.onesafe.messaging.extension.isSameDayAs
-import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.time.toJavaInstant
 
 /**
  * Format the instant into a human readable date format.
@@ -37,22 +39,22 @@ import java.util.Locale
 class MessageSectionDateFormatter(
     private val context: Context,
 ) {
-    operator fun invoke(date: Instant, now: Instant = Instant.now()): LbcTextSpec {
+    operator fun invoke(date: Instant, now: Instant = Clock.System.now()): LbcTextSpec {
         val locale = Locale(context.getString(OSString.locale_lang))
+        val zonedDate = date.toJavaInstant().atZone(ZoneId.systemDefault())
+        val zonedNow = now.toJavaInstant().atZone(ZoneId.systemDefault())
         return when {
             date.isSameDayAs(now) -> LbcTextSpec.StringResource(OSString.oneSafeK_messageDate_today)
-            now.atZone(ZoneId.systemDefault()).year == date.atZone(ZoneId.systemDefault()).year -> {
+
+            zonedNow.year == zonedDate.year -> {
                 val pattern = context.getString(OSString.oneSafeK_messageDate_pattern)
                 LbcTextSpec.Raw(
-                    date
-                        .atZone(ZoneId.systemDefault())
-                        .format(DateTimeFormatter.ofPattern(pattern, locale)),
+                    zonedDate.format(DateTimeFormatter.ofPattern(pattern, locale)),
                 )
             }
+
             else -> LbcTextSpec.Raw(
-                date
-                    .atZone(ZoneId.systemDefault())
-                    .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)),
+                zonedDate.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)),
             )
         }
     }

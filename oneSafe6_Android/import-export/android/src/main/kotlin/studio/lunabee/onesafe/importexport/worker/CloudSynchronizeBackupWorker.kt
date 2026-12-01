@@ -28,20 +28,19 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkerParameters
-import com.lunabee.lbcore.model.LBFlowResult
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
+import studio.lunabee.core.model.LBFlowResult
+import studio.lunabee.core.model.LBResult
+import studio.lunabee.logger.LBLogger
 import studio.lunabee.onesafe.domain.model.safe.SafeId
 import studio.lunabee.onesafe.importexport.ImportExportAndroidConstants
 import studio.lunabee.onesafe.importexport.model.AutoBackupMode
 import studio.lunabee.onesafe.importexport.usecase.SynchronizeCloudBackupsUseCase
-import studio.lunabee.onesafe.jvm.toByteArray
-import studio.lunabee.onesafe.jvm.toUUID
+import studio.lunabee.onesafe.toUuid
 
 private val logger = LBLogger.get<CloudSynchronizeBackupWorker>()
 
@@ -56,7 +55,7 @@ class CloudSynchronizeBackupWorker @AssistedInject constructor(
     private val autoBackupWorkersHelper: AutoBackupWorkersHelper,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val safeId = SafeId(inputData.getByteArray(ExportWorkerSafeIdData)!!.toUUID())
+        val safeId = SafeId(inputData.getByteArray(ExportWorkerSafeIdData)!!.toUuid())
         val flowResult = synchronizeCloudBackupsUseCase(safeId)
             .catch { error ->
                 emit(LBFlowResult.Failure(error))
@@ -75,6 +74,7 @@ class CloudSynchronizeBackupWorker @AssistedInject constructor(
                 errorSource = AutoBackupMode.Synchronized,
                 safeId = safeId,
             )
+
             is LBResult.Success -> autoBackupWorkersHelper.onBackupWorkerSucceed(AutoBackupMode.Synchronized, safeId)
         }
     }
@@ -85,7 +85,7 @@ class CloudSynchronizeBackupWorker @AssistedInject constructor(
         fun getWorkRequest(safeId: SafeId): OneTimeWorkRequest {
             val data = Data
                 .Builder()
-                .putByteArray(ExportWorkerSafeIdData, safeId.id.toByteArray())
+                .putByteArray(ExportWorkerSafeIdData, safeId.toByteArray())
                 .build()
             return OneTimeWorkRequestBuilder<CloudSynchronizeBackupWorker>()
                 .addTag(ImportExportAndroidConstants.autoBackupWorkerTag(safeId))

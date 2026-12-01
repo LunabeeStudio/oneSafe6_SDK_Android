@@ -19,10 +19,10 @@
 
 package studio.lunabee.onesafe.migration.migration
 
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.migration.LBMigration
+import studio.lunabee.logger.LBLogger
 import studio.lunabee.onesafe.domain.model.safe.SafeCrypto
-import studio.lunabee.onesafe.domain.repository.MainCryptoRepository
+import studio.lunabee.onesafe.domain.repository.BiometricCryptoRepository
 import studio.lunabee.onesafe.domain.repository.SafeRepository
 import studio.lunabee.onesafe.error.OSError
 import studio.lunabee.onesafe.migration.MigrationSafeData0
@@ -31,29 +31,34 @@ import javax.inject.Inject
 private val logger = LBLogger.get<MigrationFromV14ToV15>()
 
 /**
- * Generate keys to fill empty keys added in DB by [studio.lunabee.onesafe.storage.migration.RoomMigration12to13]
+ * Generate keys to fill empty keys added in DB by [studio.lunabee.onesafe.storage.android.migration.RoomMigration12to13]
  */
 class MigrationFromV14ToV15 @Inject constructor(
-    private val mainCryptoRepository: MainCryptoRepository,
+    private val biometricCryptoRepository: BiometricCryptoRepository,
     private val safeRepository: SafeRepository,
-) : AppMigration0(14, 15) {
+) : LBMigration<MigrationSafeData0> {
+    override val startVersion: Int = 14
+    override val endVersion: Int = 15
 
-    override suspend fun migrate(migrationSafeData: MigrationSafeData0): LBResult<Unit> = OSError.runCatching(logger) {
-        val newCrypto = mainCryptoRepository.generateCrypto(
-            key = migrationSafeData.masterKey,
-            salt = migrationSafeData.salt,
+    override suspend fun migrate(input: MigrationSafeData0): Unit = OSError.runCatching(logger) {
+        val newCrypto = biometricCryptoRepository.generateCrypto(
+            key = input.masterKey,
+            salt = input.salt,
             biometricCipher = null,
         )
         val mergedCrypto = SafeCrypto(
-            id = migrationSafeData.id,
-            salt = migrationSafeData.salt,
-            encTest = migrationSafeData.encTest,
-            encIndexKey = migrationSafeData.encIndexKey ?: newCrypto.encIndexKey,
-            encBubblesKey = migrationSafeData.encBubblesKey ?: newCrypto.encBubblesKey,
-            encItemEditionKey = migrationSafeData.encItemEditionKey ?: newCrypto.encItemEditionKey,
-            biometricCryptoMaterial = migrationSafeData.biometricCryptoMaterial,
+            id = input.id,
+            salt = input.salt,
+            encTest = input.encTest,
+            encIndexKey = input.encIndexKey ?: newCrypto.encIndexKey,
+            encBubblesKey = input.encBubblesKey ?: newCrypto.encBubblesKey,
+            encItemEditionKey = input.encItemEditionKey ?: newCrypto.encItemEditionKey,
+            biometricCryptoMaterial = input.biometricCryptoMaterial,
             autoDestructionKey = null,
         )
         safeRepository.updateSafeCrypto(mergedCrypto)
-    }
+        input.encIndexKey = mergedCrypto.encIndexKey
+        input.encBubblesKey = mergedCrypto.encBubblesKey
+        input.encItemEditionKey = mergedCrypto.encItemEditionKey
+    }.getOrThrow()
 }

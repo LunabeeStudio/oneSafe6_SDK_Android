@@ -19,8 +19,9 @@
 
 package studio.lunabee.onesafe.messaging.extension
 
-import java.time.Instant
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 fun Instant.isSameDayAs(other: Instant): Boolean =
-    atZone(ZoneId.systemDefault()).toLocalDate() == other.atZone(ZoneId.systemDefault()).toLocalDate()
+    toLocalDateTime(TimeZone.currentSystemDefault()).date == other.toLocalDateTime(TimeZone.currentSystemDefault()).date

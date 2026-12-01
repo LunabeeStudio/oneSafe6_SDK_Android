@@ -27,12 +27,17 @@ plugins {
 val libs: LibrariesForLibs = the<LibrariesForLibs>()
 
 kotlin {
+    jvmToolchain(ProjectConfig.JvmTarget.target.toInt())
+
     iosArm64()
     iosSimulatorArm64()
+    macosArm64()
 
     sourceSets {
         all {
             languageSettings.optIn("kotlin.experimental.ExperimentalObjCName")
+            languageSettings.optIn("kotlin.uuid.ExperimentalUuidApi")
+            languageSettings.optIn("kotlin.time.ExperimentalTime")
         }
         commonMain.dependencies {
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
@@ -43,5 +48,6 @@ kotlin {
     compilerOptions {
         freeCompilerArgs.add("-Xexpect-actual-classes")
         freeCompilerArgs.add("-opt-in=kotlin.time.ExperimentalTime")
+        freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")
     }
 }

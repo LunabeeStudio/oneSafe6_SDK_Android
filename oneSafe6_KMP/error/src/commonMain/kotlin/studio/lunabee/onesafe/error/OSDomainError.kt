@@ -53,5 +53,9 @@ data class OSDomainError(
         DATABASE_ENCRYPTION_KEY_KEYSTORE_LOST("Unable to decrypt the database encryption key using the Android keystore"),
         SAFE_ID_NOT_READY_TIMEOUT("Time out on waiting for safe id to be loaded in memory"),
         MISSING_BIOMETRIC_KEY("The safe crypto object does not contain an encrypted biometric key"),
+        ;
+
+        override fun get(message: String?, cause: Throwable?): OSDomainError =
+            OSDomainError(this, message ?: this.message, cause)
     }
 }

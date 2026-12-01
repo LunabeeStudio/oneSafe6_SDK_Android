@@ -19,7 +19,8 @@
 
 package studio.lunabee.messaging.repository
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
+
 import studio.lunabee.messaging.domain.model.EncHandShakeData
 import studio.lunabee.messaging.domain.repository.HandShakeDataRepository
 import studio.lunabee.messaging.repository.datasource.HandShakeDataLocalDatasource
@@ -32,11 +33,11 @@ class HandShakeDataRepositoryImpl @Inject constructor(
         handShakeDataLocalDatasource.insert(handShakeData)
     }
 
-    override suspend fun delete(conversationLocalId: DoubleRatchetUUID) {
+    override suspend fun delete(conversationLocalId: Uuid) {
         handShakeDataLocalDatasource.delete(conversationLocalId)
     }
 
-    override suspend fun getById(conversationLocalId: DoubleRatchetUUID): EncHandShakeData? = handShakeDataLocalDatasource
+    override suspend fun getById(conversationLocalId: Uuid): EncHandShakeData? = handShakeDataLocalDatasource
         .getById(
             conversationLocalId,
         )

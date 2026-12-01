@@ -17,17 +17,17 @@
 package studio.lunabee.bubbles.domain.model.contact
 
 import studio.lunabee.bubbles.domain.model.contactkey.ContactSharedKey
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 data class Contact(
-    val id: DoubleRatchetUUID,
+    val id: Uuid,
     val encName: ByteArray,
     val encSharedKey: ContactSharedKey?,
     val updatedAt: Instant,
     val encSharingMode: ByteArray,
-    val sharedConversationId: DoubleRatchetUUID,
+    val sharedConversationId: Uuid,
     val consultedAt: Instant?,
-    val safeId: DoubleRatchetUUID,
+    val safeId: Uuid,
     val encResetConversationDate: ByteArray?,
 )

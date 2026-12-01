@@ -19,7 +19,7 @@
 
 package studio.lunabee.onesafe.cryptography.android
 
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.bouncycastle.jce.provider.BouncyCastleProvider

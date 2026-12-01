@@ -20,25 +20,24 @@
 package studio.lunabee.onesafe.messaging.writemessage.model
 
 import studio.lunabee.compose.core.LbcTextSpec
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.model.MessageDirection
 import studio.lunabee.onesafe.commonui.OSNameProvider
 import studio.lunabee.onesafe.messaging.extension.isSameDayAs
 import studio.lunabee.onesafe.model.OSItemIllustration
-import java.time.Instant
-import java.util.UUID
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 sealed interface ConversationUiData {
 
     val date: Instant?
 
     sealed interface Message : ConversationUiData {
-        val id: DoubleRatchetUUID
+        val id: Uuid
         val direction: MessageDirection
         val channelName: String?
 
         data class Text(
-            override val id: DoubleRatchetUUID,
+            override val id: Uuid,
             override val direction: MessageDirection,
             override val date: Instant?,
             override val channelName: String?,
@@ -48,11 +47,11 @@ sealed interface ConversationUiData {
         ) : Message
 
         data class SafeItem(
-            override val id: DoubleRatchetUUID,
+            override val id: Uuid,
             override val direction: MessageDirection,
             override val date: Instant?,
             override val channelName: String?,
-            val itemId: UUID?,
+            val itemId: Uuid?,
             val name: OSNameProvider,
             val identifier: LbcTextSpec?,
             val icon: OSItemIllustration,

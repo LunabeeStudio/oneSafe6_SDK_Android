@@ -19,11 +19,12 @@
 
 package studio.lunabee.onesafe.messaging.senditem.model
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
+
 import java.io.File
 
 class FileShareData(
     val file: File,
-    val contactId: DoubleRatchetUUID,
-    val safeItemId: DoubleRatchetUUID,
+    val contactId: Uuid,
+    val safeItemId: Uuid,
 )

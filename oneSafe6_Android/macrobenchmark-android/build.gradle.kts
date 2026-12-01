@@ -1,11 +1,10 @@
 plugins {
     id("com.android.test")
-    id("kotlin-android")
 }
 
 android {
     namespace = "studio.lunabee.onesafe.macrobenchmark"
-    compileSdk = AndroidConfig.CompileSdk
+    compileSdk { oneSafeVersion() }
 
     defaultConfig {
         minSdk = AndroidConfig.MinAppSdk
@@ -70,7 +69,7 @@ dependencies {
     implementation(projects.app.commonUi)
     implementation(projects.app.coreUi)
     implementation(projects.commonTestAndroid)
-    implementation(projects.domainJvm)
+    implementation(projects.oneSafe6KMP.domain)
 }
 
 androidComponents {

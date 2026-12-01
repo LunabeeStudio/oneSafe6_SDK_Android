@@ -13,6 +13,7 @@
 # Generated files
 bin/
 !**/src/**/bin/
+!oneSafe6_iOS/**/Bin/
 gen/
 out/
 #  Uncomment the following line in case you need and you don't have the release build type files in your app
@@ -110,3 +111,10 @@ versions.properties
 .kotlin/metadata/kotlinTransformedMetadataLibraries
 .idea/artifacts
 oneSafe6_KMP/.idea
+oneSafe6_Android/.idea
+
+# agents run reports (local)
+.lunabee/agents/reports/
+
+# lb-cli run state
+.lunabee/.run/

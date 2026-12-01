@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Lunabee Studio
+ * Copyright (c) 2026 Lunabee Studio
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -12,31 +12,35 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * Created by Lunabee Studio / Date - 7/12/2023 - for the oneSafe6 SDK.
- * Last modified 12/07/2023 11:26
  */
 
 package studio.lunabee.onesafe.bubbles.ui.contact.detail
 
+import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import studio.lunabee.compose.presenter.PresenterUiState
 import studio.lunabee.messaging.domain.model.ConversationState
 import studio.lunabee.onesafe.bubbles.ui.contact.model.MessageSharingModeUi
 import studio.lunabee.onesafe.commonui.OSNameProvider
+import studio.lunabee.onesafe.commonui.dialog.DialogState
 
-sealed interface ContactDetailUiState {
-    data class Data(
-        val id: DoubleRatchetUUID,
-        val nameProvider: OSNameProvider,
-        val messageSharingModeUi: MessageSharingModeUi,
-        val conversationState: UIConversationState,
-        val color: Color?,
-    ) : ContactDetailUiState
-
-    data object Idle : ContactDetailUiState
-
-    data object Exit : ContactDetailUiState
+@Stable
+data class ContactDetailUiState(
+    val nameProvider: OSNameProvider?,
+    val messageSharingModeUi: MessageSharingModeUi,
+    val conversationState: UIConversationState?,
+    val color: Color?,
+    val dialogState: DialogState?,
+    val navigateBack: () -> Unit,
+    val openConversation: () -> Unit,
+    val resendInvitation: () -> Unit,
+    val resendResponse: () -> Unit,
+    val scanResponse: () -> Unit,
+    val editContact: () -> Unit,
+    val removeContact: () -> Unit,
+    val resetConversation: () -> Unit,
+    val changeMessageSharingMode: (MessageSharingModeUi) -> Unit,
+) : PresenterUiState {
 
     enum class UIConversationState {
         Running,

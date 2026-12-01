@@ -20,8 +20,6 @@
 package studio.lunabee.onesafe.importexport.utils
 
 import android.icu.text.RelativeDateTimeFormatter
-import java.time.Clock
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -30,34 +28,40 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.time.toJavaInstant
 
 class BackupDateTimeLocaleFormatter(
     private val locale: Locale,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: Clock = Clock.System,
     private val zone: ZoneId = ZoneOffset.systemDefault(),
 ) {
     fun format(date: Instant): String {
+        val javaDate = date.toJavaInstant()
         val fmt: RelativeDateTimeFormatter = RelativeDateTimeFormatter.getInstance(locale)
 
-        val localDate = LocalDate.ofInstant(date, zone)
+        val localDate = LocalDate.ofInstant(javaDate, zone)
         val daysUntilNow = localDate
-            .until(LocalDate.ofInstant(Instant.now(clock), zone), ChronoUnit.DAYS)
+            .until(LocalDate.ofInstant(clock.now().toJavaInstant(), zone), ChronoUnit.DAYS)
         val dateStr = when (daysUntilNow) {
             0L ->
                 fmt
                     .format(RelativeDateTimeFormatter.Direction.THIS, RelativeDateTimeFormatter.AbsoluteUnit.DAY)
                     .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+
             1L ->
                 fmt
                     .format(RelativeDateTimeFormatter.Direction.LAST, RelativeDateTimeFormatter.AbsoluteUnit.DAY)
                     .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+
             else -> DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale).format(localDate)
         }
 
         val timeStr = DateTimeFormatter
             .ofLocalizedTime(FormatStyle.SHORT)
             .withLocale(locale)
-            .format(LocalTime.ofInstant(date, zone))
+            .format(LocalTime.ofInstant(javaDate, zone))
 
         return fmt.combineDateAndTime(dateStr, timeStr)
     }

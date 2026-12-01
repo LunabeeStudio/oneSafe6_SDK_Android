@@ -17,12 +17,12 @@
 package studio.lunabee.bubbles.domain.model.contact
 
 import studio.lunabee.bubbles.domain.model.MessageSharingMode
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
 
 class PlainContact(
-    val id: DoubleRatchetUUID,
+    val id: Uuid,
     val name: String,
     val sharedKey: ByteArray?,
-    val sharedConversationId: DoubleRatchetUUID,
+    val sharedConversationId: Uuid,
     val sharingMode: MessageSharingMode = MessageSharingMode.CypherText,
 )

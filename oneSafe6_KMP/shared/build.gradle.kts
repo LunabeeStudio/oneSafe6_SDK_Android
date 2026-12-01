@@ -16,25 +16,9 @@
 
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
-    id("com.android.library")
-    alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.skie)
     alias(libs.plugins.lbDokka)
-}
-
-android {
-    namespace = "studio.lunabee.onesafe.di"
-    compileSdk = AndroidConfig.CompileSdk
-
-    defaultConfig {
-        minSdk = AndroidConfig.MinLibSdk
-    }
-
-    compileOptions {
-        sourceCompatibility = ProjectConfig.JdkVersion
-        targetCompatibility = ProjectConfig.JdkVersion
-    }
 }
 
 group = "studio.lunabee.bubbles"
@@ -44,7 +28,6 @@ version = "0.0.1-SNAPSHOT"
 val activateCrashlytics: Boolean = System.getenv("KOTLIN_FRAMEWORK_ACTIVATE_CRASHLYTICS").toBoolean()
 
 kotlin {
-    androidTarget()
     listOf(
         iosSimulatorArm64(),
         iosArm64(),
@@ -79,6 +62,8 @@ kotlin {
             api(project(":oneSafe6_KMP:messaging-repository"))
         }
         iosMain.dependencies {
+            implementation(libs.datastore.core)
+            implementation(libs.datastore.core.okio)
             implementation(libs.koin.core)
 
             if (activateCrashlytics) {
@@ -86,20 +71,14 @@ kotlin {
             } else {
                 implementation(project(":oneSafe6_KMP:crashlytics-dummy"))
             }
-        }
-
-        androidMain.dependencies {
-            implementation(libs.hilt.android)
+            implementation(project(":oneSafe6_KMP:local-room"))
+            implementation(project(":oneSafe6_KMP:repository"))
         }
     }
 
     compilerOptions {
         freeCompilerArgs.add("-opt-in=kotlin.time.ExperimentalTime")
     }
-}
-
-dependencies {
-    add("kspAndroid", libs.dagger.hilt.android.compiler)
 }
 
 kotlin.sourceSets.all {

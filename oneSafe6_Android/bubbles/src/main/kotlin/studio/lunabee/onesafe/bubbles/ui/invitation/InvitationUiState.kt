@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Lunabee Studio
+ * Copyright (c) 2026 Lunabee Studio
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -12,18 +12,20 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * Created by Lunabee Studio / Date - 7/13/2023 - for the oneSafe6 SDK.
- * Last modified 13/07/2023 13:48
  */
 
 package studio.lunabee.onesafe.bubbles.ui.invitation
 
-sealed interface InvitationUiState {
-    data class Data(
-        val contactName: String,
-        val invitationString: String,
-    ) : InvitationUiState
+import androidx.compose.runtime.Stable
+import studio.lunabee.compose.presenter.PresenterUiState
+import studio.lunabee.onesafe.commonui.dialog.DialogState
 
-    object Exit : InvitationUiState
-}
+@Stable
+data class InvitationUiState(
+    val contactName: String?,
+    val invitationLink: String?,
+    val dialogState: DialogState?,
+    val navigateBack: () -> Unit,
+    val shareInvitation: () -> Unit,
+    val finish: (hasClickedShare: Boolean) -> Unit,
+) : PresenterUiState

@@ -44,5 +44,9 @@ data class OSStorageError(
         DATABASE_CORRUPTED("The database is corrupted"),
         NO_SALT_FOUND("No salt found for the provided safe id"),
         SAFE_ID_ALREADY_LOADED("A SafeId is already loaded"),
+        ;
+
+        override fun get(message: String?, cause: Throwable?): OSStorageError =
+            OSStorageError(this, message ?: this.message, cause)
     }
 }

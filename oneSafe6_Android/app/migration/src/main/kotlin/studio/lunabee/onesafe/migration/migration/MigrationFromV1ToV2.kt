@@ -19,14 +19,15 @@
 
 package studio.lunabee.onesafe.migration.migration
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.migration.LBMigration
 import studio.lunabee.onesafe.migration.MigrationSafeData0
 import javax.inject.Inject
 
-class MigrationFromV1ToV2 @Inject constructor() :
-    AppMigration0(1, 2) {
-        override suspend fun migrate(migrationSafeData: MigrationSafeData0): LBResult<Unit> {
-            // Deprecated migration due to datastore to room migration
-            return LBResult.Success(Unit)
-        }
+class MigrationFromV1ToV2 @Inject constructor() : LBMigration<MigrationSafeData0> {
+    override val startVersion: Int = 1
+    override val endVersion: Int = 2
+
+    override suspend fun migrate(input: MigrationSafeData0) {
+        // Deprecated migration due to datastore to room migration
     }
+}

@@ -19,15 +19,14 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.yield
 import studio.lunabee.bubbles.domain.repository.BubblesSafeRepository
-import studio.lunabee.doubleratchet.model.createRandomUUID
+import studio.lunabee.core.model.LBResult
+import studio.lunabee.logger.LBLogger
 import studio.lunabee.messaging.domain.model.DecryptIncomingMessageData
 import studio.lunabee.messaging.domain.model.EnqueuedMessage
 import studio.lunabee.messaging.domain.repository.EnqueuedMessageRepository
@@ -35,6 +34,7 @@ import studio.lunabee.messaging.domain.repository.MessagingCryptoRepository
 import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.domain.model.crypto.DecryptEntry
 import studio.lunabee.onesafe.error.BubblesCryptoError
+import kotlin.uuid.Uuid
 
 private val log = LBLogger.get<ProcessMessageQueueUseCase>()
 
@@ -96,6 +96,7 @@ class ProcessMessageQueueUseCase @Inject constructor(
                     return
                 }
             }
+
             is LBResult.Success -> {
                 val plainMessage = (result.successData as? DecryptIncomingMessageData.NewMessage)?.osPlainMessage
                 val channel = getChannel(enqueuedMessage)
@@ -104,13 +105,14 @@ class ProcessMessageQueueUseCase @Inject constructor(
                         plainMessage = plainMessage,
                         contactId = result.successData.contactId,
                         channel = channel,
-                        id = createRandomUUID(),
+                        id = Uuid.random(),
                         safeItemId = null,
                     )
                     when (saveResult) {
                         is LBResult.Failure -> saveResult.throwable?.let {
                             log.e(it.message.orEmpty(), it)
                         }
+
                         is LBResult.Success -> {
                             // no-op
                         }

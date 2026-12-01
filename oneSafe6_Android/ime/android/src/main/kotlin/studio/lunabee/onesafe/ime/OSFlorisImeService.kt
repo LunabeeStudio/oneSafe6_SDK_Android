@@ -65,7 +65,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.lunabee.lbcore.model.LBResult
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
+import studio.lunabee.core.model.LBResult
 import dagger.hilt.android.AndroidEntryPoint
 import dev.patrickgold.florisboard.FlorisImeService
 import dev.patrickgold.florisboard.editorInstance
@@ -225,10 +227,13 @@ class OSFlorisImeService : FlorisImeService() {
                 OSKImeState.Hidden -> {
                     // no-op
                 }
+
                 // hide oSK UI and let ime handle back
                 OSKImeState.Screen -> isOneSafeUiVisibleFlow.value = false
+
                 // hide keyboard and let ime handle back
                 OSKImeState.Keyboard -> hideKeyboard()
+
                 // hide keyboard and consume event
                 OSKImeState.ScreenWithKeyboard -> {
                     hideKeyboard()
@@ -370,10 +375,12 @@ class OSFlorisImeService : FlorisImeService() {
                                 coroutineScope.launch {
                                     when {
                                         !isDatabaseAccessible -> HelpActivity.launch(this@OSFlorisImeService)
+
                                         isSafeReady -> {
                                             setAppVisitUseCase.setHasDoneTutorialLockOsk()
                                             lockUseCase(false)
                                         }
+
                                         else -> showOneSafeUi()
                                     }
                                 }
@@ -487,6 +494,8 @@ class OSFlorisImeService : FlorisImeService() {
                 override val onBackPressedDispatcher: OnBackPressedDispatcher =
                     OnBackPressedDispatcher(null)
             }),
+            // NavHost requires a NavigationEventDispatcherOwner, which only an activity provides, so the IME creates a root one
+            LocalNavigationEventDispatcherOwner provides rememberNavigationEventDispatcherOwner(parent = null),
             // TextField checks if the window as the focus in order to show the edition caret. Override real focus information to force it
             LocalWindowInfo.provides(object : WindowInfo {
                 override val isWindowFocused: Boolean

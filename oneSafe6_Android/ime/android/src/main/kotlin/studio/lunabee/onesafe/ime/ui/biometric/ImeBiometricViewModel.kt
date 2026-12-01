@@ -21,7 +21,7 @@ package studio.lunabee.onesafe.ime.ui.biometric
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import studio.lunabee.onesafe.domain.usecase.authentication.GetBiometricCipherUseCase
@@ -29,7 +29,6 @@ import studio.lunabee.onesafe.domain.usecase.authentication.LoginUseCase
 import studio.lunabee.onesafe.error.OSAppError
 import studio.lunabee.onesafe.error.OSImeError
 import studio.lunabee.onesafe.ime.repository.ImeBiometricResultRepository
-import studio.lunabee.onesafe.jvm.get
 import javax.crypto.Cipher
 import javax.inject.Inject
 
@@ -50,6 +49,7 @@ class ImeBiometricViewModel @Inject constructor(
                     val error = result.throwable ?: OSImeError.Code.IME_BIOMETRIC_LOGIN_ERROR.get()
                     imeBiometricResultRepository.setError(error)
                 }
+
                 is LBResult.Success -> {
                     // no-op, observe safeReadyUseCase
                 }

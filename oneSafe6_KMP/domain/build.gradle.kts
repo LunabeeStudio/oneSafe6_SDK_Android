@@ -16,6 +16,7 @@
 
 plugins {
     `kmp-library-jvm-convention`
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.lbDokka)
 }
 
@@ -23,13 +24,34 @@ group = "studio.lunabee.onesafe"
 description = "oneSafe6 KMP domain layer"
 
 kotlin {
-    jvm()
-    iosSimulatorArm64()
-    iosArm64()
-
     sourceSets {
         commonMain.dependencies {
+            implementation(project.dependencies.platform(libs.lunabee.bom))
+
+            implementation(libs.kotlinx.datetime)
+            api(libs.kotlinx.io.core)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.lbcore)
+            implementation(libs.lblogger)
+
+            implementation(projects.oneSafe6KMP.common)
             implementation(projects.oneSafe6KMP.error)
+        }
+        jvmMain.dependencies {
+            implementation(libs.doubleratchet)
+            implementation(libs.javax.inject)
+            implementation(libs.lbextensions)
+            api(libs.paging.common)
+
+            implementation(projects.oneSafe6KMP.frameworkPasswordStrength)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
+        jvmTest.dependencies {
+            implementation(libs.mockk)
+
+            implementation(project(":common-test"))
         }
     }
 }

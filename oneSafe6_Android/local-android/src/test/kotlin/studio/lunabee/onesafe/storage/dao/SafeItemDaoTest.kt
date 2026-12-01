@@ -33,7 +33,7 @@ import studio.lunabee.onesafe.test.CommonTestUtils
 import studio.lunabee.onesafe.test.OSTestConfig
 import studio.lunabee.onesafe.test.firstSafeId
 import studio.lunabee.onesafe.test.testUUIDs
-import java.time.Instant
+import kotlin.time.Instant
 import javax.inject.Inject
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -71,7 +71,7 @@ class SafeItemDaoTest {
 
         safeItemDao.insert(listOf(grandParent, parent, child, secondChild, grandChild))
 
-        val now = Instant.now(OSTestConfig.clock)
+        val now = OSTestConfig.kotlinClock.now()
         safeItemDao.setDeletedAndRemoveFromFavorite(parent.id, now, firstSafeId)
 
         val expectedGrandParent = grandParent.copy()
@@ -101,7 +101,7 @@ class SafeItemDaoTest {
 
         safeItemDao.insert(listOf(siblingRoot, parent, child))
 
-        val now = Instant.now(OSTestConfig.clock)
+        val now = OSTestConfig.kotlinClock.now()
         safeItemDao.setDeletedAndRemoveFromFavorite(null, now, firstSafeId)
 
         val actual = safeItemDao.getAllSafeItems(firstSafeId).filter { it.deletedAt == null }
@@ -128,7 +128,7 @@ class SafeItemDaoTest {
 
     @Test
     fun updateParentIdToNonDeletedAncestor_orphan_test(): TestResult = runTest {
-        val orphan = CommonTestUtils.roomSafeItem(id = testUUIDs[6], deletedAt = Instant.ofEpochMilli(0))
+        val orphan = CommonTestUtils.roomSafeItem(id = testUUIDs[6], deletedAt = Instant.fromEpochMilliseconds(0))
         safeItemDao.insert(orphan)
         val rowsUpdate = safeItemDao.updateParentIdToFirstNonDeletedAncestor(orphan.id)
         val actual = safeItemDao.findById(orphan.id)!!
@@ -142,7 +142,7 @@ class SafeItemDaoTest {
         val child = CommonTestUtils.roomSafeItem(
             id = testUUIDs[1],
             parentId = parent.id,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
         safeItemDao.insert(listOf(parent, child))
         val rowsUpdate = safeItemDao.updateParentIdToFirstNonDeletedAncestor(child.id)
@@ -153,11 +153,11 @@ class SafeItemDaoTest {
 
     @Test
     fun updateParentIdToNonDeletedAncestor_deleted_parent_test(): TestResult = runTest {
-        val parent = CommonTestUtils.roomSafeItem(id = testUUIDs[0], deletedAt = Instant.ofEpochMilli(0))
+        val parent = CommonTestUtils.roomSafeItem(id = testUUIDs[0], deletedAt = Instant.fromEpochMilliseconds(0))
         val child = CommonTestUtils.roomSafeItem(
             id = testUUIDs[1],
             parentId = parent.id,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
         safeItemDao.insert(listOf(parent, child))
         val rowsUpdate = safeItemDao.updateParentIdToFirstNonDeletedAncestor(child.id)
@@ -168,16 +168,16 @@ class SafeItemDaoTest {
 
     @Test
     fun updateParentIdToNonDeletedAncestor_deleted_parent_deleted_grandparent_test(): TestResult = runTest {
-        val grandParent = CommonTestUtils.roomSafeItem(id = testUUIDs[9], deletedAt = Instant.ofEpochMilli(0))
+        val grandParent = CommonTestUtils.roomSafeItem(id = testUUIDs[9], deletedAt = Instant.fromEpochMilliseconds(0))
         val parent = CommonTestUtils.roomSafeItem(
             id = testUUIDs[0],
             parentId = grandParent.id,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
         val child = CommonTestUtils.roomSafeItem(
             id = testUUIDs[1],
             parentId = parent.id,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
         safeItemDao.insert(listOf(grandParent, parent, child))
         val rowsUpdate = safeItemDao.updateParentIdToFirstNonDeletedAncestor(child.id)
@@ -192,12 +192,12 @@ class SafeItemDaoTest {
         val parent = CommonTestUtils.roomSafeItem(
             id = testUUIDs[0],
             parentId = grandParent.id,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
         val child = CommonTestUtils.roomSafeItem(
             id = testUUIDs[1],
             parentId = parent.id,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
         safeItemDao.insert(listOf(grandParent, parent, child))
         val rowsUpdate = safeItemDao.updateParentIdToFirstNonDeletedAncestor(child.id)
@@ -208,24 +208,24 @@ class SafeItemDaoTest {
 
     @Test
     fun findByIdWithDeletedAncestors_test(): TestResult = runTest {
-        val parent = CommonTestUtils.roomSafeItem(id = testUUIDs[0], deletedAt = Instant.ofEpochMilli(0))
+        val parent = CommonTestUtils.roomSafeItem(id = testUUIDs[0], deletedAt = Instant.fromEpochMilliseconds(0))
         val child = CommonTestUtils.roomSafeItem(
             id = testUUIDs[1],
             parentId = parent.id,
             deletedParentId = parent.id,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
         val secondChild = CommonTestUtils.roomSafeItem(
             id = testUUIDs[3],
             deletedParentId = parent.id,
             parentId = parent.id,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
         val grandChild = CommonTestUtils.roomSafeItem(
             id = testUUIDs[2],
             parentId = child.id,
             deletedParentId = child.id,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
 
         safeItemDao.insert(listOf(parent, child, secondChild, grandChild))
@@ -269,13 +269,13 @@ class SafeItemDaoTest {
     fun findDeletedByIdWithDeletedDescendants_test(): TestResult = runTest {
         val parent = CommonTestUtils.roomSafeItem(
             id = testUUIDs[0],
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
         val child = CommonTestUtils.roomSafeItem(
             id = testUUIDs[1],
             parentId = parent.id,
             deletedParentId = parent.id,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
 
         safeItemDao.insert(listOf(parent, child))
@@ -291,7 +291,7 @@ class SafeItemDaoTest {
         val parent = CommonTestUtils.roomSafeItem()
         val child = CommonTestUtils.roomSafeItem(
             parentId = parent.id,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
 
         safeItemDao.insert(listOf(parent, child))
@@ -306,11 +306,11 @@ class SafeItemDaoTest {
         val parent = CommonTestUtils.roomSafeItem()
         val itemA = CommonTestUtils.roomSafeItem(
             parentId = parent.id,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
         val itemB = CommonTestUtils.roomSafeItem(
             parentId = itemA.id,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
             deletedParentId = itemA.id,
         )
 
@@ -328,18 +328,18 @@ class SafeItemDaoTest {
     @Test
     fun unsetDeletedAtAndDeletedParentIdForItemAndDescendants_root_test(): TestResult = runTest {
         val itemA = CommonTestUtils.roomSafeItem(
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
         val itemB = CommonTestUtils.roomSafeItem(
             parentId = itemA.id,
             deletedParentId = itemA.id,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
         val nonDeletedItem = CommonTestUtils.roomSafeItem()
         val itemC = CommonTestUtils.roomSafeItem(
             parentId = nonDeletedItem.id,
             deletedParentId = null,
-            deletedAt = Instant.ofEpochMilli(0),
+            deletedAt = Instant.fromEpochMilliseconds(0),
         )
 
         safeItemDao.insert(listOf(itemA, itemB, nonDeletedItem, itemC))

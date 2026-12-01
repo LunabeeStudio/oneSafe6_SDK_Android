@@ -22,7 +22,7 @@ package studio.lunabee.onesafe.ime.viewmodel
 import androidx.lifecycle.AbstractSavedStateViewModelFactory
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import com.lunabee.lbloading.LoadingManager
+import studio.lunabee.loading.LoadingManager
 import studio.lunabee.bubbles.domain.repository.ContactRepository
 import studio.lunabee.bubbles.domain.usecase.ContactLocalDecryptUseCase
 import studio.lunabee.bubbles.domain.usecase.GetContactUseCase
@@ -46,8 +46,8 @@ import studio.lunabee.onesafe.domain.usecase.settings.SetAppVisitUseCase
 import studio.lunabee.onesafe.messaging.usecase.CreateBubblesMessageArchiveUseCase
 import studio.lunabee.onesafe.messaging.usecase.DeleteBubblesArchiveUseCase
 import studio.lunabee.onesafe.messaging.writemessage.viewmodel.WriteMessageViewModel
-import java.time.Clock
 import javax.inject.Inject
+import kotlin.time.Clock
 
 class WriteMessageViewModelFactory @Inject constructor(
     private val getEncContactInfoUseCase: GetContactUseCase,

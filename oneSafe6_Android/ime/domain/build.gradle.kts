@@ -27,7 +27,6 @@ dependencies {
     implementation(libs.lbcore)
     implementation(libs.lblogger)
 
-    implementation(projects.commonJvm)
-    api(projects.domainJvm)
+    api(projects.oneSafe6KMP.domain)
     implementation(projects.oneSafe6KMP.error)
 }

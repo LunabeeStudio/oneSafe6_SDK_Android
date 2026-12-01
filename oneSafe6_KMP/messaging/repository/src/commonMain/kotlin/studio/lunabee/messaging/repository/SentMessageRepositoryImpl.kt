@@ -19,7 +19,8 @@
 
 package studio.lunabee.messaging.repository
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
+
 import studio.lunabee.messaging.domain.model.SentMessage
 import studio.lunabee.messaging.domain.repository.SentMessageRepository
 import studio.lunabee.messaging.repository.datasource.SentMessageLocalDatasource
@@ -32,12 +33,12 @@ class SentMessageRepositoryImpl @Inject constructor(
         datasource.saveSentMessage(sentMessage)
     }
 
-    override suspend fun deleteSentMessage(id: DoubleRatchetUUID) {
+    override suspend fun deleteSentMessage(id: Uuid) {
         datasource.deleteSentMessage(id)
     }
 
-    override suspend fun getSentMessage(id: DoubleRatchetUUID): SentMessage? = datasource.getSentMessage(id)
+    override suspend fun getSentMessage(id: Uuid): SentMessage? = datasource.getSentMessage(id)
 
-    override suspend fun getOldestSentMessage(safeId: DoubleRatchetUUID): SentMessage? = datasource
+    override suspend fun getOldestSentMessage(safeId: Uuid): SentMessage? = datasource
         .getOldestSentMessage(safeId)
 }

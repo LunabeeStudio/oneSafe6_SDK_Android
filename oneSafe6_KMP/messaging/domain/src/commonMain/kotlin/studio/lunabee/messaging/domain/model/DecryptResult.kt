@@ -20,41 +20,41 @@
 package studio.lunabee.messaging.domain.model
 
 import studio.lunabee.doubleratchet.model.DRMessageKey
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.error.BubblesDoubleRatchetError
 import studio.lunabee.onesafe.error.OSError
+import kotlin.uuid.Uuid
 
 sealed interface DecryptResult {
-    val contactId: DoubleRatchetUUID
+    val contactId: Uuid
     val error: Error?
 
     data class NewMessage(
-        override val contactId: DoubleRatchetUUID,
+        override val contactId: Uuid,
         val messageKey: DRMessageKey,
     ) : DecryptResult {
         override val error: Error? = null
     }
 
     data class ResetMessage(
-        override val contactId: DoubleRatchetUUID,
+        override val contactId: Uuid,
     ) : DecryptResult {
         override val error: Error? = null
     }
 
     data class OwnMessage(
-        override val contactId: DoubleRatchetUUID,
+        override val contactId: Uuid,
     ) : DecryptResult {
         override val error: Error = Error.OWN_MESSAGE
     }
 
     data class AlreadyDecrypted(
-        override val contactId: DoubleRatchetUUID,
+        override val contactId: Uuid,
     ) : DecryptResult {
         override val error: Error = Error.ALREADY_DECRYPTED
     }
 
     data class OutdatedMessage(
-        override val contactId: DoubleRatchetUUID,
+        override val contactId: Uuid,
     ) : DecryptResult {
         override val error: Error = Error.OUTDATED_CONVERSATION
     }
@@ -64,12 +64,16 @@ sealed interface DecryptResult {
             decryptIncomingMessageData: DecryptIncomingMessageData,
         ): DecryptResult = when (decryptIncomingMessageData) {
             is DecryptIncomingMessageData.AlreadyDecryptedMessage -> AlreadyDecrypted(decryptIncomingMessageData.contactId)
+
             is DecryptIncomingMessageData.DecryptOwnMessage -> OwnMessage(decryptIncomingMessageData.contactId)
+
             is DecryptIncomingMessageData.OutdatedConversationMessage -> OutdatedMessage(decryptIncomingMessageData.contactId)
+
             is DecryptIncomingMessageData.NewMessage -> NewMessage(
                 contactId = decryptIncomingMessageData.contactId,
                 messageKey = decryptIncomingMessageData.messageKey,
             )
+
             is DecryptIncomingMessageData.ResetMessage -> ResetMessage(
                 contactId = decryptIncomingMessageData.contactId,
             )

@@ -20,7 +20,7 @@
 package studio.lunabee.onesafe.cryptography.android
 
 import androidx.core.util.AtomicFile
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import studio.lunabee.onesafe.cryptography.android.utils.SelfDestroyCipherInputStream
 import studio.lunabee.onesafe.error.OSCryptoError
 import java.io.ByteArrayOutputStream

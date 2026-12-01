@@ -22,16 +22,16 @@ package studio.lunabee.bubbles.domain.usecase
 import kotlinx.coroutines.flow.Flow
 import studio.lunabee.bubbles.domain.model.contact.Contact
 import studio.lunabee.bubbles.domain.repository.ContactRepository
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.di.Inject
+import kotlin.uuid.Uuid
 
 class GetContactUseCase @Inject constructor(
     private val contactRepository: ContactRepository,
 ) {
-    suspend operator fun invoke(id: DoubleRatchetUUID): Contact? = contactRepository.getContact(id)
+    suspend operator fun invoke(id: Uuid): Contact? = contactRepository.getContact(id)
 
-    suspend operator fun invoke(id: DoubleRatchetUUID, safeId: DoubleRatchetUUID): Contact? = contactRepository
+    suspend operator fun invoke(id: Uuid, safeId: Uuid): Contact? = contactRepository
         .getContactInSafe(id, safeId)
 
-    fun flow(id: DoubleRatchetUUID): Flow<Contact?> = contactRepository.getContactFlow(id)
+    fun flow(id: Uuid): Flow<Contact?> = contactRepository.getContactFlow(id)
 }

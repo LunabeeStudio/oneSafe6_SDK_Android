@@ -24,12 +24,12 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.dataStore
 import androidx.datastore.dataStoreFile
 import androidx.test.platform.app.InstrumentationRegistry
-import com.google.protobuf.kotlin.toByteStringUtf8
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
+import okio.toByteString
 import org.junit.Before
 import org.junit.Rule
 import studio.lunabee.onesafe.cryptography.android.EncryptedDataStoreEngine
@@ -79,7 +79,7 @@ class RenameLegacyDatastoreTest {
         val testKey = "test"
         val testValue = "test_value"
         context.legacyDatastore.updateData { data ->
-            data.toBuilder().putData(testKey, testValue.toByteStringUtf8()).build()
+            data.copy(data_ = data.data_ + (testKey to testValue.encodeToByteArray().toByteString()))
         }
         assertTrue(context.dataStoreFile(legacyFilename).exists())
 
@@ -94,8 +94,9 @@ class RenameLegacyDatastoreTest {
             testValue,
             context.newDatastore.data
                 .first()
-                .dataMap[testKey]!!
-                .toStringUtf8(),
+                .data_[testKey]!!
+                .toByteArray()
+                .decodeToString(),
         )
         assertEquals(
             testValue2,

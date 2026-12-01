@@ -36,6 +36,7 @@
 -dontwarn org.slf4j.impl.StaticLoggerBinder
 
 # About librairies
+-dontwarn com.mikepenz.aboutlibraries.ui.compose.m3.AndroidLibrariesKt
 -dontwarn com.mikepenz.aboutlibraries.ui.compose.m3.LibraryColors
 -dontwarn com.mikepenz.aboutlibraries.ui.compose.m3.LibraryDefaults
 -dontwarn com.mikepenz.aboutlibraries.ui.compose.m3.LibraryPadding

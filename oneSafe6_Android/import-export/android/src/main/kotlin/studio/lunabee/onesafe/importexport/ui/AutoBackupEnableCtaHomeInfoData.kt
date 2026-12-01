@@ -38,19 +38,19 @@ import studio.lunabee.onesafe.ui.UiConstants
 import studio.lunabee.onesafe.ui.res.OSDimens
 import studio.lunabee.onesafe.ui.theme.OSPreviewBackgroundTheme
 import studio.lunabee.onesafe.utils.OsDefaultPreview
-import java.time.Instant
+import kotlin.time.Instant
 
 class AutoBackupEnableCtaHomeInfoData(
     visibleSince: Instant,
     private val onDismiss: () -> Unit,
 ) : HomeInfoData(
-        type = HomeInfoType.Standard,
-        key = KeyAutoBackupEnableCtaCard,
-        contentType = ContentTypeAutoBackupEnableCtaCard,
-        visibleSince = visibleSince,
-    ) {
+    type = HomeInfoType.Standard,
+    key = KeyAutoBackupEnableCtaCard,
+    contentType = ContentTypeAutoBackupEnableCtaCard,
+    visibleSince = visibleSince,
+) {
     @Composable
-    context(HomeInfoDataNavScope)
+    context(homeInfoDataNavScope: HomeInfoDataNavScope)
     override fun Composable(modifier: Modifier) {
         OSMessageCard(
             title = LbcTextSpec.StringResource(OSString.home_autoBackupCard_title),
@@ -66,7 +66,7 @@ class AutoBackupEnableCtaHomeInfoData(
             action = {
                 OSTextButton(
                     text = LbcTextSpec.StringResource(OSString.home_autoBackupCard_button),
-                    onClick = navigateFromHomeInfoDataToBackupSettings,
+                    onClick = homeInfoDataNavScope.navigateFromHomeInfoDataToBackupSettings,
                     modifier = Modifier.padding(bottom = OSDimens.SystemSpacing.Small),
                 )
             },
@@ -83,7 +83,7 @@ private fun AutoBackupEnableCtaCardPreview() {
             override val navigateFromHomeInfoDataToBubblesOnBoarding: () -> Unit = {}
         }) {
             AutoBackupEnableCtaHomeInfoData(
-                visibleSince = Instant.EPOCH,
+                visibleSince = Instant.fromEpochMilliseconds(0),
                 onDismiss = {},
             ).Composable(Modifier)
         }

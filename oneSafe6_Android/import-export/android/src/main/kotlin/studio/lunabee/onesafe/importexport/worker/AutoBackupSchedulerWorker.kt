@@ -30,8 +30,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.await
-import com.lunabee.lblogger.LBLogger
-import com.lunabee.lblogger.e
+import studio.lunabee.logger.LBLogger
+import studio.lunabee.logger.e
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.collect
@@ -44,8 +44,7 @@ import studio.lunabee.onesafe.importexport.repository.AutoBackupSettingsReposito
 import studio.lunabee.onesafe.importexport.settings.AutoBackupFrequency
 import studio.lunabee.onesafe.importexport.usecase.GetDurationBeforeBackupOutdatedUseCase
 import studio.lunabee.onesafe.importexport.usecase.SynchronizeCloudBackupsUseCase
-import studio.lunabee.onesafe.jvm.toByteArray
-import java.time.Clock
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.toJavaDuration
 
@@ -113,7 +112,7 @@ class AutoBackupSchedulerWorker @AssistedInject constructor(
             if (islastBackupOutdated) {
                 val data = Data
                     .Builder()
-                    .putByteArray(AutoBackupChainWorker.AutoBackupChainWorkerSafeIdData, safeId.id.toByteArray())
+                    .putByteArray(AutoBackupChainWorker.AutoBackupChainWorkerSafeIdData, safeId.toByteArray())
                     .build()
                 // Trigger asap if the backup is outdated
                 val workRequest = OneTimeWorkRequestBuilder<AutoBackupChainWorker>()
@@ -128,7 +127,7 @@ class AutoBackupSchedulerWorker @AssistedInject constructor(
                 // TODO <AutoBackup> does not work as expected, trigger manually if durationBeforeBackupOutdated == 0 or if no backup
                 //  at all yet
                 periodicBuilder
-                    .setNextScheduleTimeOverride(clock.millis() + durationBeforeBackupOutdated.inWholeMilliseconds)
+                    .setNextScheduleTimeOverride(clock.now().toEpochMilliseconds() + durationBeforeBackupOutdated.inWholeMilliseconds)
             }
 
             workManager
@@ -143,9 +142,9 @@ class AutoBackupSchedulerWorker @AssistedInject constructor(
     }
 
     companion object {
-        internal fun autoBackupChainWorkName(safeId: SafeId): String = "32183d09-7402-407f-b492-7be45f3a148c${safeId.id}"
+        internal fun autoBackupChainWorkName(safeId: SafeId): String = "32183d09-7402-407f-b492-7be45f3a148c$safeId"
 
-        private fun autoBackupInitialChainWorkName(safeId: SafeId): String = "3163c4a1-5157-43dd-ada9-611114e0ca41_${safeId.id}"
+        private fun autoBackupInitialChainWorkName(safeId: SafeId): String = "3163c4a1-5157-43dd-ada9-611114e0ca41_$safeId"
 
         internal const val SynchronizeCloudFirstData: String = "373ad937-98c8-4b42-9dea-43df44985d00"
         internal const val ExportWorkerSafeIdData = "bfa2d4da-ebfe-4231-87ee-29b012109f7b"

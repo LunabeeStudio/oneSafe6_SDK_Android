@@ -37,7 +37,7 @@ import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import co.touchlab.kermit.Logger
-import com.lunabee.lbextensions.content.getQuantityString
+import studio.lunabee.extension.content.getQuantityString
 import org.junit.Rule
 import studio.lunabee.compose.androidtest.LbcAndroidTestConstants
 import studio.lunabee.compose.androidtest.extension.waitUntilAtLeastOneExists
@@ -68,7 +68,7 @@ abstract class OSActivityTest<A : FragmentActivity> : OSHiltTest() {
     @get:Rule
     val printRule: LbcPrintRule = LbcPrintRule.internalStorage()
 
-    context(ComposeUiTest)
+    context(composeUiTest: ComposeUiTest)
     protected fun onFailure(e: Throwable) {
         val suffix = LbcAndroidTestConstants.FailureSuffix + "_${e.javaClass.simpleName}"
         printRule.printWholeScreen(suffix, true)
@@ -117,7 +117,10 @@ abstract class OSActivityTest<A : FragmentActivity> : OSHiltTest() {
     protected fun ComposeUiTest.login(password: String = testPassword) {
         val passwordFieldNode = hasTestTag(UiConstants.TestTag.Item.LoginPasswordTextField)
             .waitUntilExactlyOneExists()
-        keyboardHelper.waitForKeyboardVisibility(visible = true, printRule = printRule)
+        // Do not wait for the keyboard to become visible before typing. The emulator IME can show and be dismissed again
+        // within a few hundred ms, so that wait is a race we cannot win, and `performTextInput` goes through the compose
+        // text input session anyway — it does not need the soft keyboard. Only the wait below matters: it makes sure the
+        // keyboard is gone before the assertions that follow, and it converges because we just asked it to close.
         passwordFieldNode
             .performTextInput(password)
         Espresso.closeSoftKeyboard()

@@ -31,7 +31,6 @@ kotlin {
         commonMain.dependencies {
             implementation(project.dependencies.platform(libs.lunabee.bom))
 
-            implementation(libs.doubleratchet)
             implementation(libs.lbcore)
             implementation(libs.lblogger)
         }

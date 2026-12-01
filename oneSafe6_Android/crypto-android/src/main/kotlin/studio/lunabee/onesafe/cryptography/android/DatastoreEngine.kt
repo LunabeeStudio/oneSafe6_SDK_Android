@@ -25,7 +25,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import studio.lunabee.onesafe.error.OSCryptoError
-import studio.lunabee.onesafe.jvm.get
 
 abstract class DatastoreEngine(
     protected val dataStore: DataStore<ProtoData>,
@@ -41,13 +40,13 @@ abstract class DatastoreEngine(
     @CallSuper
     @Throws(OSCryptoError::class)
     open suspend fun insertValue(key: String, value: ByteArray, override: Boolean = true) {
-        if (!override && dataStore.data.map { it.dataMap[key] }.firstOrNull() != null) {
+        if (!override && dataStore.data.map { it.data_[key] }.firstOrNull() != null) {
             throw OSCryptoError.Code.DATASTORE_ENTRY_KEY_ALREADY_EXIST.get()
         }
     }
 
     suspend fun removeValue(key: String) {
-        dataStore.updateData { it.toBuilder().removeData(key).build() }
+        dataStore.updateData { data -> data.copy(data_ = data.data_ - key) }
     }
 
     /**
@@ -62,6 +61,6 @@ abstract class DatastoreEngine(
      * Clear the whole datastore
      */
     open suspend fun clearDataStore() {
-        dataStore.updateData { it.toBuilder().clearData().build() }
+        dataStore.updateData { ProtoData() }
     }
 }

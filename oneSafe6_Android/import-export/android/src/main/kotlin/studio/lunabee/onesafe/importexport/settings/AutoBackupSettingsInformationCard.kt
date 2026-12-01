@@ -39,10 +39,10 @@ import studio.lunabee.onesafe.organism.card.OSCustomCard
 import studio.lunabee.onesafe.ui.res.OSDimens
 import studio.lunabee.onesafe.ui.theme.OSPreviewBackgroundTheme
 import studio.lunabee.onesafe.utils.OsDefaultPreview
-import java.io.File
-import java.time.Instant
 import java.util.Locale
-import java.util.UUID
+import kotlin.uuid.Uuid
+import kotlinx.io.files.Path
+import kotlin.time.Clock
 
 @Composable
 fun AutoBackupSettingsInformationCard(
@@ -103,13 +103,13 @@ fun AutoBackupSettingsInformationCardPreview() {
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             AutoBackupSettingsInformationCard(
                 LatestBackups(
-                    LocalBackup(date = Instant.now(), file = File(""), safeId = SafeId(UUID.randomUUID())),
-                    CloudBackup(remoteId = "", name = "", date = Instant.now(), safeId = SafeId(UUID.randomUUID())),
+                    LocalBackup(date = Clock.System.now(), file = Path(""), safeId = SafeId(Uuid.random())),
+                    CloudBackup(remoteId = "", name = "", date = Clock.System.now(), safeId = SafeId(Uuid.random())),
                 ),
             )
             AutoBackupSettingsInformationCard(
                 LatestBackups(
-                    LocalBackup(date = Instant.now(), file = File(""), safeId = SafeId(UUID.randomUUID())),
+                    LocalBackup(date = Clock.System.now(), file = Path(""), safeId = SafeId(Uuid.random())),
                     null,
                 ),
             )

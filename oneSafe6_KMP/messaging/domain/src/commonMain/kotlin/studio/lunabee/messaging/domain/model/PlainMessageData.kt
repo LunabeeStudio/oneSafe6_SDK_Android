@@ -19,12 +19,12 @@
 
 package studio.lunabee.messaging.domain.model
 
-import com.lunabee.lbcore.model.LBResult
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import studio.lunabee.core.model.LBResult
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 sealed class PlainMessageData(
-    val id: DoubleRatchetUUID,
+    val id: Uuid,
     val sentAt: LBResult<Instant>,
     val direction: MessageDirection,
     val channel: LBResult<String>?,
@@ -34,61 +34,61 @@ sealed class PlainMessageData(
         get() = listOf(sentAt, channel).any { it is LBResult.Failure }
 
     class Default(
-        id: DoubleRatchetUUID,
+        id: Uuid,
         sentAt: LBResult<Instant>,
         val content: LBResult<String>,
         direction: MessageDirection,
         channel: LBResult<String>?,
         isRead: Boolean,
     ) : PlainMessageData(
-            id = id,
-            sentAt = sentAt,
-            direction = direction,
-            channel = channel,
-            isRead = isRead,
-        ) {
+        id = id,
+        sentAt = sentAt,
+        direction = direction,
+        channel = channel,
+        isRead = isRead,
+    ) {
         override val hasCorruptedData: Boolean
             get() = super.hasCorruptedData || content is LBResult.Failure
     }
 
     class AcceptedInvitation(
-        id: DoubleRatchetUUID,
+        id: Uuid,
         sentAt: LBResult<Instant>,
         channel: LBResult<String>?,
         isRead: Boolean,
     ) : PlainMessageData(
-            id = id,
-            sentAt = sentAt,
-            direction = MessageDirection.RECEIVED,
-            channel = channel,
-            isRead = isRead,
-        )
+        id = id,
+        sentAt = sentAt,
+        direction = MessageDirection.RECEIVED,
+        channel = channel,
+        isRead = isRead,
+    )
 
     class ResetConversation(
-        id: DoubleRatchetUUID,
+        id: Uuid,
         sentAt: LBResult<Instant>,
         channel: LBResult<String>?,
         isRead: Boolean,
     ) : PlainMessageData(
-            id = id,
-            sentAt = sentAt,
-            direction = MessageDirection.RECEIVED,
-            channel = channel,
-            isRead = isRead,
-        )
+        id = id,
+        sentAt = sentAt,
+        direction = MessageDirection.RECEIVED,
+        channel = channel,
+        isRead = isRead,
+    )
 
     class SafeItem(
-        id: DoubleRatchetUUID,
+        id: Uuid,
         sentAt: LBResult<Instant>,
         channel: LBResult<String>?,
         direction: MessageDirection,
         isRead: Boolean,
-        val itemId: DoubleRatchetUUID?,
+        val itemId: Uuid?,
     ) : PlainMessageData(
-            id = id,
-            sentAt = sentAt,
-            direction = direction,
-            channel = channel,
-            isRead = isRead,
-        )
+        id = id,
+        sentAt = sentAt,
+        direction = direction,
+        channel = channel,
+        isRead = isRead,
+    )
 }

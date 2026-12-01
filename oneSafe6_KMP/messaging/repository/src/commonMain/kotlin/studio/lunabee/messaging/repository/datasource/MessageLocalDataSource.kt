@@ -20,30 +20,30 @@
 package studio.lunabee.messaging.repository.datasource
 
 import kotlinx.coroutines.flow.Flow
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.model.MessageOrder
 import studio.lunabee.messaging.domain.model.SafeMessage
+import kotlin.uuid.Uuid
 
 interface MessageLocalDataSource {
     suspend fun save(message: SafeMessage, order: Float)
 
-    suspend fun getAllByContact(contactId: DoubleRatchetUUID): List<SafeMessage>
+    suspend fun getAllByContact(contactId: Uuid): List<SafeMessage>
 
-    suspend fun getLastMessage(contactId: DoubleRatchetUUID): Flow<SafeMessage?>
+    suspend fun getLastMessage(contactId: Uuid): Flow<SafeMessage?>
 
-    suspend fun getLastByContact(contactId: DoubleRatchetUUID, exceptIds: List<DoubleRatchetUUID>): MessageOrder?
+    suspend fun getLastByContact(contactId: Uuid, exceptIds: List<Uuid>): MessageOrder?
 
-    suspend fun getFirstByContact(contactId: DoubleRatchetUUID, exceptIds: List<DoubleRatchetUUID>): MessageOrder?
+    suspend fun getFirstByContact(contactId: Uuid, exceptIds: List<Uuid>): MessageOrder?
 
-    suspend fun countByContact(contactId: DoubleRatchetUUID, exceptIds: List<DoubleRatchetUUID>): Int
+    suspend fun countByContact(contactId: Uuid, exceptIds: List<Uuid>): Int
 
-    suspend fun getAtByContact(position: Int, contactId: DoubleRatchetUUID, exceptIds: List<DoubleRatchetUUID>): MessageOrder?
+    suspend fun getAtByContact(position: Int, contactId: Uuid, exceptIds: List<Uuid>): MessageOrder?
 
-    suspend fun getByContactByOrder(contactId: DoubleRatchetUUID, order: Float): SafeMessage
+    suspend fun getByContactByOrder(contactId: Uuid, order: Float): SafeMessage
 
-    suspend fun deleteAllMessages(contactId: DoubleRatchetUUID)
+    suspend fun deleteAllMessages(contactId: Uuid)
 
-    suspend fun deleteMessage(messageId: DoubleRatchetUUID)
+    suspend fun deleteMessage(messageId: Uuid)
 
-    suspend fun markMessagesAsRead(contactId: DoubleRatchetUUID)
+    suspend fun markMessagesAsRead(contactId: Uuid)
 }

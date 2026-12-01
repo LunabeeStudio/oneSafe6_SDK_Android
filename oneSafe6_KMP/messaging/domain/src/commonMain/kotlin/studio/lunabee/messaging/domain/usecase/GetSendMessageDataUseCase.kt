@@ -19,19 +19,19 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.doubleratchet.DoubleRatchetEngine
 import studio.lunabee.doubleratchet.model.DoubleRatchetError
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.doubleratchet.model.SendMessageData
 import studio.lunabee.messaging.domain.extension.asBubblesError
 import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.error.OSError
+import kotlin.uuid.Uuid
 
 class GetSendMessageDataUseCase @Inject constructor(
     private val doubleRatchetEngine: DoubleRatchetEngine,
 ) {
-    suspend operator fun invoke(contactId: DoubleRatchetUUID): LBResult<SendMessageData> = OSError.runCatching {
+    suspend operator fun invoke(contactId: Uuid): LBResult<SendMessageData> = OSError.runCatching {
         try {
             doubleRatchetEngine.getSendData(contactId)
         } catch (e: DoubleRatchetError) {

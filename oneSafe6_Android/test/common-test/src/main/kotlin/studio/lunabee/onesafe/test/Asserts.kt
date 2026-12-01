@@ -19,8 +19,8 @@
 
 package studio.lunabee.onesafe.test
 
-import com.lunabee.lbcore.model.LBFlowResult
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBFlowResult
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.onesafe.error.OSError
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract

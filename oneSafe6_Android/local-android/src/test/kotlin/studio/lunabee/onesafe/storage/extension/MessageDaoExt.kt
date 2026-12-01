@@ -23,11 +23,11 @@ import studio.lunabee.messaging.domain.model.MessageDirection
 import studio.lunabee.onesafe.storage.dao.MessageDao
 import studio.lunabee.onesafe.storage.model.RoomMessage
 import studio.lunabee.onesafe.test.testUUIDs
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 suspend fun MessageDao.insert(
-    id: UUID,
-    contactId: UUID = testUUIDs[0],
+    id: Uuid,
+    contactId: Uuid = testUUIDs[0],
     encSentAt: ByteArray = byteArrayOf(),
     encContent: ByteArray = byteArrayOf(),
     direction: MessageDirection = MessageDirection.SENT,

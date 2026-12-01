@@ -19,7 +19,7 @@
 
 package studio.lunabee.onesafe.bubbles.ui.extension
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import studio.lunabee.onesafe.commonui.ErrorNameProvider
 import studio.lunabee.onesafe.commonui.OSNameProvider
 

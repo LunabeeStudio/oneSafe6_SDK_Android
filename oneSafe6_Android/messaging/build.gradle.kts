@@ -57,6 +57,7 @@ dependencies {
     implementation(platform(libs.lunabee.bom))
 
     ksp(libs.dagger.hilt.compiler)
+    ksp(libs.lbcpresenter.hilt.ksp)
 
     implementation(libs.compose.material3)
     implementation(libs.compose.ui)
@@ -68,6 +69,7 @@ dependencies {
     implementation(libs.kotlinx.datetime)
     implementation(libs.lbccore)
     implementation(libs.lbcore)
+    implementation(libs.lbcpresenter.hilt)
     implementation(libs.lbloading.hilt)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.paging.compose)
@@ -76,18 +78,16 @@ dependencies {
     implementation(projects.app.commonUi)
     implementation(projects.app.coreUi)
     implementation(projects.app.settings)
-    implementation(projects.commonJvm)
-    implementation(projects.domainJvm)
-    implementation(projects.importExportDomain)
     implementation(projects.oneSafe6KMP.bubblesDomain)
+    implementation(projects.oneSafe6KMP.common)
+    implementation(projects.oneSafe6KMP.domain)
     implementation(projects.oneSafe6KMP.error)
+    implementation(projects.oneSafe6KMP.importExportDomain)
     implementation(projects.oneSafe6KMP.messagingDomain)
 
     debugImplementation(libs.compose.ui.tooling)
 
-    androidTestImplementation(project(":crypto-android"))
     kspAndroidTest(libs.dagger.hilt.compiler)
     androidTestImplementation(projects.commonTestAndroid)
     androidTestImplementation(projects.dependencyInjection.testComponent)
-    androidTestImplementation(projects.oneSafe6KMP.shared)
 }

@@ -21,17 +21,18 @@ package studio.lunabee.onesafe.bubbles.ui.barcode
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import studio.lunabee.compose.presenter.hilt.PresentScreen
 import studio.lunabee.onesafe.commonui.OSDestination
 
 object ScanBarcodeDestination : OSDestination {
     override val route: String = "scan_barcode"
 }
 
-context(ScanBarcodeNavScope)
+context(scanBarcodeNavScope: ScanBarcodeNavScope)
 fun NavGraphBuilder.scanBarcodeScreen() {
     composable(
         route = ScanBarcodeDestination.route,
     ) {
-        ScanBarcodeRoute()
+        PresentScreen<ScanBarcodeNavScope, ScanBarcodePresenter>(scanBarcodeNavScope)
     }
 }

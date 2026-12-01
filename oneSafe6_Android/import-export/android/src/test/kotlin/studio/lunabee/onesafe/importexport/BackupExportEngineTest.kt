@@ -21,6 +21,7 @@ package studio.lunabee.onesafe.importexport
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import studio.lunabee.onesafe.files.asPath
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -83,7 +84,7 @@ class BackupExportEngineTest : OSHiltUnitTest() {
         )
         val exportedArchiveResult = exportEngine
             .createExportArchiveContent(
-                dataHolderFolder = File(context.cacheDir, "exportEngineTest"),
+                dataHolderFolder = File(context.cacheDir, "exportEngineTest").asPath(),
                 data = data,
                 archiveKind = OSArchiveKind.Backup,
                 safeId = firstSafeId,
@@ -106,7 +107,7 @@ class BackupExportEngineTest : OSHiltUnitTest() {
         )
         val exportedArchiveResult = exportEngine
             .createExportArchiveContent(
-                dataHolderFolder = File(context.cacheDir, "exportEngineTest"),
+                dataHolderFolder = File(context.cacheDir, "exportEngineTest").asPath(),
                 data = data,
                 archiveKind = OSArchiveKind.Backup,
                 safeId = firstSafeId,

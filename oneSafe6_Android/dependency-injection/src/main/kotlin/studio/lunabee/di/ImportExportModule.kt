@@ -21,13 +21,11 @@ package studio.lunabee.di
 
 import dagger.Binds
 import dagger.Module
-import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import studio.lunabee.importexport.datasource.CloudBackupEngine
 import studio.lunabee.importexport.repository.DefaultBackupRepository
 import studio.lunabee.onesafe.domain.qualifier.BackupType
-import studio.lunabee.onesafe.domain.qualifier.DateFormatterType
 import studio.lunabee.onesafe.importexport.BackupExportEngineImpl
 import studio.lunabee.onesafe.importexport.GoogleDriveEngine
 import studio.lunabee.onesafe.importexport.ImportCacheDataSource
@@ -38,7 +36,6 @@ import studio.lunabee.onesafe.importexport.engine.BackupExportEngine
 import studio.lunabee.onesafe.importexport.engine.ImportEngine
 import studio.lunabee.onesafe.importexport.engine.ShareExportEngine
 import studio.lunabee.onesafe.importexport.repository.CloudBackupRepository
-import java.time.format.DateTimeFormatter
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -65,12 +62,4 @@ interface ImportExportModule {
 
     @Binds
     fun bindGoogleDriveBackupRepository(googleDriveBackupRepository: DefaultBackupRepository): CloudBackupRepository
-}
-
-@Module
-@InstallIn(SingletonComponent::class)
-class ImportDateFormatterModule {
-    @Provides
-    @DateFormatterType(type = DateFormatterType.Type.IsoInstant)
-    fun provideArchiveDateFormatter(): DateTimeFormatter = DateTimeFormatter.ISO_INSTANT
 }

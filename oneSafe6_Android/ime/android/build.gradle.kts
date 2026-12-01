@@ -37,7 +37,6 @@ android {
     }
 
     defaultConfig {
-        testInstrumentationRunner = "studio.lunabee.onesafe.test.HiltTestRunner"
         missingDimensionStrategy("crypto", AndroidConfig.CryptoBackendFlavorDefault)
 
         val imeProcessName = ":ime"
@@ -62,6 +61,12 @@ android {
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 dependencies {
@@ -71,6 +76,7 @@ dependencies {
     implementation(platform(libs.lunabee.bom))
 
     ksp(libs.dagger.hilt.compiler)
+    ksp(libs.lbcpresenter.hilt.ksp)
 
     implementation(libs.activity.ktx)
     implementation(libs.biometric)
@@ -85,6 +91,7 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
     implementation(libs.lbccore)
     implementation(libs.lbcore)
+    implementation(libs.lbcpresenter.hilt)
     implementation(libs.lbextensions)
     implementation(libs.lbloading.hilt)
     implementation(libs.lblogger)
@@ -104,14 +111,11 @@ dependencies {
     implementation(projects.app.commonUi)
     implementation(projects.app.coreUi)
     implementation(projects.app.settings)
-    implementation(projects.commonJvm)
-    implementation(projects.domainJvm)
+    implementation(projects.oneSafe6KMP.domain)
     implementation(projects.oneSafe6KMP.error)
     implementation(projects.oneSafe6KMP.messagingDomain)
 
     debugImplementation(libs.compose.ui.tooling)
 
-    androidTestImplementation(libs.compose.ui.test.junit4)
-    androidTestImplementation(libs.mockk.android)
-    androidTestImplementation(projects.commonTestAndroid)
+    testImplementation(projects.commonTestRobolectric)
 }

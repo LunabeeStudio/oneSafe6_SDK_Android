@@ -26,5 +26,9 @@ data class OSImeError(
 ) : OSError(message, cause, code) {
     enum class Code(override val message: String) : ErrorCode<Code, OSImeError> {
         IME_BIOMETRIC_LOGIN_ERROR("Error during biometric login with oneSafe K"),
+        ;
+
+        override fun get(message: String?, cause: Throwable?): OSImeError =
+            OSImeError(this, message ?: this.message, cause)
     }
 }

@@ -28,9 +28,9 @@ import androidx.work.Configuration
 import androidx.work.WorkManager
 import androidx.work.impl.utils.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
-import com.lunabee.lbcore.helper.LBLoadingVisibilityDelayDelegate
-import com.lunabee.lbloading.DelayedLoadingManager
-import com.lunabee.lbloading.LoadingManager
+import studio.lunabee.core.helper.LBLoadingVisibilityDelayDelegate
+import studio.lunabee.loading.DelayedLoadingManager
+import studio.lunabee.loading.LoadingManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -38,7 +38,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.io.files.Path
 import studio.lunabee.onesafe.SettingsDefaults
+import studio.lunabee.onesafe.files.asPath
 import studio.lunabee.onesafe.commonui.usecase.AndroidResizeIconUseCaseFactory
 import studio.lunabee.onesafe.domain.LoadFileCancelAllUseCase
 import studio.lunabee.onesafe.domain.manager.IsAppBlockedUseCase
@@ -57,9 +59,9 @@ import studio.lunabee.onesafe.domain.usecase.clipboard.ClipboardContainsSafeData
 import studio.lunabee.onesafe.domain.usecase.clipboard.ClipboardScheduleClearUseCase
 import studio.lunabee.onesafe.domain.usecase.settings.DefaultSafeSettingsProvider
 import studio.lunabee.onesafe.test.OSTestConfig
-import studio.lunabee.onesafe.test.OSTestConfig.clock
+import studio.lunabee.onesafe.test.OSTestConfig.kotlinClock
 import java.io.File
-import java.util.UUID
+import kotlin.uuid.Uuid
 import javax.inject.Singleton
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -95,21 +97,29 @@ object FrameworkTestModule {
 
     @Provides
     @ArchiveCacheDir(type = ArchiveCacheDir.Type.AutoBackup)
-    fun provideArchiveAutoBackupDirectory(@ApplicationContext context: Context): File = File(context.cacheDir, "keep_archiveAutoBackup")
+    fun provideArchiveAutoBackupDirectory(@ApplicationContext context: Context): Path =
+        File(context.cacheDir, "keep_archiveAutoBackup").asPath()
 
     @Provides
     @ArchiveCacheDir(type = ArchiveCacheDir.Type.Message)
-    fun provideArchiveMessageDirectory(@ApplicationContext context: Context): File = File(context.cacheDir, "keep_archivemessage")
+    fun provideArchiveMessageDirectory(@ApplicationContext context: Context): Path =
+        File(context.cacheDir, "keep_archivemessage").asPath()
 
     @Provides
     @ArchiveCacheDir(type = ArchiveCacheDir.Type.Export)
-    fun provideArchiveExportedDirectory(@ApplicationContext context: Context): File = File(context.cacheDir, "keep_archiveExported")
+    fun provideArchiveExportedDirectory(@ApplicationContext context: Context): Path =
+        File(context.cacheDir, "keep_archiveExported").asPath()
+
+    @Provides
+    @ArchiveCacheDir(type = ArchiveCacheDir.Type.Import)
+    fun provideArchiveExtractedDirectory(@ApplicationContext context: Context): Path =
+        File(context.cacheDir, "keep_archiveExtracted").asPath()
 
     @Provides
     fun provideLoadFileCancelAllUseCase(
         fileRepository: FileRepository,
     ): LoadFileCancelAllUseCase = object : LoadFileCancelAllUseCase {
-        override suspend operator fun invoke(itemId: UUID) {
+        override suspend operator fun invoke(itemId: Uuid) {
             fileRepository.deleteItemDir(itemId)
         }
 
@@ -194,9 +204,9 @@ object FrameworkTestModule {
                 itemOrdering = SettingsDefaults.ItemOrderingDefault,
                 itemLayout = SettingsDefaults.ItemLayoutDefault,
                 enableAutoBackupCtaState = SettingsDefaults.EnableAutoBackupCtaState,
-                lastPasswordVerification = SettingsDefaults.lastPasswordVerificationDefault(clock),
-                independentSafeInfoCtaState = SettingsDefaults.independentSafeInfoCtaState(clock),
-                preventionWarningCtaState = SettingsDefaults.preventionWarningCtaState(clock),
+                lastPasswordVerification = SettingsDefaults.lastPasswordVerificationDefault(kotlinClock),
+                independentSafeInfoCtaState = SettingsDefaults.independentSafeInfoCtaState(kotlinClock),
+                preventionWarningCtaState = SettingsDefaults.preventionWarningCtaState(kotlinClock),
                 lastExportDate = null,
             )
     }

@@ -23,8 +23,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.core.util.AtomicFile
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.migration.LBMigration
+import studio.lunabee.logger.LBLogger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import studio.lunabee.onesafe.cryptography.android.AndroidCryptoDataMapper
 import studio.lunabee.onesafe.domain.model.safeitem.SafeItemFieldKind
@@ -49,10 +49,13 @@ class MigrationFromV9ToV10 @Inject constructor(
     private val cryptoDataMapper: AndroidCryptoDataMapper,
     @param:ApplicationContext private val context: Context,
     private val migrationCryptoV1UseCase: MigrationCryptoV1UseCase,
-) : AppMigration0(9, 10) {
-    override suspend fun migrate(migrationSafeData: MigrationSafeData0): LBResult<Unit> {
-        val safeId = migrationSafeData.id
-        val masterKey = migrationSafeData.masterKey
+) : LBMigration<MigrationSafeData0> {
+    override val startVersion: Int = 9
+    override val endVersion: Int = 10
+
+    override suspend fun migrate(input: MigrationSafeData0) {
+        val safeId = input.id
+        val masterKey = input.masterKey
         val fieldsByItemId = safeItemFieldRepository.getAllSafeItemFields(safeId).groupBy { it.itemId }
         fieldsByItemId.forEach { (itemId, fields) ->
             OSError.runCatching(logger) {
@@ -100,7 +103,6 @@ class MigrationFromV9ToV10 @Inject constructor(
                     }
             }
         }
-        return LBResult.Success(Unit)
     }
 }
 

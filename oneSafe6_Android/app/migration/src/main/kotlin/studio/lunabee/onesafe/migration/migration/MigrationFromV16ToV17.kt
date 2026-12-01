@@ -21,8 +21,7 @@ package studio.lunabee.onesafe.migration.migration
 
 import android.content.Context
 import androidx.datastore.dataStoreFile
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import studio.lunabee.onesafe.error.OSError
 import studio.lunabee.onesafe.migration.MigrationSafeData15
@@ -36,8 +35,10 @@ private val logger = LBLogger.get<MigrationFromV15ToV16>()
 class MigrationFromV16ToV17 @Inject constructor(
     @param:ApplicationContext private val context: Context,
 ) : AppMigration15(16, 17) {
-    override suspend fun migrate(migrationSafeData: MigrationSafeData15): LBResult<Unit> = OSError.runCatching(logger) {
-        context.dataStoreFile(LegacyDatastoreFileName).delete()
+    override suspend fun migrate(migrationSafeData: MigrationSafeData15) {
+        OSError.runCatching(logger) {
+            context.dataStoreFile(LegacyDatastoreFileName).delete()
+        }.getOrThrow()
     }
 }
 

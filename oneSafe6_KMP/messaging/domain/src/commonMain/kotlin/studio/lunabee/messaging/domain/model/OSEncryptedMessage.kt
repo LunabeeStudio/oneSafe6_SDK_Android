@@ -19,11 +19,11 @@
 
 package studio.lunabee.messaging.domain.model
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.doubleratchet.model.MessageHeader
+import kotlin.uuid.Uuid
 
 data class OSEncryptedMessage(
     val body: ByteArray,
     val messageHeader: MessageHeader,
-    val recipientId: DoubleRatchetUUID,
+    val recipientId: Uuid,
 )

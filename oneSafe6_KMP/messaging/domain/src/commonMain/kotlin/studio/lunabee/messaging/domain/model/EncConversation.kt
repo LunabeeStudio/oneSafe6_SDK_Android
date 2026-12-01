@@ -19,10 +19,10 @@
 
 package studio.lunabee.messaging.domain.model
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
 
 class EncConversation(
-    val id: DoubleRatchetUUID,
+    val id: Uuid,
     val encPersonalPublicKey: ByteArray, // DRPublicKey
     val encPersonalPrivateKey: ByteArray, // DRPrivateKey
     val encMessageNumber: ByteArray, // Int

@@ -20,8 +20,8 @@
 package studio.lunabee.onesafe.error
 
 import co.touchlab.kermit.Logger
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.e
+import studio.lunabee.core.model.LBResult
+import studio.lunabee.logger.e
 
 sealed class OSError(
     message: String,
@@ -32,6 +32,7 @@ sealed class OSError(
     interface ErrorCode<Code : Enum<Code>, out Err : OSError> {
         val message: String
         val name: String
+        fun get(message: String? = this.message, cause: Throwable? = null): Err
     }
 
     companion object {

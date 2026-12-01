@@ -19,14 +19,15 @@
 
 package studio.lunabee.onesafe.migration.migration
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.migration.LBMigration
 import studio.lunabee.onesafe.migration.MigrationSafeData0
 import javax.inject.Inject
 
-class MigrationFromV12ToV13 @Inject constructor() :
-    AppMigration0(12, 13) {
-        override suspend fun migrate(migrationSafeData: MigrationSafeData0): LBResult<Unit> {
-            // Deprecated migration due to datastore to room migration (see MigrationToMultiSafeHelper::legacyMigrationFromV12ToV13)
-            return LBResult.Success(Unit)
-        }
+class MigrationFromV12ToV13 @Inject constructor() : LBMigration<MigrationSafeData0> {
+    override val startVersion: Int = 12
+    override val endVersion: Int = 13
+
+    override suspend fun migrate(input: MigrationSafeData0) {
+        // Deprecated migration due to datastore to room migration (see MigrationToMultiSafeHelper::legacyMigrationFromV12ToV13)
     }
+}

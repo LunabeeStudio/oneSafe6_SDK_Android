@@ -21,30 +21,41 @@ import org.gradle.accessors.dm.LibrariesForLibs
 
 plugins {
     id("com.android.library")
-    id("kotlin-android")
 }
+
+apply(plugin = "compose-unit-test-opt-in")
 
 version = AndroidConfig.OnesafeSdkVersion
 group = ProjectConfig.GroupId
 
 android {
-    compileSdk = AndroidConfig.CompileSdk
+    compileSdk { oneSafeVersion() }
+
+    testBuildType = properties["studio.lunabee.testBuildType"] as String
 
     defaultConfig {
         minSdk = AndroidConfig.MinLibSdk
-        @Suppress("DEPRECATION") // https://stackoverflow.com/questions/76084080/apply-targetsdk-in-android-instrumentation-test
-        targetSdk = AndroidConfig.TargetSdk
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+
+    testOptions.targetSdk = AndroidConfig.TargetSdk
+    testOptions.setupManagedDevices()
 
     compileOptions {
         sourceCompatibility = ProjectConfig.JdkVersion
         targetCompatibility = ProjectConfig.JdkVersion
     }
+
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
 }
 
 kotlin {
-    compilerOptions.freeCompilerArgs.add("-Xcontext-receivers")
+    compilerOptions.freeCompilerArgs.add("-Xcontext-parameters")
+    compilerOptions.freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")
 }
 
 // FIXME workaround https://github.com/gradle/gradle/issues/15383#issuecomment-779893192
@@ -53,11 +64,11 @@ val libs: LibrariesForLibs = the<LibrariesForLibs>()
 dependencies {
     implementation(libs.javax.inject)
 
-    testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.logback.classic)
     testImplementation(project(":common-test"))
 
-    androidTestImplementation(libs.kotlin.test)
+    androidTestImplementation(libs.kotlin.test.junit)
     androidTestImplementation(libs.junit4)
     androidTestImplementation(libs.androidx.test.core.ktx)
     androidTestImplementation(libs.androidx.test.runner)

@@ -53,7 +53,7 @@ import studio.lunabee.onesafe.ui.UiConstants
 import studio.lunabee.onesafe.ui.res.OSDimens
 import studio.lunabee.onesafe.ui.theme.OSPreviewBackgroundTheme
 import studio.lunabee.onesafe.utils.OsDefaultPreview
-import java.time.Instant
+import kotlin.time.Instant
 
 class AutoBackupErrorHomeInfoData(
     private val errorLabel: LbcTextSpec,
@@ -61,14 +61,14 @@ class AutoBackupErrorHomeInfoData(
     visibleSince: Instant,
     private val onDismiss: () -> Unit,
 ) : HomeInfoData(
-        type = HomeInfoType.Error,
-        key = KeyAutoBackupErrorCard,
-        contentType = ContentTypeAutoBackupErrorCard,
-        visibleSince = visibleSince,
-    ) {
+    type = HomeInfoType.Error,
+    key = KeyAutoBackupErrorCard,
+    contentType = ContentTypeAutoBackupErrorCard,
+    visibleSince = visibleSince,
+) {
     @OptIn(ExperimentalLayoutApi::class)
     @Composable
-    context(HomeInfoDataNavScope)
+    context(homeInfoDataNavScope: HomeInfoDataNavScope)
     override fun Composable(modifier: Modifier) {
         val uriHandler = LocalUriHandler.current
         val clipboard: Clipboard = LocalClipboard.current
@@ -129,7 +129,7 @@ private fun AutoBackupErrorCardPreview() {
             AutoBackupErrorHomeInfoData(
                 errorLabel = loremIpsumSpec(1),
                 errorFull = loremIpsumSpec(100),
-                visibleSince = Instant.EPOCH,
+                visibleSince = Instant.fromEpochMilliseconds(0),
             ) {}.Composable(Modifier)
         }
     }

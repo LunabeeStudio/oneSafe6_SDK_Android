@@ -31,8 +31,10 @@ import studio.lunabee.onesafe.domain.model.camera.CameraSystem
 import studio.lunabee.onesafe.domain.model.safe.SafeId
 import studio.lunabee.onesafe.domain.model.safeitem.ItemLayout
 import java.nio.ByteBuffer
-import java.util.UUID
 import kotlin.random.Random
+import kotlin.time.Instant
+import kotlin.time.toKotlinInstant
+import kotlin.uuid.Uuid
 
 object OSTestConfig {
 
@@ -45,6 +47,11 @@ object OSTestConfig {
     val cameraSystem: CameraSystem
         get() = config.cameraSystem
     val clock: MutableClock = MutableClock.epochUTC()
+
+    /** kotlin.time.Clock view of [clock], used by code that has migrated off java.time. */
+    val kotlinClock: kotlin.time.Clock = object : kotlin.time.Clock {
+        override fun now(): Instant = clock.instant().toKotlinInstant()
+    }
     val extraSafeIds: List<SafeId>
         get() = config.extraSafeIds
 
@@ -71,7 +78,7 @@ object OSTestConfig {
         val extraSafeIds: List<
             @Serializable(with = SafeIdAsStringSerializer::class)
             SafeId,
-        > = List(random.nextInt(0, 3)) {
+            > = List(random.nextInt(0, 3)) {
             val randomBytes = random.nextBytes(16)
             val buffer = ByteBuffer.wrap(randomBytes)
             SafeId(buildUUID(randomBytes, buffer))
@@ -89,6 +96,6 @@ object SafeIdAsStringSerializer : KSerializer<SafeId> {
 
     override fun deserialize(decoder: Decoder): SafeId {
         val string = decoder.decodeString()
-        return SafeId(UUID.fromString(string))
+        return SafeId(Uuid.parse(string))
     }
 }

@@ -32,7 +32,7 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.core)
     testImplementation(libs.lint.api)
     testImplementation(libs.lint.tests)
-    testImplementation(projects.domainJvm)
+    testImplementation(projects.oneSafe6KMP.domain)
 }
 
 java {

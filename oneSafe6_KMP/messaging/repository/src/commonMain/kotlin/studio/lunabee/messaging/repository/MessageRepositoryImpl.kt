@@ -19,8 +19,9 @@
 
 package studio.lunabee.messaging.repository
 
+import kotlin.uuid.Uuid
+
 import kotlinx.coroutines.flow.Flow
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.model.SafeMessage
 import studio.lunabee.messaging.domain.repository.MessageRepository
 import studio.lunabee.messaging.repository.datasource.MessageLocalDataSource
@@ -31,27 +32,27 @@ class MessageRepositoryImpl @Inject constructor(
 ) : MessageRepository {
     override suspend fun save(message: SafeMessage, order: Float): Unit = datasource.save(message, order)
 
-    override suspend fun getAllByContact(contactId: DoubleRatchetUUID): List<SafeMessage> = datasource
+    override suspend fun getAllByContact(contactId: Uuid): List<SafeMessage> = datasource
         .getAllByContact(contactId)
 
-    override suspend fun getLastMessage(contactId: DoubleRatchetUUID): Flow<SafeMessage?> = datasource
+    override suspend fun getLastMessage(contactId: Uuid): Flow<SafeMessage?> = datasource
         .getLastMessage(contactId)
 
-    override suspend fun getByContactByOrder(contactId: DoubleRatchetUUID, order: Float): SafeMessage = datasource
+    override suspend fun getByContactByOrder(contactId: Uuid, order: Float): SafeMessage = datasource
         .getByContactByOrder(
             contactId,
             order,
         )
 
-    override suspend fun deleteAllMessages(contactId: DoubleRatchetUUID) {
+    override suspend fun deleteAllMessages(contactId: Uuid) {
         datasource.deleteAllMessages(contactId)
     }
 
-    override suspend fun deleteMessage(messageId: DoubleRatchetUUID) {
+    override suspend fun deleteMessage(messageId: Uuid) {
         datasource.deleteMessage(messageId)
     }
 
-    override suspend fun markMessagesAsRead(contactId: DoubleRatchetUUID) {
+    override suspend fun markMessagesAsRead(contactId: Uuid) {
         datasource.markMessagesAsRead(contactId)
     }
 }

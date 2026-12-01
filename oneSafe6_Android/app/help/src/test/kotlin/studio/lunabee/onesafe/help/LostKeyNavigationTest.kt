@@ -1,0 +1,23 @@
+package studio.lunabee.onesafe.help
+
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import org.junit.Rule
+import studio.lunabee.onesafe.help.cipherkeyprompt.CipherKeyPromptPage
+import studio.lunabee.onesafe.test.InitialTestState
+import javax.inject.Inject
+import kotlin.test.Test
+
+@HiltAndroidTest
+class LostKeyNavigationTest @Inject constructor() : OSHelpActivityTest() {
+
+    @get:Rule override val hiltRule: HiltAndroidRule = HiltAndroidRule(this)
+    override val initialTestState: InitialTestState = InitialTestState.Home()
+
+    @Test
+    fun navigate_to_lostKey_test() {
+        invoke {
+            CipherKeyPromptPage(this).awaitReady().openLostKey().back()
+        }
+    }
+}

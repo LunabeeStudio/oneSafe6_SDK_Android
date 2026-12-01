@@ -19,7 +19,7 @@
 
 package studio.lunabee.onesafe.error
 
-import com.lunabee.lbcore.model.LBFlowResult
+import studio.lunabee.core.model.LBFlowResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 

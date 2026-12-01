@@ -25,9 +25,9 @@ import studio.lunabee.bubbles.domain.model.contactkey.ContactLocalKey
 import studio.lunabee.bubbles.domain.model.contactkey.ContactSharedKey
 import studio.lunabee.bubbles.domain.repository.ContactRepository
 import studio.lunabee.bubbles.repository.datasource.ContactLocalDataSource
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.di.Inject
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 class ContactRepositoryImpl @Inject constructor(
     private val localDataSource: ContactLocalDataSource,
@@ -35,59 +35,59 @@ class ContactRepositoryImpl @Inject constructor(
 
     override suspend fun save(contact: Contact, key: ContactLocalKey): Unit = localDataSource.saveContact(contact, key)
 
-    override fun getAllContactsFlow(safeId: DoubleRatchetUUID): Flow<List<Contact>> = localDataSource
+    override fun getAllContactsFlow(safeId: Uuid): Flow<List<Contact>> = localDataSource
         .getAllContactsFlow(safeId)
 
     override fun getRecentContactsFlow(
         maxNumber: Int,
-        safeId: DoubleRatchetUUID,
+        safeId: Uuid,
     ): Flow<List<Contact>> = localDataSource.getRecentContactsFlow(
         maxNumber,
         safeId,
     )
 
-    override fun getContactFlow(id: DoubleRatchetUUID): Flow<Contact?> = localDataSource.getContactFlow(id)
+    override fun getContactFlow(id: Uuid): Flow<Contact?> = localDataSource.getContactFlow(id)
 
-    override suspend fun getContact(id: DoubleRatchetUUID): Contact? = localDataSource.getContact(id)
+    override suspend fun getContact(id: Uuid): Contact? = localDataSource.getContact(id)
 
-    override suspend fun getContactInSafe(id: DoubleRatchetUUID, safeId: DoubleRatchetUUID): Contact? = localDataSource
+    override suspend fun getContactInSafe(id: Uuid, safeId: Uuid): Contact? = localDataSource
         .getContactInSafe(
             id,
             safeId,
         )
 
-    override suspend fun getSharedKey(id: DoubleRatchetUUID): ContactSharedKey? = localDataSource
+    override suspend fun getSharedKey(id: Uuid): ContactSharedKey? = localDataSource
         .getContactSharedKey(id)
 
-    override suspend fun addContactSharedKey(id: DoubleRatchetUUID, sharedKey: ContactSharedKey) {
+    override suspend fun addContactSharedKey(id: Uuid, sharedKey: ContactSharedKey) {
         localDataSource.addContactSharedKey(id, sharedKey)
     }
 
-    override suspend fun deleteContact(id: DoubleRatchetUUID) {
+    override suspend fun deleteContact(id: Uuid) {
         localDataSource.deleteContact(id)
     }
 
-    override suspend fun updateMessageSharingMode(id: DoubleRatchetUUID, encSharingMode: ByteArray, updateAt: Instant) {
+    override suspend fun updateMessageSharingMode(id: Uuid, encSharingMode: ByteArray, updateAt: Instant) {
         localDataSource.updateMessageSharingMode(id, encSharingMode, updateAt)
     }
 
-    override suspend fun updateUpdatedAt(id: DoubleRatchetUUID, updateAt: Instant) {
+    override suspend fun updateUpdatedAt(id: Uuid, updateAt: Instant) {
         localDataSource.updateUpdatedAt(id, updateAt)
     }
 
-    override suspend fun updateContact(id: DoubleRatchetUUID, encSharingMode: ByteArray, encName: ByteArray, updateAt: Instant) {
+    override suspend fun updateContact(id: Uuid, encSharingMode: ByteArray, encName: ByteArray, updateAt: Instant) {
         localDataSource.updateContact(id, encSharingMode, encName, updateAt)
     }
 
-    override suspend fun updateContactConsultedAt(id: DoubleRatchetUUID, consultedAt: Instant) {
+    override suspend fun updateContactConsultedAt(id: Uuid, consultedAt: Instant) {
         localDataSource.updateContactConsultedAt(id, consultedAt)
     }
 
-    override suspend fun getContactCount(safeId: DoubleRatchetUUID): Int = localDataSource.getContactCount(safeId)
+    override suspend fun getContactCount(safeId: Uuid): Int = localDataSource.getContactCount(safeId)
 
-    override fun getContactCountFlow(safeId: DoubleRatchetUUID): Flow<Int> = localDataSource.getContactCountFlow(safeId)
+    override fun getContactCountFlow(safeId: Uuid): Flow<Int> = localDataSource.getContactCountFlow(safeId)
 
-    override suspend fun updateContactResetConversationDate(id: DoubleRatchetUUID, encResetConversationDate: ByteArray) {
+    override suspend fun updateContactResetConversationDate(id: Uuid, encResetConversationDate: ByteArray) {
         localDataSource.updateContactResetConversationDate(id, encResetConversationDate)
     }
 }

@@ -43,13 +43,13 @@ import studio.lunabee.onesafe.domain.usecase.autolock.AutoLockBackgroundUseCase
 import studio.lunabee.onesafe.domain.usecase.autolock.AutoLockBackgroundUseCaseImpl
 import studio.lunabee.onesafe.domain.usecase.autolock.AutoLockInactivityGetRemainingTimeUseCase
 import studio.lunabee.onesafe.domain.usecase.autolock.AutoLockInactivityGetRemainingTimeUseCaseImpl
+import studio.lunabee.onesafe.files.asPath
 import studio.lunabee.onesafe.importexport.usecase.DeleteBackupsUseCaseImpl
 import studio.lunabee.onesafe.migration.LoginAndMigrateUseCase
 import studio.lunabee.onesafe.migration.utils.AndroidMultiSafeMigrationProvider
-import studio.lunabee.onesafe.storage.migration.RoomMigration12to13
+import studio.lunabee.onesafe.storage.android.migration.RoomMigration12to13
+import kotlinx.io.files.Path
 import java.io.File
-import java.time.Clock
-
 @Module
 @InstallIn(SingletonComponent::class)
 object DomainModule {
@@ -78,9 +78,6 @@ object DomainModule {
     fun providesDefaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
 
     @Provides
-    fun providesClock(): Clock = Clock.systemDefaultZone()
-
-    @Provides
     fun providesKotlinClock(): kotlin.time.Clock = kotlin.time.Clock.System
 
     @Provides
@@ -100,6 +97,12 @@ object DomainModule {
     fun providesInternalDirLogs(
         @InternalDir(InternalDir.Type.Cache) cacheDir: File,
     ): File = File(cacheDir, "logs")
+
+    @Provides
+    @InternalDir(InternalDir.Type.Logs)
+    fun providesInternalDirLogsPath(
+        @InternalDir(InternalDir.Type.Logs) logDir: File,
+    ): Path = logDir.asPath()
 }
 
 @Module

@@ -28,14 +28,17 @@ import org.junit.Test
 import studio.lunabee.onesafe.domain.usecase.authentication.IsSignUpUseCase
 import studio.lunabee.onesafe.error.OSCryptoError
 import studio.lunabee.onesafe.error.OSDomainError
+import studio.lunabee.onesafe.error.OSMigrationError
 import studio.lunabee.onesafe.test.InitialTestState
 import studio.lunabee.onesafe.test.OSHiltUnitTest
 import studio.lunabee.onesafe.test.assertFailure
 import studio.lunabee.onesafe.test.assertSuccess
+import studio.lunabee.onesafe.test.firstSafeId
 import javax.inject.Inject
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 @HiltAndroidTest
@@ -84,5 +87,35 @@ class LoginAndMigrateUseCaseTest : OSHiltUnitTest() {
         val error = assertFailure(loginUseCase("password".toCharArray())).throwable
         assertIs<OSCryptoError>(error)
         assertEquals(OSCryptoError.Code.MASTER_KEY_ALREADY_LOADED, error.code)
+    }
+
+    @Test
+    fun login_from_v14_with_placeholder_keys_test(): TestResult = runTest {
+        signup("password".toCharArray())
+        val safeId = firstSafeId
+        logout()
+        val placeholder = byteArrayOf(0)
+        val crypto = assertNotNull(safeRepository.getSafeCrypto(safeId))
+        safeRepository.updateSafeCrypto(crypto.copy(encIndexKey = placeholder, encItemEditionKey = placeholder))
+        safeRepository.setSafeVersion(safeId, 14)
+
+        assertSuccess(loginUseCase("password".toCharArray()))
+
+        assertEquals(MigrationConstant.LastVersion, safeRepository.getSafeVersion(safeId))
+        val migratedCrypto = assertNotNull(safeRepository.getSafeCrypto(safeId))
+        assertFalse { migratedCrypto.encIndexKey.contentEquals(placeholder) }
+        assertFalse { migratedCrypto.encItemEditionKey.contentEquals(placeholder) }
+    }
+
+    @Test
+    fun login_with_unknown_version_test(): TestResult = runTest {
+        signup("password".toCharArray())
+        val safeId = firstSafeId
+        logout()
+        safeRepository.setSafeVersion(safeId, -1)
+
+        assertFailure(loginUseCase("password".toCharArray()), OSMigrationError.Code.MISSING_MIGRATION)
+
+        assertEquals(-1, safeRepository.getSafeVersion(safeId))
     }
 }

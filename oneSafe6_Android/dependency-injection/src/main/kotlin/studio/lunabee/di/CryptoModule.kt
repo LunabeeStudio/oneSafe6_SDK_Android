@@ -62,7 +62,9 @@ import studio.lunabee.onesafe.cryptography.android.utils.ProtoDataSerializer
 import studio.lunabee.onesafe.domain.qualifier.CryptoDispatcher
 import studio.lunabee.onesafe.domain.repository.BiometricCipherRepository
 import studio.lunabee.onesafe.domain.repository.DatabaseKeyRepository
+import studio.lunabee.onesafe.domain.repository.BiometricCryptoRepository
 import studio.lunabee.onesafe.domain.repository.EditCryptoRepository
+import studio.lunabee.onesafe.domain.repository.FileCryptoRepository
 import studio.lunabee.onesafe.domain.repository.MainCryptoRepository
 import studio.lunabee.onesafe.domain.repository.MigrationCryptoRepository
 import studio.lunabee.onesafe.domain.repository.WorkerCryptoRepository
@@ -80,6 +82,16 @@ abstract class CryptoModule {
     internal abstract fun bindBubblesMainCryptoRepository(
         androidMainCryptoRepository: AndroidMainCryptoRepository,
     ): BubblesMainCryptoRepository
+
+    @Binds
+    internal abstract fun bindBiometricCryptoRepository(
+        androidMainCryptoRepository: AndroidMainCryptoRepository,
+    ): BiometricCryptoRepository
+
+    @Binds
+    internal abstract fun bindFileCryptoRepository(
+        androidMainCryptoRepository: AndroidMainCryptoRepository,
+    ): FileCryptoRepository
 
     @Binds
     internal abstract fun bindBiometricCipherRepository(biometricEngine: BiometricEngine): BiometricCipherRepository

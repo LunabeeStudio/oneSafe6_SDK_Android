@@ -22,7 +22,7 @@ package studio.lunabee.onesafe.migration.utils
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import studio.lunabee.onesafe.domain.common.CtaState
-import java.time.Instant
+import kotlin.time.Instant
 
 @Serializable
 internal class LegacyLocalCtaStateMap(
@@ -53,7 +53,7 @@ internal sealed interface LegacyLocalCtaState {
 
     fun toCtaState(): CtaState = when (this) {
         Hidden -> CtaState.Hidden
-        is DismissedAt -> CtaState.DismissedAt(Instant.ofEpochMilli(timestamp))
-        is VisibleSince -> CtaState.VisibleSince(Instant.ofEpochMilli(timestamp))
+        is DismissedAt -> CtaState.DismissedAt(Instant.fromEpochMilliseconds(timestamp))
+        is VisibleSince -> CtaState.VisibleSince(Instant.fromEpochMilliseconds(timestamp))
     }
 }

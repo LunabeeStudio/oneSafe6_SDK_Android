@@ -35,9 +35,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import studio.lunabee.onesafe.atom.OSRegularSpacer
 import studio.lunabee.onesafe.atom.text.OSText
 import studio.lunabee.onesafe.bubbles.ui.model.UIBubblesContactInfo
-import studio.lunabee.onesafe.commonui.EmojiNameProvider
+import studio.lunabee.onesafe.commonui.OSItemIllustrationHelper
 import studio.lunabee.onesafe.model.OSHapticEffect
-import studio.lunabee.onesafe.model.OSItemIllustration
 import studio.lunabee.onesafe.model.OSSafeItemStyle
 import studio.lunabee.onesafe.model.clickableWithHaptic
 import studio.lunabee.onesafe.ui.res.OSDimens
@@ -58,11 +57,10 @@ fun ContactListCell(
             .padding(horizontal = OSDimens.SystemSpacing.Regular),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (uiBubblesContactInfo.nameProvider is EmojiNameProvider) {
-            OSItemIllustration.Emoji(uiBubblesContactInfo.nameProvider.placeholderName, null)
-        } else {
-            OSItemIllustration.Text(uiBubblesContactInfo.nameProvider.placeholderName, null)
-        }.ImageComposable(contentDescription = uiBubblesContactInfo.nameProvider.name, style = OSSafeItemStyle.Small)
+        OSItemIllustrationHelper.get(uiBubblesContactInfo.nameProvider).ImageComposable(
+            contentDescription = uiBubblesContactInfo.nameProvider.name,
+            style = OSSafeItemStyle.Small,
+        )
         Spacer(modifier = Modifier.size(OSDimens.SystemSpacing.Regular))
         OSText(
             text = uiBubblesContactInfo.nameProvider.name,

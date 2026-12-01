@@ -19,7 +19,7 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
+import studio.lunabee.core.model.LBResult
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

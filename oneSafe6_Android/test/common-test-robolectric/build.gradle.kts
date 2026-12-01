@@ -19,13 +19,12 @@
 
 plugins {
     id("com.android.library")
-    id("kotlin-android")
 }
 
 android {
     namespace = "studio.lunabee.onesafe.test.robolectric"
 
-    compileSdk = AndroidConfig.CompileSdk
+    compileSdk { oneSafeVersion() }
 
     defaultConfig {
         minSdk = AndroidConfig.MinLibSdk
@@ -49,13 +48,18 @@ android {
 }
 
 kotlin {
-    compilerOptions.freeCompilerArgs.add("-Xcontext-receivers")
+    compilerOptions.freeCompilerArgs.add("-Xcontext-parameters")
 }
 
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
+    api(platform(libs.compose.bom))
+
+    api(libs.compose.ui.test)
     implementation(libs.conscrypt.openjdk.uber)
+    implementation(libs.emoji2.bundled)
+    implementation(libs.espresso.core)
     implementation(libs.hilt.android.testing)
     api(libs.robolectric)
 

@@ -60,9 +60,9 @@ dependencies {
     implementation(libs.lblogger)
     implementation(libs.play.services.auth.base) // required to get GoogleAuthUtil class
 
-    implementation(project(":import-export-repository"))
-    implementation(projects.commonJvm)
-    implementation(projects.domainJvm)
-    implementation(projects.importExportDomain)
+    implementation(projects.oneSafe6KMP.common)
+    implementation(projects.oneSafe6KMP.domain)
     implementation(projects.oneSafe6KMP.error)
+    implementation(projects.oneSafe6KMP.importExportDomain)
+    implementation(projects.oneSafe6KMP.importExportRepository)
 }

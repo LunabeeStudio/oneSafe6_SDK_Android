@@ -20,6 +20,12 @@ import org.koin.dsl.module
 import studio.lunabee.bubbles.repository.datasource.ContactKeyLocalDataSource
 import studio.lunabee.bubbles.repository.datasource.ContactLocalDataSource
 
+/**
+ * Bubbles datasources on iOS are the Swift Realm-backed implementations passed in from
+ * `AppDelegate.doInitKoin(...)`. The Kotlin Room-backed equivalents in `:local-room` are
+ * intentionally NOT bound here — switching to them would require a Realm -> Room data
+ * migration + a real SQLCipher driver (issue 02b) before any production Apple release.
+ */
 fun bubblesDatasourceModule(
     contactKeyLocalDataSource: ContactKeyLocalDataSource,
     contactLocalDataSource: ContactLocalDataSource,

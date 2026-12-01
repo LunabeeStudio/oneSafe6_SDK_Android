@@ -26,7 +26,7 @@ import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import studio.lunabee.onesafe.domain.common.FeatureFlags
@@ -73,18 +73,21 @@ class AutoBackupChainWorker @AssistedInject constructor(
                             logger.e(
                                 "${AutoBackupChainWorker::class.simpleName} run but ${AutoBackupMode::class.simpleName} is $backupMode",
                             )
-                            autoBackupWorkersHelper.cancel()
+                            autoBackupWorkersHelper.cancel(safeId)
                         }
+
                         AutoBackupMode.LocalOnly -> LocalBackupWorker.start(
                             workManager,
                             featureFlags.backupWorkerExpedited(),
                             safeId,
                         )
+
                         AutoBackupMode.CloudOnly -> CloudBackupWorker.start(
                             workManager,
                             featureFlags.backupWorkerExpedited(),
                             safeId,
                         )
+
                         AutoBackupMode.Synchronized -> {
                             val localWorkRequest = LocalBackupWorker
                                 .getWorkRequest(featureFlags.backupWorkerExpedited(), safeId)

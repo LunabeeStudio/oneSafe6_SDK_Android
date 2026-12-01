@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Lunabee Studio
+ * Copyright (c) 2026 Lunabee Studio
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -12,109 +12,155 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * Created by Lunabee Studio / Date - 4/7/2023 - for the oneSafe6 SDK.
- * Last modified 4/7/23, 12:24 AM
  */
 
-import java.net.URI
 import java.util.Locale
+
+enum class PublishType {
+    Android,
+    CryptoAndroid,
+    Java,
+    Kmp,
+}
 
 plugins {
     `maven-publish`
+    id("org.jetbrains.dokka")
+    id("org.jetbrains.dokka-javadoc")
 }
 
-val isAndroidLibrary = project.plugins.hasPlugin("android-library")
-val isCryptoModule = project.name == "crypto-android"
-
-if (!isAndroidLibrary) {
-    project.extensions.configure<JavaPluginExtension>("java") {
-        withJavadocJar()
-        withSourcesJar()
-    }
+private val publishType: PublishType = when {
+    project.name == "crypto-android" -> PublishType.CryptoAndroid
+    project.plugins.hasPlugin("org.jetbrains.kotlin.multiplatform") -> PublishType.Kmp
+    project.plugins.hasPlugin("android-library") -> PublishType.Android
+    project.plugins.hasPlugin("java-library") -> PublishType.Java
+    else -> error("Cannot determine the type of publication")
 }
 
-project.extensions.configure<PublishingExtension>("publishing") {
-    setupMavenRepository()
-    setupPublication()
-}
+private val mavenCentralUsername = project.properties["mavenCentralUsername"]?.toString()
+private val mavenCentralPassword = project.properties["mavenCentralPassword"]?.toString()
 
-tasks.named("publish${project.name.capitalized()}PublicationToMavenRepository") {
-    when {
-        isCryptoModule -> dependsOn(tasks.named("assembleJceRelease"))
-        isAndroidLibrary -> dependsOn(tasks.named("assembleRelease"))
-        else -> dependsOn(tasks.named("jar"))
-    }
-}
+private val stagingDir = layout.buildDirectory
+    .dir("staging-deploy")
+    .get()
+    .asFile
 
-/**
- * Set repository destination depending version suffix
- * Credentials should be stored in your root gradle.properties, in a non source controlled file.
- */
-fun PublishingExtension.setupMavenRepository() {
+publishing {
     repositories {
         maven {
-            authentication {
-                credentials.username = System.getenv(EnvConfig.EnvArtifactoryUser)
-                    ?: project.properties["artifactory_deployer_release_username"] as? String
-                credentials.password = System.getenv(EnvConfig.EnvArtifactoryApiKey)
-                    ?: project.properties["artifactory_deployer_release_api_key"] as? String
-            }
-            val repository = if (version.toString().endsWith("SNAPSHOT")) {
-                "sdk-onesafe-snapshot-local"
-            } else {
-                "sdk-onesafe-local"
-            }
-            url = URI.create("https://artifactory.lunabee.studio/artifactory/$repository/")
+            setUrl(stagingDir)
         }
     }
+
+    setupPublication()
 }
 
 /**
  * Entry point for setting publication detail.
  */
 fun PublishingExtension.setupPublication() {
-    publications { setPublication() }
-}
+    publications {
+        when (publishType) {
+            PublishType.Android,
+            PublishType.CryptoAndroid,
+            -> create<MavenPublication>(project.name) {
+                // version is set in project, so use after evaluate
+                afterEvaluate {
+                    setProjectDetails()
+                    if (publishType == PublishType.CryptoAndroid) {
+                        from(components["jceRelease"])
+                    } else {
+                        from(components["release"])
+                    }
+                    setPom()
+                }
+                val (dokkaJavadocJar, dokkaHtmlJar) = setupDokkaTasks()
+                artifact(dokkaJavadocJar)
+                artifact(dokkaHtmlJar)
+            }
 
-fun PublicationContainer.setPublication() {
-    this.create<MavenPublication>(project.name) {
-        setProjectDetails()
-        when {
-            isCryptoModule -> setAndroidArtifacts(project, AndroidConfig.CryptoBackendFlavorDefault)
-            isAndroidLibrary -> setAndroidArtifacts(project)
-            else -> setJavaArtifacts(project)
+            PublishType.Java -> create<MavenPublication>(project.name) {
+                // version is set in project, so use after evaluate
+                afterEvaluate {
+                    setProjectDetails()
+                    setPom()
+                }
+                val (dokkaJavadocJar, dokkaHtmlJar) = setupDokkaTasks()
+                from(components["java"])
+                artifact(dokkaJavadocJar)
+                artifact(dokkaHtmlJar)
+            }
+
+            PublishType.Kmp -> publications.withType<MavenPublication> {
+                //  https://github.com/Kotlin/dokka/issues/1753
+                val emptyDocsTask = tasks.register("${this.name}EmptyDocs", Jar::class.java) {
+                    archiveClassifier = "javadoc"
+                    archiveBaseName = "${project.name}-${this.name}"
+                }
+                artifact(emptyDocsTask)
+                afterEvaluate {
+                    setPom()
+                }
+            }
         }
-
-        setPom()
     }
 }
 
 /**
- * Set project details:
- * - groupId will be [ProjectConfig.GroupId]
- * - artifactId will take the name of the current project
- * - version will be set in each submodule gradle file
+ * Setup Maven publication from project details
  */
-fun MavenPublication.setProjectDetails() {
-    groupId = ProjectConfig.GroupId
-    artifactId = project.name
-    version = project.version.toString()
+private fun MavenPublication.setProjectDetails() {
+    this.groupId = project.group.toString()
+    this.artifactId = project.name
+    this.version = project.version.toString()
+    logger.log(LogLevel.INFO, "Set publication details: groupId=$groupId, artifactId=$artifactId, version=$version")
+}
+
+/**
+ * Setup Dokka manually to workaround https://github.com/Kotlin/dokka/issues/2956
+ */
+private fun setupDokkaTasks(): Pair<TaskProvider<Jar>, TaskProvider<Jar>> {
+    val dokkaJavadocJar by tasks.registering(Jar::class) {
+        description = "A Javadoc JAR containing Dokka Javadoc"
+        from(tasks.dokkaGeneratePublicationJavadoc.flatMap { it.outputDirectory })
+        archiveClassifier.set("javadoc")
+    }
+
+    val dokkaHtmlJar by tasks.registering(Jar::class) {
+        description = "A HTML Documentation JAR containing Dokka HTML"
+        from(tasks.dokkaGeneratePublicationHtml.flatMap { it.outputDirectory })
+        archiveClassifier.set("html-doc")
+    }
+
+    return dokkaJavadocJar to dokkaHtmlJar
 }
 
 /**
  * Set POM file details.
  */
-fun MavenPublication.setPom() {
+private fun MavenPublication.setPom() {
+    val repoUrl = "https://github.com/LunabeeStudio/LBAndroid"
     pom {
         name.set(project.name.capitalized())
         description.set(project.description)
         url.set(ProjectConfig.LibraryUrl)
 
+        organization {
+            name.set("Lunabee Studio")
+            url.set("https://www.lunabee.studio")
+        }
+
+        licenses {
+            license {
+                name.set("The Apache License, Version 2.0")
+                url.set("http://www.apache.org/licenses/LICENSE-2.0.txt")
+            }
+        }
+
         scm {
-            connection.set("git@github.com:LunabeeStudio/oneSafeRevival_Android.git")
-            developerConnection.set("git@github.com:LunabeeStudio/oneSafeRevival_Android.git")
-            url.set("https://github.com/LunabeeStudio/oneSafeRevival_Android")
+            connection.set(ProjectConfig.LibrarySsh)
+            developerConnection.set(ProjectConfig.LibrarySsh)
+            url.set(ProjectConfig.LibraryUrl)
         }
 
         developers {
@@ -124,34 +170,20 @@ fun MavenPublication.setPom() {
                 email.set("publisher@lunabee.com")
             }
         }
+    }
+}
 
-        withXml {
-            asNode().appendNode("dependencies").apply {
-                fun Dependency.write(scope: String) = appendNode("dependency").apply {
-                    appendNode("groupId", group)
-                    appendNode("artifactId", name)
-                    version?.let { appendNode("version", version) }
-                    appendNode("scope", scope)
-                }
-
-                configurations["api"].dependencies.forEach { dependency ->
-                    dependency.write("implementation")
-                }
-
-                configurations["implementation"].dependencies.forEach { dependency ->
-                    dependency.write("runtime")
-                }
-
-                if (isCryptoModule) {
-                    configurations["jceApi"]?.dependencies?.forEach { dependency ->
-                        dependency.write("implementation")
-                    }
-                    configurations["jceImplementation"]?.dependencies?.forEach { dependency ->
-                        dependency.write("runtime")
-                    }
-                }
-            }
+afterEvaluate {
+    if (publishType == PublishType.Android) {
+        tasks.withType<PublishToMavenRepository>().configureEach {
+            dependsOn(tasks.named("bundleReleaseAar"))
         }
+    }
+}
+
+tasks.register("PrintCoordinates") {
+    doLast {
+        println("${project.group}:${project.name}:${project.version}")
     }
 }
 

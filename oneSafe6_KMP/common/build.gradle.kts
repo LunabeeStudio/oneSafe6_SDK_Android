@@ -31,11 +31,26 @@ kotlin {
         commonMain.dependencies {
             implementation(project.dependencies.platform(libs.lunabee.bom))
 
+            implementation(libs.datastore.preferences.core)
+            api(libs.kotlinx.io.core)
             implementation(libs.lbcore)
+            implementation(libs.paging.common)
+
+            implementation(projects.oneSafe6KMP.error)
         }
 
         jvmMain.dependencies {
             api(libs.javax.inject)
+        }
+
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
+
+        jvmTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+
+            implementation(project(":common-test"))
         }
     }
 

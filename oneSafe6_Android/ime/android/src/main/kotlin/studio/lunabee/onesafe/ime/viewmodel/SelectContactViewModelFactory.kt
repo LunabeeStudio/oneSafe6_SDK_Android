@@ -25,16 +25,23 @@ import androidx.lifecycle.ViewModel
 import studio.lunabee.bubbles.domain.usecase.ContactLocalDecryptUseCase
 import studio.lunabee.bubbles.domain.usecase.GetAllContactsUseCase
 import studio.lunabee.messaging.domain.usecase.GetConversationStateUseCase
-import studio.lunabee.onesafe.ime.ui.contact.ImeContactViewModel
+import studio.lunabee.onesafe.ime.ui.contact.ImeContactPresenter
+import studio.lunabee.onesafe.ime.ui.contact.ImeContactReducerFactory
 import javax.inject.Inject
 
 class SelectContactViewModelFactory @Inject constructor(
     private val getEncryptedBubblesContactList: GetAllContactsUseCase,
     private val decryptForContactUseCase: ContactLocalDecryptUseCase,
     private val getConversationStateUseCase: GetConversationStateUseCase,
+    private val reducerFactory: ImeContactReducerFactory,
 ) : AbstractSavedStateViewModelFactory() {
     override fun <T : ViewModel> create(key: String, modelClass: Class<T>, handle: SavedStateHandle): T {
         @Suppress("UNCHECKED_CAST")
-        return ImeContactViewModel(getEncryptedBubblesContactList, decryptForContactUseCase, getConversationStateUseCase) as T
+        return ImeContactPresenter(
+            getEncryptedBubblesContactList,
+            decryptForContactUseCase,
+            getConversationStateUseCase,
+            reducerFactory,
+        ) as T
     }
 }

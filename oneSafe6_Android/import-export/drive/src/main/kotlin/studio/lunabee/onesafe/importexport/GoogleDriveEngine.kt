@@ -30,11 +30,11 @@ import com.google.api.client.json.gson.GsonFactory
 import com.google.api.services.drive.Drive
 import com.google.api.services.drive.DriveScopes
 import com.google.api.services.drive.model.File
-import com.lunabee.lbcore.model.LBFlowResult
-import com.lunabee.lbcore.model.LBFlowResult.Companion.mapResult
-import com.lunabee.lbcore.model.LBFlowResult.Companion.transformResult
-import com.lunabee.lbcore.model.LBFlowResult.Companion.unit
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.core.model.LBFlowResult
+import studio.lunabee.core.model.LBFlowResult.Companion.mapResult
+import studio.lunabee.core.model.LBFlowResult.Companion.transformResult
+import studio.lunabee.core.model.LBFlowResult.Companion.unit
+import studio.lunabee.logger.LBLogger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
@@ -55,6 +55,7 @@ import studio.lunabee.onesafe.domain.qualifier.RemoteDir
 import studio.lunabee.onesafe.domain.qualifier.RemoteDispatcher
 import studio.lunabee.onesafe.error.OSDriveError
 import studio.lunabee.onesafe.error.osCode
+import studio.lunabee.onesafe.files.asFile
 import studio.lunabee.onesafe.importexport.data.GoogleDrivePreferencesRepository
 import studio.lunabee.onesafe.importexport.model.AutoBackupError
 import studio.lunabee.onesafe.importexport.model.AutoBackupMode
@@ -65,14 +66,13 @@ import studio.lunabee.onesafe.importexport.repository.AutoBackupErrorRepository
 import studio.lunabee.onesafe.importexport.repository.AutoBackupSettingsRepository
 import studio.lunabee.onesafe.importexport.utils.AutoBackupErrorIdProvider
 import studio.lunabee.onesafe.importexport.utils.CloudBackupDescriptionProvider
-import studio.lunabee.onesafe.jvm.get
-import java.io.InputStream
-import java.net.URI
-import java.time.Clock
-import java.time.Instant
-import java.time.ZonedDateTime
+import kotlinx.io.RawSource
+import kotlinx.io.asSource
+import studio.lunabee.onesafe.domain.model.uri.OSUri
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 private val logger = LBLogger.get<GoogleDriveEngine>()
 
@@ -107,7 +107,7 @@ class GoogleDriveEngine @Inject constructor(
         drivePreferencesRepository.folderUrlFlow(safeId),
         drivePreferencesRepository.selectedAccountFlow(safeId),
     ) { folderUrl, selectedAccount ->
-        CloudInfo(folderUrl?.let { URI.create(it) }, selectedAccount)
+        CloudInfo(folderUrl?.let(::OSUri), selectedAccount)
     }
 
     override fun setupAccount(accountName: String, safeId: SafeId): Flow<LBFlowResult<Unit>> = flow {
@@ -150,7 +150,7 @@ class GoogleDriveEngine @Inject constructor(
         accountName ?: drivePreferencesRepository.selectedAccount(
             safeId,
         )
-    )?.let { name ->
+        )?.let { name ->
         val am = AccountManager.get(context)
         am.accounts.firstOrNull { account ->
             account.name == name
@@ -175,7 +175,7 @@ class GoogleDriveEngine @Inject constructor(
                         CloudBackup(
                             remoteId = driveFile.id,
                             name = driveFile.name,
-                            date = Instant.ofEpochMilli(timestamp),
+                            date = Instant.fromEpochMilliseconds(timestamp),
                             safeId = backupSafeId.takeIf { it == safeId },
                         )
                     } else {
@@ -216,7 +216,7 @@ class GoogleDriveEngine @Inject constructor(
                     resetCloudBackup(
                         AutoBackupError(
                             id = autoBackupErrorIdProvider(),
-                            date = ZonedDateTime.now(clock),
+                            date = clock.now(),
                             code = OSDriveError.Code.DRIVE_WRONG_ACCOUNT_TYPE.name,
                             message = OSDriveError.Code.DRIVE_WRONG_ACCOUNT_TYPE.message,
                             source = AutoBackupMode.CloudOnly,
@@ -230,7 +230,7 @@ class GoogleDriveEngine @Inject constructor(
                 resetCloudBackup(
                     AutoBackupError(
                         id = autoBackupErrorIdProvider(),
-                        date = ZonedDateTime.now(clock),
+                        date = clock.now(),
                         code = OSDriveError.Code.DRIVE_UNEXPECTED_NULL_ACCOUNT.name,
                         message = OSDriveError.Code.DRIVE_UNEXPECTED_NULL_ACCOUNT.message,
                         source = AutoBackupMode.CloudOnly,
@@ -251,12 +251,12 @@ class GoogleDriveEngine @Inject constructor(
                     mimeType = backupMimetype
                     appProperties = mutableMapOf(
                         AppPropertiesOs6AutoBackup to "true",
-                        AppPropertiesOs6Date to localBackup.date.toEpochMilli().toString(),
+                        AppPropertiesOs6Date to localBackup.date.toEpochMilliseconds().toString(),
                         AppPropertiesOs6SafeId to localBackup.safeId.toString(),
                     )
                     this.description = cloudBackupDescriptionProvider()
                 }
-                val content = FileContent(backupMimetype, localBackup.file)
+                val content = FileContent(backupMimetype, localBackup.file.asFile())
                 withDriveClient(localBackup.safeId) { driveClient ->
                     driveClient
                         .files()
@@ -274,9 +274,9 @@ class GoogleDriveEngine @Inject constructor(
                 }
             }.flowOn(dispatcher)
 
-    override fun getInputStream(remoteId: String, safeId: SafeId): Flow<LBFlowResult<InputStream>> = flow {
+    override fun getInputStream(remoteId: String, safeId: SafeId): Flow<LBFlowResult<RawSource>> = flow {
         withDriveClient(safeId) { driveClient ->
-            driveClient.files().get(remoteId).executeMediaAsInputStreamAsFlow()
+            driveClient.files().get(remoteId).executeMediaAsInputStreamAsFlow().mapResult { it.asSource() }
         }
     }.flowOn(dispatcher)
 
@@ -380,7 +380,7 @@ class GoogleDriveEngine @Inject constructor(
         }
     }.flowOn(dispatcher)
 
-    override suspend fun getFirstCloudFolderAvailable(): URI? {
+    override suspend fun getFirstCloudFolderAvailable(): OSUri? {
         val am = AccountManager.get(context)
         val accounts = am.accounts
         val file = accounts.firstNotNullOfOrNull { account ->
@@ -411,7 +411,7 @@ class GoogleDriveEngine @Inject constructor(
                 null
             }
         }
-        return file?.webViewLink?.let { URI.create(it) }
+        return file?.webViewLink?.let(::OSUri)
     }
 
     companion object {

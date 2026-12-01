@@ -20,6 +20,7 @@
 package studio.lunabee.onesafe.ime.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -33,11 +34,14 @@ import studio.lunabee.onesafe.atom.OSImageSpec
 import studio.lunabee.onesafe.commonui.OSDrawable
 import studio.lunabee.onesafe.commonui.animation.slideHorizontalEnterTransition
 import studio.lunabee.onesafe.commonui.animation.slideHorizontalExitTransition
+import studio.lunabee.compose.presenter.hilt.PresentScreen
 import studio.lunabee.onesafe.commonui.animation.slideHorizontalPopEnterTransition
 import studio.lunabee.onesafe.commonui.animation.slideHorizontalPopExitTransition
 import studio.lunabee.onesafe.ime.ImeDeeplinkHelper
 import studio.lunabee.onesafe.ime.ui.contact.ChangeContactDestination
-import studio.lunabee.onesafe.ime.ui.contact.ImeContactRoute
+import studio.lunabee.onesafe.ime.ui.contact.ImeContactNavScope
+import studio.lunabee.onesafe.ime.ui.contact.ImeContactPresenter
+import studio.lunabee.onesafe.ime.ui.contact.LocalImeContactExitIcon
 import studio.lunabee.onesafe.ime.ui.contact.SelectContactDestination
 import studio.lunabee.onesafe.ime.viewmodel.ImeLoginViewModelFactory
 import studio.lunabee.onesafe.ime.viewmodel.SelectContactViewModelFactory
@@ -46,6 +50,7 @@ import studio.lunabee.onesafe.login.screen.LoginDestination
 import studio.lunabee.onesafe.messaging.writemessage.destination.WriteMessageDestination
 import studio.lunabee.onesafe.messaging.writemessage.screen.WriteMessageRoute
 import studio.lunabee.onesafe.messaging.writemessage.viewmodel.WriteMessageViewModel
+import kotlin.uuid.Uuid
 
 internal const val ImeNavGraphRoute: String = "ime_nav_host"
 
@@ -101,29 +106,31 @@ fun ImeNavGraph(
         composable(
             route = SelectContactDestination.Route,
         ) { backStackEntry ->
-            ImeContactRoute(
-                navigateBack = dismissUi,
-                navigateToWriteMessage = {
+            val navScope = object : ImeContactNavScope {
+                override val navigateBack: () -> Unit = dismissUi
+                override val navigateToWriteMessage: (Uuid) -> Unit = {
                     navController.navigate(WriteMessageDestination.getRouteFromContactId(it))
-                },
-                viewModel = viewModel(
-                    viewModelStoreOwner = backStackEntry,
-                    factory = selectContactViewModelFactory.get(),
-                ),
-                exitIcon = OSDrawable.ic_close,
-                deeplinkBubblesHomeContact = {
+                }
+                override val deeplinkBubblesHomeContact: () -> Unit = {
                     dismissUi()
                     if (hasDoneOnBoardingBubbles) {
                         ImeDeeplinkHelper.deeplinkBubblesHomeContact(context)
                     } else {
                         ImeDeeplinkHelper.deeplinkBubblesOnboarding(context)
                     }
-                },
-                deeplinkBubblesWriteMessage = { contactId ->
+                }
+                override val deeplinkBubblesWriteMessage: (Uuid) -> Unit = { contactId ->
                     dismissUi()
                     ImeDeeplinkHelper.deeplinkBubblesWriteMessage(context, contactId)
-                },
-            )
+                }
+            }
+            CompositionLocalProvider(LocalImeContactExitIcon provides OSDrawable.ic_close) {
+                PresentScreen<ImeContactNavScope, ImeContactPresenter>(
+                    navScope = navScope,
+                    viewModelStoreOwner = backStackEntry,
+                    factory = selectContactViewModelFactory.get(),
+                )
+            }
         }
 
         composable(
@@ -158,28 +165,30 @@ fun ImeNavGraph(
             val viewModelStoreOwner = remember(backStackEntry) {
                 navController.getBackStackEntry(SelectContactDestination.Route)
             }
-            ImeContactRoute(
-                navigateBack = { navController.popBackStack() },
-                navigateToWriteMessage = { contactId ->
+            val navScope = object : ImeContactNavScope {
+                override val navigateBack: () -> Unit = { navController.popBackStack() }
+                override val navigateToWriteMessage: (Uuid) -> Unit = { contactId ->
                     navController
                         .getBackStackEntry(WriteMessageDestination.route)
                         .savedStateHandle[WriteMessageDestination.ContactIdArg] = contactId.toString()
                     navController.popBackStack()
-                },
-                viewModel = viewModel(
-                    viewModelStoreOwner = viewModelStoreOwner,
-                    factory = selectContactViewModelFactory.get(),
-                ),
-                exitIcon = OSDrawable.ic_back,
-                deeplinkBubblesHomeContact = {
+                }
+                override val deeplinkBubblesHomeContact: () -> Unit = {
                     dismissUi()
                     ImeDeeplinkHelper.deeplinkBubblesHomeContact(context)
-                },
-                deeplinkBubblesWriteMessage = { contactId ->
+                }
+                override val deeplinkBubblesWriteMessage: (Uuid) -> Unit = { contactId ->
                     dismissUi()
                     ImeDeeplinkHelper.deeplinkBubblesWriteMessage(context, contactId)
-                },
-            )
+                }
+            }
+            CompositionLocalProvider(LocalImeContactExitIcon provides OSDrawable.ic_back) {
+                PresentScreen<ImeContactNavScope, ImeContactPresenter>(
+                    navScope = navScope,
+                    viewModelStoreOwner = viewModelStoreOwner,
+                    factory = selectContactViewModelFactory.get(),
+                )
+            }
         }
     }
 }

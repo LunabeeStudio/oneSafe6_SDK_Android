@@ -20,8 +20,8 @@
 package studio.lunabee.bubbles.domain.repository
 
 import studio.lunabee.bubbles.domain.model.contactkey.ContactLocalKey
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
 
 interface ContactKeyRepository {
-    suspend fun getContactLocalKey(contactId: DoubleRatchetUUID): ContactLocalKey
+    suspend fun getContactLocalKey(contactId: Uuid): ContactLocalKey
 }

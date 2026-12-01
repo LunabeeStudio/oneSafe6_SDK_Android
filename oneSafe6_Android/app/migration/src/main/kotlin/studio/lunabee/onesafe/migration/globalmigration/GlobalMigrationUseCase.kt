@@ -19,7 +19,7 @@
 
 package studio.lunabee.onesafe.migration.globalmigration
 
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.domain.qualifier.BuildNumber
 import studio.lunabee.onesafe.domain.repository.GlobalSettingsRepository

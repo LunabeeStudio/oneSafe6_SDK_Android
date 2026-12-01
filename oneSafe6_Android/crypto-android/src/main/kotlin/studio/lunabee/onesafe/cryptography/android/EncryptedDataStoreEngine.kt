@@ -27,8 +27,8 @@ import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import androidx.annotation.RequiresApi
 import androidx.datastore.core.DataStore
-import com.google.protobuf.kotlin.toByteString
 import dagger.hilt.android.qualifiers.ApplicationContext
+import okio.ByteString.Companion.toByteString
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
@@ -67,7 +67,7 @@ class EncryptedDataStoreEngine @Inject constructor(
             super.insertValue(key, value, override)
             val encValue = encryptData(value)
             dataStore.updateData { data ->
-                data.toBuilder().putData(key, encValue.toByteString()).build()
+                data.copy(data_ = data.data_ + (key to encValue.toByteString()))
             }
         }
     }
@@ -80,7 +80,7 @@ class EncryptedDataStoreEngine @Inject constructor(
     ): Flow<ByteArray?> = dataStore.data
         .map { securedData ->
             val encValue = try {
-                securedData.dataMap[key]
+                securedData.data_[key]
             } catch (e: Exception) {
                 null
             }
@@ -109,7 +109,9 @@ class EncryptedDataStoreEngine @Inject constructor(
                 is KeyPermanentlyInvalidatedException,
                 is AEADBadTagException,
                 -> throw OSCryptoError(OSCryptoError.Code.ANDROID_KEYSTORE_KEY_PERMANENTLY_INVALIDATE, cause = e)
+
                 is IndexOutOfBoundsException -> throw OSCryptoError(OSCryptoError.Code.DECRYPTION_UNKNOWN_FAILURE, cause = e)
+
                 else -> throw e
             }
         }

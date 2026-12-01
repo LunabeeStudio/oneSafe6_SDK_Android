@@ -24,8 +24,9 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import studio.lunabee.compose.presenter.hilt.PresentScreen
 import studio.lunabee.onesafe.commonui.OSDestination
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 object SendItemBubblesSelectContactDestination : OSDestination {
     const val ItemToShareIdArgument: String = "itemToShare"
@@ -34,13 +35,13 @@ object SendItemBubblesSelectContactDestination : OSDestination {
     override val route: String = "send_item_bubbles_select_contact/$ItemToShareIdArgument={$ItemToShareIdArgument}/" +
         "$IncludeChildrenArgument={$IncludeChildrenArgument}"
 
-    fun getRoute(itemId: UUID, includeChildren: Boolean): String =
+    fun getRoute(itemId: Uuid, includeChildren: Boolean): String =
         route
             .replace("{$ItemToShareIdArgument}", itemId.toString())
             .replace("{$IncludeChildrenArgument}", includeChildren.toString())
 }
 
-context(SendItemBubblesSelectContactNavScope)
+context(sendItemBubblesSelectContactNavScope: SendItemBubblesSelectContactNavScope)
 fun NavGraphBuilder.sendItemBubblesSelectContactScreen() {
     composable(
         route = SendItemBubblesSelectContactDestination.route,
@@ -49,7 +50,9 @@ fun NavGraphBuilder.sendItemBubblesSelectContactScreen() {
             navArgument(SendItemBubblesSelectContactDestination.IncludeChildrenArgument) { type = NavType.BoolType },
         ),
     ) {
-        SendItemBubblesSelectContactRoute()
+        PresentScreen<SendItemBubblesSelectContactNavScope, SendItemBubblesSelectContactPresenter>(
+            sendItemBubblesSelectContactNavScope,
+        )
     }
 }
 
@@ -57,5 +60,5 @@ interface SendItemBubblesSelectContactNavScope {
     val navigateBack: () -> Unit
     val sendItemBubblesNavigateToBubblesHome: () -> Unit
     val showSnackbar: (visuals: SnackbarVisuals) -> Unit
-    val navigateToWriteMessage: (contactId: UUID) -> Unit
+    val navigateToWriteMessage: (contactId: Uuid) -> Unit
 }

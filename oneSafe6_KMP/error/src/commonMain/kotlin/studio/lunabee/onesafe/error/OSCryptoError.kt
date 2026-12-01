@@ -94,5 +94,9 @@ data class OSCryptoError(
         SEARCH_INDEX_KEY_DOES_NOT_EXIST("Search index key not found"),
         NO_SAFE_MATCH_KEY("No safe matching the provided master key found"),
         BUBBLES_MASTER_KEY_NOT_FOUND("Bubbles encrypted master key not found"),
+        ;
+
+        override fun get(message: String?, cause: Throwable?): OSCryptoError =
+            OSCryptoError(this, message ?: this.message, cause)
     }
 }

@@ -19,7 +19,7 @@ package studio.lunabee.onesafe.crashlytics
 import co.touchlab.crashkios.crashlytics.enableCrashlytics
 import co.touchlab.crashkios.crashlytics.setCrashlyticsUnhandledExceptionHook
 import co.touchlab.kermit.Logger
-import com.lunabee.lblogger.LBCrashlyticsLogWriter
+import studio.lunabee.logger.LBCrashlyticsLogWriter
 
 object CrashlyticsHelper {
 

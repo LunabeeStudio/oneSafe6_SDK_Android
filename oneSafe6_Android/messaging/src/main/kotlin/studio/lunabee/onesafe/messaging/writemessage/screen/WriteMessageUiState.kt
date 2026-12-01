@@ -19,9 +19,10 @@
 
 package studio.lunabee.onesafe.messaging.writemessage.screen
 
+import kotlin.uuid.Uuid
+
 import androidx.compose.runtime.Stable
 import studio.lunabee.bubbles.domain.model.MessageSharingMode
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.commonui.OSNameProvider
 import studio.lunabee.onesafe.messaging.writemessage.model.BubblesWritingMessage
 import studio.lunabee.onesafe.messaging.writemessage.model.WriteConversationState
@@ -33,7 +34,7 @@ sealed interface WriteMessageUiState {
     data object Initializing : WriteMessageUiState
 
     data class Data(
-        val contactId: DoubleRatchetUUID,
+        val contactId: Uuid,
         val nameProvider: OSNameProvider,
         val message: BubblesWritingMessage,
         val messageSharingMode: MessageSharingMode,

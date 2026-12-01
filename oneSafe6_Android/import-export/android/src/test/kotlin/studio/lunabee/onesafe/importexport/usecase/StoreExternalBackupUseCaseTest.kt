@@ -35,6 +35,7 @@ import studio.lunabee.compose.androidtest.helper.LbcResourcesHelper
 import studio.lunabee.onesafe.commonui.utils.FileDetails
 import studio.lunabee.onesafe.error.OSImportExportError
 import studio.lunabee.onesafe.error.osCode
+import studio.lunabee.onesafe.files.exists
 import studio.lunabee.onesafe.test.InitialTestState
 import studio.lunabee.onesafe.test.OSHiltUnitTest
 import studio.lunabee.onesafe.test.TestConstants

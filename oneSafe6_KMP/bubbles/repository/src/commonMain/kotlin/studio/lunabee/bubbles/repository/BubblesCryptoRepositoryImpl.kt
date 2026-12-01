@@ -25,13 +25,13 @@ import studio.lunabee.bubbles.domain.crypto.BubblesRandomKeyProvider
 import studio.lunabee.bubbles.domain.model.contactkey.ContactLocalKey
 import studio.lunabee.bubbles.domain.model.contactkey.ContactSharedKey
 import studio.lunabee.bubbles.domain.repository.BubblesCryptoRepository
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.cryptography.CryptoDataMapper
 import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.domain.model.crypto.DecryptEntry
 import studio.lunabee.onesafe.domain.model.crypto.EncryptEntry
 import studio.lunabee.onesafe.error.BubblesCryptoError
 import studio.lunabee.onesafe.use
+import kotlin.uuid.Uuid
 
 class BubblesCryptoRepositoryImpl @Inject constructor(
     private val mainCryptoRepository: BubblesMainCryptoRepository,
@@ -121,7 +121,7 @@ class BubblesCryptoRepositoryImpl @Inject constructor(
             ?: throw BubblesCryptoError(BubblesCryptoError.Code.BUBBLES_DECRYPTION_FAILED_WRONG_CONTACT_KEY)
     }
 
-    override suspend fun deriveUUIDToKey(uuid: DoubleRatchetUUID, keyLength: Int): ByteArray = hkdfHashEngine.deriveKey(
+    override suspend fun deriveUUIDToKey(uuid: Uuid, keyLength: Int): ByteArray = hkdfHashEngine.deriveKey(
         uuid.toByteArray(),
         uuid.toByteArray(),
         keyLength,

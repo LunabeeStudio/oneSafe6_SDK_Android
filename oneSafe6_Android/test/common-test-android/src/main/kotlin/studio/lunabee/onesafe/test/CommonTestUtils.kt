@@ -28,7 +28,7 @@ import studio.lunabee.onesafe.domain.model.safeitem.ItemLayout
 import studio.lunabee.onesafe.domain.model.safeitem.ItemOrder
 import studio.lunabee.onesafe.domain.model.safeitem.SafeItemFieldKind
 import studio.lunabee.onesafe.domain.model.verifypassword.VerifyPasswordInterval
-import studio.lunabee.onesafe.storage.migration.RoomMigration12to13
+import studio.lunabee.onesafe.storage.android.migration.RoomMigration12to13
 import studio.lunabee.onesafe.storage.model.RoomAppVisit
 import studio.lunabee.onesafe.storage.model.RoomCtaState
 import studio.lunabee.onesafe.storage.model.RoomDriveSettings
@@ -37,19 +37,20 @@ import studio.lunabee.onesafe.storage.model.RoomSafeCrypto
 import studio.lunabee.onesafe.storage.model.RoomSafeItem
 import studio.lunabee.onesafe.storage.model.RoomSafeSettings
 import studio.lunabee.onesafe.storage.model.RoomUpdateSafeItem
-import java.time.Instant
-import java.util.UUID
+import kotlin.time.Instant
+import kotlin.time.toKotlinInstant
+import kotlin.uuid.Uuid
 import kotlin.random.Random
 import kotlin.time.Duration
 
 object CommonTestUtils {
     fun createItemFieldData(
-        id: UUID = UUID.randomUUID(),
-        name: String? = UUID.randomUUID().toString(),
+        id: Uuid = Uuid.random(),
+        name: String? = Uuid.random().toString(),
         kind: SafeItemFieldKind? = SafeItemFieldKind.Text,
         position: Double = Random.nextDouble(),
-        placeholder: String? = UUID.randomUUID().toString(),
-        value: String? = UUID.randomUUID().toString(),
+        placeholder: String? = Uuid.random().toString(),
+        value: String? = Uuid.random().toString(),
         showPrediction: Boolean = Random.nextBoolean(),
         isItemIdentifier: Boolean = false,
         formattingMask: String? = null,
@@ -113,7 +114,7 @@ object CommonTestUtils {
             cameraSystem = CameraSystem.InApp,
             autoLockOSKHiddenDelay = Duration.ZERO,
             verifyPasswordInterval = VerifyPasswordInterval.NEVER,
-            lastPasswordVerification = Instant.EPOCH,
+            lastPasswordVerification = Instant.fromEpochMilliseconds(0),
             bubblesHomeCardCtaState = RoomCtaState(
                 state = RoomCtaState.State.Hidden,
                 timestamp = null,
@@ -164,19 +165,19 @@ object CommonTestUtils {
     )
 
     fun roomSafeItem(
-        id: UUID = UUID.randomUUID(),
+        id: Uuid = Uuid.random(),
         encName: ByteArray = Random.nextBytes(0),
-        parentId: UUID? = null,
+        parentId: Uuid? = null,
         isFavorite: Boolean = false,
-        updatedAt: Instant = Instant.ofEpochMilli(0),
+        updatedAt: Instant = Instant.fromEpochMilliseconds(0),
         position: Double = 0.0,
-        iconId: UUID = UUID.randomUUID(),
+        iconId: Uuid = Uuid.random(),
         encColor: ByteArray = Random.nextBytes(0),
         deletedAt: Instant? = null,
-        deletedParentId: UUID? = null,
+        deletedParentId: Uuid? = null,
         consultedAt: Instant? = null,
         indexAlpha: Double = 0.0,
-        createdAt: Instant = Instant.ofEpochMilli(0),
+        createdAt: Instant = Instant.fromEpochMilliseconds(0),
         safeId: SafeId = firstSafeId,
     ): RoomSafeItem = RoomSafeItem(
         id = id,
@@ -219,7 +220,7 @@ object CommonTestUtils {
         itemOrdering: ItemOrder = ItemOrder.Position,
         itemLayout: ItemLayout = ItemLayout.Grid,
         enableAutoBackupCtaState: CtaState = CtaState.Hidden,
-        lastPasswordVerification: Instant = Instant.now(OSTestConfig.clock),
+        lastPasswordVerification: Instant = java.time.Instant.now(OSTestConfig.clock).toKotlinInstant(),
         independentSafeInfoCtaState: CtaState = CtaState.Hidden,
     ): RoomMigration12to13.SafeSettingsMigration = RoomMigration12to13.SafeSettingsMigration(
         version = version,

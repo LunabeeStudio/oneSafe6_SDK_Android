@@ -1,12 +1,11 @@
 plugins {
-    id("kotlin-android")
     id("com.android.application")
 }
 
 android {
     namespace = "com.lunabee.onesafe"
 
-    compileSdk = AndroidConfig.CompileSdk
+    compileSdk { oneSafeVersion() }
 
     defaultConfig {
         minSdk = AndroidConfig.MinAppSdk

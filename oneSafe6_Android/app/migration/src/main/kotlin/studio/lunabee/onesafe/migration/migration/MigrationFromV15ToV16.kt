@@ -19,10 +19,9 @@
 
 package studio.lunabee.onesafe.migration.migration
 
-import com.lunabee.lbcore.model.LBResult
-import com.lunabee.lblogger.LBLogger
+import studio.lunabee.logger.LBLogger
 import studio.lunabee.onesafe.domain.model.safe.SafeCrypto
-import studio.lunabee.onesafe.domain.repository.MainCryptoRepository
+import studio.lunabee.onesafe.domain.repository.BiometricCryptoRepository
 import studio.lunabee.onesafe.domain.repository.SafeRepository
 import studio.lunabee.onesafe.error.OSError
 import studio.lunabee.onesafe.migration.MigrationSafeData15
@@ -31,15 +30,15 @@ import javax.inject.Inject
 private val logger = LBLogger.get<MigrationFromV15ToV16>()
 
 /**
- * Generate key to fill empty bubbles key added in DB by [studio.lunabee.onesafe.storage.migration.RoomMigration19to20]
+ * Generate key to fill empty bubbles key added in DB by [studio.lunabee.onesafe.storage.android.migration.RoomMigration19to20]
  */
 class MigrationFromV15ToV16 @Inject constructor(
-    private val mainCryptoRepository: MainCryptoRepository,
+    private val biometricCryptoRepository: BiometricCryptoRepository,
     private val safeRepository: SafeRepository,
 ) : AppMigration15(15, 16) {
-    override suspend fun migrate(migrationSafeData: MigrationSafeData15): LBResult<Unit> = OSError.runCatching(logger) {
+    override suspend fun migrate(migrationSafeData: MigrationSafeData15): Unit = OSError.runCatching(logger) {
         if (migrationSafeData.encBubblesKey == null) {
-            val newCrypto = mainCryptoRepository.generateCrypto(
+            val newCrypto = biometricCryptoRepository.generateCrypto(
                 key = migrationSafeData.masterKey,
                 salt = migrationSafeData.salt,
                 biometricCipher = null,
@@ -58,5 +57,5 @@ class MigrationFromV15ToV16 @Inject constructor(
 
             safeRepository.updateSafeCrypto(mergedCrypto)
         }
-    }
+    }.getOrThrow()
 }

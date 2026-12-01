@@ -29,6 +29,25 @@ lbDetekt {
 
 setupTestTask()
 
+// Dagger/Hilt's aggregating javac task (`hiltJavaCompile*`) bundles kotlin-metadata-jvm 2.2.20, which only
+// reads Kotlin metadata up to version 2.3.0. Our sources are compiled with Kotlin 2.3.21, emitting metadata
+// 2.4.0, so the Hilt annotation processor fails with "Provided Metadata instance has version 2.4.0, while
+// maximum supported version is 2.3.0". Force kotlin-metadata-jvm to match the Kotlin version on the Hilt
+// annotation-processor classpath of every module. (The KSP path is unaffected — it uses the Kotlin compiler.)
+subprojects {
+    configurations.matching { it.name.startsWith("hiltAnnotationProcessor") }.configureEach {
+        resolutionStrategy.force(libs.kotlin.metadata.jvm.get())
+    }
+
+    // Robolectric 4.17 boots the SDK 36 application environment through `ApplicationSharedMemory`, whose shadow
+    // reaches `jdk.internal.access.SharedSecrets` by reflection. The JDK 21 module system denies that access to the
+    // unnamed module, so every Robolectric test fails with "Failed to interact with raw FileDescriptor internals".
+    // https://github.com/robolectric/robolectric/issues/11434
+    tasks.withType<Test>().configureEach {
+        jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
+    }
+}
+
 fun Project.setupTestTask() {
     // TODO to improve if possible
     //  Ideally, everything should be handle with external scripts on CI side
@@ -42,8 +61,15 @@ fun Project.setupTestTask() {
         description = "Run all Android connected test of application and every modules"
     }
 
+    tasks.register("allManagedDeviceTests") {
+        group = "verification"
+        description = "Run all Android instrumented tests of application and every modules on the Gradle Managed Device " +
+            ManagedDevices.Pixel6Api36
+    }
+
     val allTestsTask: Task? = tasks.findByName("allTests")
     val allConnectedTestsTask: Task? = tasks.findByName("allConnectedTests")
+    val allManagedDeviceTestsTask: Task? = tasks.findByName("allManagedDeviceTests")
     val excludedTestProjects: List<String> = listOf(
         "Commons_OS6",
         "common-test-android",
@@ -69,9 +95,9 @@ fun Project.setupTestTask() {
                 return@afterEvaluate
             }
 
-            val isAndroidLibrary = extensions.findByType<com.android.build.gradle.LibraryExtension>() != null
-            val isApp = extensions.findByType<com.android.build.gradle.AppExtension>() != null
-            val isKmp = extensions.findByType<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension>() != null
+            val isAndroidLibrary = project.plugins.hasPlugin("android-library")
+            val isApp = project.plugins.hasPlugin("com.android.application")
+            val isKmp = project.plugins.hasPlugin("org.jetbrains.kotlin.multiplatform")
             val hasEnvironmentFlavor = project.name == "import-export-android" ||
                 project.name == "ime-android" ||
                 project.name == "migration" ||
@@ -81,36 +107,106 @@ fun Project.setupTestTask() {
 
             val envFlavor = OSDimensions.Environment.Store.uppercaseFirstChar()
             val appVariant = "$envFlavor${OSDimensions.StoreChannel.Prod.uppercaseFirstChar()}"
-            val testTaskNames: List<String> = when {
-                isApp -> listOf("app:test${appVariant}ReleaseUnitTest")
-                isKmp -> listOf("$qualifiedName:allTests")
-                hasEnvironmentFlavor -> listOf("$qualifiedName:test${envFlavor}ReleaseUnitTest")
-                isCryptoModule -> listOf(
-                    "$qualifiedName:testJceReleaseUnitTest",
-                    "$qualifiedName:testTinkReleaseUnitTest",
-                )
-                isAndroidLibrary -> listOf("$qualifiedName:testReleaseUnitTest")
-                else -> listOf("$qualifiedName:test")
+            fun resolveTaskPaths(preferredTaskNames: List<String>, fallbackPrefix: String, fallbackSuffix: String): List<String> {
+                val existingTaskNames = tasks.names
+                val preferredTasks = preferredTaskNames.filter(existingTaskNames::contains)
+                if (preferredTasks.isNotEmpty()) {
+                    return preferredTasks.map { taskName -> "$path:$taskName" }
+                }
+                return existingTaskNames
+                    .asSequence()
+                    .filter { taskName -> taskName.startsWith(fallbackPrefix) && taskName.endsWith(fallbackSuffix) }
+                    .sorted()
+                    .map { taskName -> "$path:$taskName" }
+                    .toList()
             }
 
-            val androidTestTaskNames: List<String>? = when {
-                isApp -> listOf("app:connected${appVariant}DebugAndroidTest")
-                hasEnvironmentFlavor -> listOf("$qualifiedName:connected${envFlavor}DebugAndroidTest")
-                isCryptoModule -> listOf(
-                    "$qualifiedName:connectedJceDebugAndroidTest",
-                    "$qualifiedName:connectedTinkDebugAndroidTest",
-                )
-                isAndroidLibrary -> listOf("$qualifiedName:connectedDebugAndroidTest")
-                else -> null
+            val testTaskPaths = provider {
+                when {
+                    isApp -> resolveTaskPaths(
+                        preferredTaskNames = listOf("test${appVariant}ReleaseUnitTest"),
+                        fallbackPrefix = "test",
+                        fallbackSuffix = "UnitTest",
+                    )
+
+                    isKmp -> resolveTaskPaths(
+                        preferredTaskNames = listOf("allTests"),
+                        fallbackPrefix = "all",
+                        fallbackSuffix = "Tests",
+                    )
+
+                    hasEnvironmentFlavor -> resolveTaskPaths(
+                        preferredTaskNames = listOf("test${envFlavor}ReleaseUnitTest"),
+                        fallbackPrefix = "test",
+                        fallbackSuffix = "UnitTest",
+                    )
+
+                    isCryptoModule -> resolveTaskPaths(
+                        preferredTaskNames = listOf(
+                            "testJceReleaseUnitTest",
+                            "testTinkReleaseUnitTest",
+                        ),
+                        fallbackPrefix = "test",
+                        fallbackSuffix = "UnitTest",
+                    )
+
+                    isAndroidLibrary -> resolveTaskPaths(
+                        preferredTaskNames = listOf("testReleaseUnitTest"),
+                        fallbackPrefix = "test",
+                        fallbackSuffix = "UnitTest",
+                    )
+
+                    else -> resolveTaskPaths(
+                        preferredTaskNames = listOf("test"),
+                        fallbackPrefix = "test",
+                        fallbackSuffix = "",
+                    )
+                }
             }
 
-            println("Add ${testTaskNames.joinToString()} to allTests task")
-            testTaskNames.forEach { allTestsTask?.dependsOn(it) }
-
-            androidTestTaskNames?.let { tasks ->
-                println("Add ${tasks.joinToString()} to allConnectedTests task")
-                tasks.forEach { allConnectedTestsTask?.dependsOn(it) }
+            // Any androidTest* source set (crypto-android has androidTestJce / androidTestTink): modules without one build no test APK.
+            val hasAndroidTestSources = project.file("src").listFiles().orEmpty().any { sourceSet ->
+                sourceSet.name.startsWith("androidTest") && sourceSet.walk().any(File::isFile)
             }
+
+            fun androidTestTaskPaths(prefix: String): Provider<List<String>> = provider {
+                when {
+                    !hasAndroidTestSources -> emptyList()
+
+                    isApp -> resolveTaskPaths(
+                        preferredTaskNames = listOf("$prefix${appVariant}DebugAndroidTest"),
+                        fallbackPrefix = prefix,
+                        fallbackSuffix = "AndroidTest",
+                    )
+
+                    hasEnvironmentFlavor -> resolveTaskPaths(
+                        preferredTaskNames = listOf("$prefix${envFlavor}DebugAndroidTest"),
+                        fallbackPrefix = prefix,
+                        fallbackSuffix = "AndroidTest",
+                    )
+
+                    isCryptoModule -> resolveTaskPaths(
+                        preferredTaskNames = listOf(
+                            "${prefix}JceDebugAndroidTest",
+                            "${prefix}TinkDebugAndroidTest",
+                        ),
+                        fallbackPrefix = prefix,
+                        fallbackSuffix = "AndroidTest",
+                    )
+
+                    isAndroidLibrary -> resolveTaskPaths(
+                        preferredTaskNames = listOf("${prefix}DebugAndroidTest"),
+                        fallbackPrefix = prefix,
+                        fallbackSuffix = "AndroidTest",
+                    )
+
+                    else -> emptyList()
+                }
+            }
+
+            allTestsTask?.dependsOn(testTaskPaths)
+            allConnectedTestsTask?.dependsOn(androidTestTaskPaths("connected"))
+            allManagedDeviceTestsTask?.dependsOn(androidTestTaskPaths(ManagedDevices.Pixel6Api36))
         }
     }
 }

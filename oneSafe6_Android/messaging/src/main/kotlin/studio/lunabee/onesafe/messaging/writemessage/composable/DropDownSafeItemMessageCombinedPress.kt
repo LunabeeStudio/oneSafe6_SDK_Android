@@ -23,10 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.MutableStateFlow
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.onesafe.messaging.writemessage.model.ConversationUiData
 import studio.lunabee.onesafe.messaging.writemessage.model.MessageAction
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 interface SafeItemMessageCombinedPress {
 
@@ -34,35 +33,35 @@ interface SafeItemMessageCombinedPress {
     fun Content(message: ConversationUiData.Message.SafeItem) {
     }
 
-    fun onLongClick(messageId: UUID)
+    fun onLongClick(messageId: Uuid)
 
-    fun onClick(itemId: UUID)
+    fun onClick(itemId: Uuid)
 }
 
 class DropDownSafeItemMessageCombinedPress(
-    private val onNavigateToItemClick: (UUID) -> Unit,
-    private val onDeleteMessageClick: (DoubleRatchetUUID) -> Unit,
+    private val onNavigateToItemClick: (Uuid) -> Unit,
+    private val onDeleteMessageClick: (Uuid) -> Unit,
 ) : SafeItemMessageCombinedPress {
-    private val menuExpandedMessageIdFlow: MutableStateFlow<UUID?> = MutableStateFlow(null)
+    private val menuExpandedMessageIdFlow: MutableStateFlow<Uuid?> = MutableStateFlow(null)
 
     @Composable
     override fun Content(message: ConversationUiData.Message.SafeItem) {
-        val menuExpandedMessageId: UUID? by menuExpandedMessageIdFlow.collectAsStateWithLifecycle()
+        val menuExpandedMessageId: Uuid? by menuExpandedMessageIdFlow.collectAsStateWithLifecycle()
         val actions: List<MessageAction> = listOf(
             MessageAction.Delete { message.id.let(onDeleteMessageClick) },
         )
         MessageActionMenu(
-            isMenuExpended = menuExpandedMessageId == message.id.uuid,
+            isMenuExpended = menuExpandedMessageId == message.id,
             onDismiss = { menuExpandedMessageIdFlow.value = null },
             actions = actions,
         )
     }
 
-    override fun onLongClick(messageId: UUID) {
+    override fun onLongClick(messageId: Uuid) {
         menuExpandedMessageIdFlow.value = messageId
     }
 
-    override fun onClick(itemId: UUID) {
+    override fun onClick(itemId: Uuid) {
         onNavigateToItemClick(itemId)
     }
 }

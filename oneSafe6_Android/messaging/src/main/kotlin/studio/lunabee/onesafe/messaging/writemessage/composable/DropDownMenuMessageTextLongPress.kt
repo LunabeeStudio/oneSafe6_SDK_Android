@@ -30,14 +30,14 @@ import studio.lunabee.onesafe.commonui.OSString
 import studio.lunabee.onesafe.commonui.extension.copyToClipBoard
 import studio.lunabee.onesafe.messaging.writemessage.model.ConversationUiData
 import studio.lunabee.onesafe.messaging.writemessage.model.MessageAction
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 class DropDownMenuMessageTextLongPress(
-    private val onResendClick: (UUID) -> Unit,
-    private val onDeleteMessageClick: (UUID) -> Unit,
+    private val onResendClick: (Uuid) -> Unit,
+    private val onDeleteMessageClick: (Uuid) -> Unit,
 ) : MessageTextLongPress() {
 
-    private val menuExpandedMessageIdFlow: MutableStateFlow<UUID?> = MutableStateFlow(null)
+    private val menuExpandedMessageIdFlow: MutableStateFlow<Uuid?> = MutableStateFlow(null)
 
     @Composable
     override fun Content(
@@ -45,24 +45,25 @@ class DropDownMenuMessageTextLongPress(
     ) {
         when (message.type) {
             ConversationUiData.MessageType.Message -> {
-                val menuExpandedMessageId: UUID? by menuExpandedMessageIdFlow.collectAsStateWithLifecycle()
+                val menuExpandedMessageId: Uuid? by menuExpandedMessageIdFlow.collectAsStateWithLifecycle()
                 val messageText = message.text.string
                 val context = LocalContext.current
 
                 val actions: List<MessageAction> = if (message.hasCorruptedData) {
-                    listOf(MessageAction.Delete { message.id.uuid.let(onDeleteMessageClick) })
+                    listOf(MessageAction.Delete { message.id.let(onDeleteMessageClick) })
                 } else {
                     when (message.direction) {
                         MessageDirection.SENT -> listOf(
-                            MessageAction.Resend { message.id.uuid.let(onResendClick) },
+                            MessageAction.Resend { message.id.let(onResendClick) },
                             MessageAction.Copy {
                                 context.copyToClipBoard(
                                     messageText,
                                     LbcTextSpec.StringResource(OSString.bubbles_writeMessageScreen_copyLabel),
                                 )
                             },
-                            MessageAction.Delete { message.id.uuid.let(onDeleteMessageClick) },
+                            MessageAction.Delete { message.id.let(onDeleteMessageClick) },
                         )
+
                         MessageDirection.RECEIVED -> listOf(
                             MessageAction.Copy {
                                 context.copyToClipBoard(
@@ -70,24 +71,25 @@ class DropDownMenuMessageTextLongPress(
                                     LbcTextSpec.StringResource(OSString.bubbles_writeMessageScreen_copyLabel),
                                 )
                             },
-                            MessageAction.Delete { message.id.uuid.let(onDeleteMessageClick) },
+                            MessageAction.Delete { message.id.let(onDeleteMessageClick) },
                         )
                     }
                 }
 
                 MessageActionMenu(
-                    isMenuExpended = menuExpandedMessageId == message.id.uuid,
+                    isMenuExpended = menuExpandedMessageId == message.id,
                     onDismiss = { menuExpandedMessageIdFlow.value = null },
                     actions = actions,
                 )
             }
+
             ConversationUiData.MessageType.Invitation -> {
                 // no-op
             }
         }
     }
 
-    override fun onLongClick(id: UUID) {
+    override fun onLongClick(id: Uuid) {
         menuExpandedMessageIdFlow.value = id
     }
 }

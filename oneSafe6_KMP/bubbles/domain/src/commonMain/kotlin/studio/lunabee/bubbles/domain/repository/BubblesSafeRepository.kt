@@ -20,12 +20,12 @@
 package studio.lunabee.bubbles.domain.repository
 
 import kotlinx.coroutines.flow.Flow
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
+import kotlin.uuid.Uuid
 
 interface BubblesSafeRepository {
-    suspend fun currentSafeId(): DoubleRatchetUUID
+    suspend fun currentSafeId(): Uuid
 
-    fun currentSafeIdFlow(): Flow<DoubleRatchetUUID?>
+    fun currentSafeIdFlow(): Flow<Uuid?>
 
     fun isSafeReady(): Flow<Boolean>
 }

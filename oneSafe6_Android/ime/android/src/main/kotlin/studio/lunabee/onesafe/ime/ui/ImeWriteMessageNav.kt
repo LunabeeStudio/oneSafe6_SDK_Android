@@ -22,20 +22,20 @@ package studio.lunabee.onesafe.ime.ui
 import android.content.Context
 import studio.lunabee.onesafe.ime.ImeDeeplinkHelper
 import studio.lunabee.onesafe.messaging.writemessage.screen.WriteMessageNavScope
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 class ImeWriteMessageNav(dismissUi: () -> Unit, context: Context) : WriteMessageNavScope {
-    override val navigationToInvitation: (UUID) -> Unit = {
+    override val navigationToInvitation: (Uuid) -> Unit = {
         // no-op
     }
-    override val navigateToContactDetail: (UUID) -> Unit = {
+    override val navigateToContactDetail: (Uuid) -> Unit = {
         // no-op
     }
     override val navigateBack: () -> Unit = dismissUi
 
-    override val deeplinkBubblesWriteMessage: ((contactId: UUID) -> Unit) = { contactId ->
+    override val deeplinkBubblesWriteMessage: ((contactId: Uuid) -> Unit) = { contactId ->
         ImeDeeplinkHelper.deeplinkBubblesWriteMessage(context, contactId)
         dismissUi()
     }
-    override val navigateToItemDetail: (UUID) -> Unit = {}
+    override val navigateToItemDetail: (Uuid) -> Unit = {}
 }

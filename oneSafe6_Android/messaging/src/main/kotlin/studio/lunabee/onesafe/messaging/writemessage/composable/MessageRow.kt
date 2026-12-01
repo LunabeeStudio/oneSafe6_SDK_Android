@@ -40,7 +40,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import studio.lunabee.compose.core.LbcTextSpec
-import studio.lunabee.doubleratchet.model.createRandomUUID
 import studio.lunabee.messaging.domain.model.MessageDirection
 import studio.lunabee.onesafe.atom.text.OSText
 import studio.lunabee.onesafe.commonui.DefaultNameProvider
@@ -55,11 +54,12 @@ import studio.lunabee.onesafe.ui.res.OSDimens
 import studio.lunabee.onesafe.ui.theme.OSPreviewBackgroundTheme
 import studio.lunabee.onesafe.ui.theme.OSTheme
 import studio.lunabee.onesafe.ui.theme.OSTypography.labelXSmall
-import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.util.UUID
+import kotlin.time.Clock
+import kotlin.time.toJavaInstant
+import kotlin.uuid.Uuid
 
 @Composable
 fun MessageRow(
@@ -74,10 +74,11 @@ fun MessageRow(
     }
     val longClick: (() -> Unit)? = when (messageData) {
         is ConversationUiData.Message.SafeItem -> {
-            { safeItemMessageCombinedPress.onLongClick(messageData.id.uuid) }
+            { safeItemMessageCombinedPress.onLongClick(messageData.id) }
         }
+
         is ConversationUiData.Message.Text -> if (messageTextLongPress.enabled(messageData.type)) {
-            { messageTextLongPress.onLongClick(messageData.id.uuid) }
+            { messageTextLongPress.onLongClick(messageData.id) }
         } else {
             null
         }
@@ -86,6 +87,7 @@ fun MessageRow(
         is ConversationUiData.Message.SafeItem -> {
             { messageData.itemId?.let(safeItemMessageCombinedPress::onClick) }
         }
+
         is ConversationUiData.Message.Text -> null
     }
     Row(
@@ -148,6 +150,7 @@ fun MessageRow(
                         }
                     }
                 }
+
                 is ConversationUiData.Message.Text -> {
                     MessageText(
                         text = messageData.text,
@@ -169,6 +172,7 @@ fun MessageRow(
                     text = LbcTextSpec.StringResource(
                         OSString.oneSafeK_messageRow_timeChannelLabel,
                         sendAt
+                            .toJavaInstant()
                             .atZone(ZoneId.systemDefault())
                             .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)),
                         channelText,
@@ -243,14 +247,14 @@ fun OneSafeKMessageRowPreview() {
             verticalArrangement = Arrangement.spacedBy(OSDimens.SystemSpacing.Regular),
         ) {
             val messageRowLongPress = object : MessageTextLongPress() {
-                override fun onLongClick(id: UUID) {}
+                override fun onLongClick(id: Uuid) {}
             }
             MessageRow(
                 messageData = ConversationUiData.Message.Text(
-                    id = createRandomUUID(),
+                    id = Uuid.random(),
                     text = LbcTextSpec.Raw(loremIpsum(10)),
                     direction = MessageDirection.SENT,
-                    date = Instant.now(),
+                    date = Clock.System.now(),
                     channelName = "Telegram",
                     type = ConversationUiData.MessageType.Message,
                     hasCorruptedData = false,
@@ -264,10 +268,10 @@ fun OneSafeKMessageRowPreview() {
             )
             MessageRow(
                 messageData = ConversationUiData.Message.Text(
-                    id = createRandomUUID(),
+                    id = Uuid.random(),
                     text = LbcTextSpec.Raw(loremIpsum(10)),
                     direction = MessageDirection.RECEIVED,
-                    date = Instant.now(),
+                    date = Clock.System.now(),
                     channelName = "Telegram",
                     type = ConversationUiData.MessageType.Message,
                     hasCorruptedData = false,
@@ -281,10 +285,10 @@ fun OneSafeKMessageRowPreview() {
             )
             MessageRow(
                 messageData = ConversationUiData.Message.Text(
-                    id = createRandomUUID(),
+                    id = Uuid.random(),
                     text = LbcTextSpec.StringResource(OSString.bubbles_writeMessageScreen_corruptedMessage),
                     direction = MessageDirection.SENT,
-                    date = Instant.now(),
+                    date = Clock.System.now(),
                     channelName = null,
                     type = ConversationUiData.MessageType.Message,
                     hasCorruptedData = true,

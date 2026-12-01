@@ -20,21 +20,21 @@
 package studio.lunabee.messaging.domain.repository
 
 import kotlinx.coroutines.flow.Flow
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.model.SafeMessage
+import kotlin.uuid.Uuid
 
 interface MessageRepository {
     suspend fun save(message: SafeMessage, order: Float)
 
-    suspend fun getAllByContact(contactId: DoubleRatchetUUID): List<SafeMessage>
+    suspend fun getAllByContact(contactId: Uuid): List<SafeMessage>
 
-    suspend fun getLastMessage(contactId: DoubleRatchetUUID): Flow<SafeMessage?>
+    suspend fun getLastMessage(contactId: Uuid): Flow<SafeMessage?>
 
-    suspend fun getByContactByOrder(contactId: DoubleRatchetUUID, order: Float): SafeMessage
+    suspend fun getByContactByOrder(contactId: Uuid, order: Float): SafeMessage
 
-    suspend fun deleteAllMessages(contactId: DoubleRatchetUUID)
+    suspend fun deleteAllMessages(contactId: Uuid)
 
-    suspend fun deleteMessage(messageId: DoubleRatchetUUID)
+    suspend fun deleteMessage(messageId: Uuid)
 
-    suspend fun markMessagesAsRead(contactId: DoubleRatchetUUID)
+    suspend fun markMessagesAsRead(contactId: Uuid)
 }

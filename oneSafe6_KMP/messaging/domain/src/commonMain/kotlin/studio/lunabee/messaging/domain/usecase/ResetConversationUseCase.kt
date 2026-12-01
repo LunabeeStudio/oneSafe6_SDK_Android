@@ -26,14 +26,13 @@ import studio.lunabee.doubleratchet.DoubleRatchetEngine
 import studio.lunabee.doubleratchet.crypto.DoubleRatchetKeyRepository
 import studio.lunabee.doubleratchet.model.AsymmetricKeyPair
 import studio.lunabee.doubleratchet.model.DRSharedSecret
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
-import studio.lunabee.doubleratchet.model.createRandomUUID
 import studio.lunabee.messaging.domain.MessagingConstant
 import studio.lunabee.messaging.domain.model.HandShakeData
 import studio.lunabee.messaging.domain.model.SharedMessage
 import studio.lunabee.onesafe.di.Inject
 import studio.lunabee.onesafe.error.BubblesDomainError
 import kotlin.time.Clock
+import kotlin.uuid.Uuid
 
 class ResetConversationUseCase @Inject constructor(
     private val doubleRatchetEngine: DoubleRatchetEngine,
@@ -54,7 +53,7 @@ class ResetConversationUseCase @Inject constructor(
      * - Save the reset indication message.
      * - Insert the new hand shake data to allow reset message construction
      */
-    suspend operator fun invoke(conversationId: DoubleRatchetUUID) {
+    suspend operator fun invoke(conversationId: Uuid) {
         val keyPair: AsymmetricKeyPair = doubleRatchetKeyRepository.generateKeyPair()
         val contact = contactRepository.getContact(conversationId)
             ?: throw BubblesDomainError(BubblesDomainError.Code.NO_MATCHING_CONTACT)
@@ -76,7 +75,7 @@ class ResetConversationUseCase @Inject constructor(
             ),
             contactId = conversationId,
             channel = null,
-            id = createRandomUUID(),
+            id = Uuid.random(),
             safeItemId = safeRepository.currentSafeId(),
         )
         val handShakeData = HandShakeData(

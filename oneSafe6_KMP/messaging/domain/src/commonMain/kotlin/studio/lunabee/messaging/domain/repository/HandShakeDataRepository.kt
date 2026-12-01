@@ -19,13 +19,13 @@
 
 package studio.lunabee.messaging.domain.repository
 
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
 import studio.lunabee.messaging.domain.model.EncHandShakeData
+import kotlin.uuid.Uuid
 
 interface HandShakeDataRepository {
     suspend fun insert(handShakeData: EncHandShakeData)
 
-    suspend fun delete(conversationLocalId: DoubleRatchetUUID)
+    suspend fun delete(conversationLocalId: Uuid)
 
-    suspend fun getById(conversationLocalId: DoubleRatchetUUID): EncHandShakeData?
+    suspend fun getById(conversationLocalId: Uuid): EncHandShakeData?
 }

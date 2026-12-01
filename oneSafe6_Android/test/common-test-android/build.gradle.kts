@@ -19,21 +19,22 @@
 
 plugins {
     id("com.android.library")
-    id("kotlin-android")
 }
 
 android {
     namespace = "studio.lunabee.onesafe.test.android"
 
-    compileSdk = AndroidConfig.CompileSdk
+    compileSdk { oneSafeVersion() }
 
     defaultConfig {
         minSdk = AndroidConfig.MinLibSdk
         missingDimensionStrategy("crypto", AndroidConfig.CryptoBackendFlavorDefault)
     }
 
-    sourceSets["main"].resources {
-        srcDir("${rootDir.path}/oneSafe6_common/archive/test")
+    sourceSets {
+        named("main") {
+            resources.srcDir("${rootDir.path}/oneSafe6_common/archive/test")
+        }
     }
 
     packaging {
@@ -52,7 +53,8 @@ android {
 }
 
 kotlin {
-    compilerOptions.freeCompilerArgs.add("-Xcontext-receivers")
+    compilerOptions.freeCompilerArgs.add("-Xcontext-parameters")
+    compilerOptions.freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")
 }
 
 dependencies {
@@ -86,8 +88,8 @@ dependencies {
     api(project(":crypto-android"))
     implementation(projects.app.coreUi)
     implementation(projects.app.settings)
-    implementation(projects.domainJvm)
     api(projects.localAndroid)
+    implementation(projects.oneSafe6KMP.domain)
 }
 
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().all {

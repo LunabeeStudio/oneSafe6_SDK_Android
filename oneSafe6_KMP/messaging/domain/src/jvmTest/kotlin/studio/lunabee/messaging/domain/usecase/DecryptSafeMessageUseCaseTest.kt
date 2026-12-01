@@ -19,14 +19,14 @@
 
 package studio.lunabee.messaging.domain.usecase
 
-import com.lunabee.lbcore.model.LBResult
+import kotlin.uuid.Uuid
+
+import studio.lunabee.core.model.LBResult
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
 import studio.lunabee.bubbles.domain.usecase.ContactLocalDecryptUseCase
-import studio.lunabee.doubleratchet.model.DoubleRatchetUUID
-import studio.lunabee.doubleratchet.model.createRandomUUID
 import studio.lunabee.messaging.domain.MessagingConstant
 import studio.lunabee.messaging.domain.bubblesAssertFailure
 import studio.lunabee.messaging.domain.bubblesAssertSuccess
@@ -43,7 +43,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class DecryptSafeMessageUseCaseTest {
-    private val contactId: DoubleRatchetUUID = testUUID[1]
+    private val contactId: Uuid = testUUID[1]
     private val message = SafeMessage(
         id = testUUID[0],
         fromContactId = contactId,
@@ -54,7 +54,7 @@ class DecryptSafeMessageUseCaseTest {
         isRead = false,
         encSafeItemId = null,
     )
-    val safeItemId = createRandomUUID()
+    val safeItemId = Uuid.random()
     private val itemMessage = SafeMessage(
         id = testUUID[0],
         fromContactId = contactId,
@@ -76,8 +76,8 @@ class DecryptSafeMessageUseCaseTest {
             this@mockk(byteArrayOf(3), contactId, String::class)
         } returns LBResult.Success<String>(MessagingConstant.SafeItemMessageData)
         coEvery {
-            this@mockk(byteArrayOf(4), contactId, DoubleRatchetUUID::class)
-        } returns LBResult.Success<DoubleRatchetUUID>(safeItemId)
+            this@mockk(byteArrayOf(4), contactId, Uuid::class)
+        } returns LBResult.Success<Uuid>(safeItemId)
     }
 
     private val decryptSafeMessageUseCase: DecryptSafeMessageUseCase = DecryptSafeMessageUseCase(
