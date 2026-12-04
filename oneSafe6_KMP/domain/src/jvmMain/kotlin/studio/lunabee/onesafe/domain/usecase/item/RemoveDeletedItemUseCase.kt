@@ -23,6 +23,7 @@ import studio.lunabee.core.model.LBResult
 import studio.lunabee.onesafe.domain.model.safeitem.ItemOrder
 import studio.lunabee.onesafe.domain.model.safeitem.SafeItem
 import studio.lunabee.onesafe.domain.repository.SafeItemDeletedRepository
+import studio.lunabee.onesafe.domain.repository.SafeItemRepository
 import studio.lunabee.onesafe.domain.usecase.DeleteFileAssociatedWithItemsUseCase
 import studio.lunabee.onesafe.domain.usecase.DeleteIconUseCase
 import studio.lunabee.onesafe.error.OSDomainError
@@ -30,6 +31,7 @@ import studio.lunabee.onesafe.error.OSError
 import javax.inject.Inject
 
 class RemoveDeletedItemUseCase @Inject constructor(
+    private val safeItemRepository: SafeItemRepository,
     private val safeItemDeletedRepository: SafeItemDeletedRepository,
     private val deleteIconUseCase: DeleteIconUseCase,
     private val reorderChildrenAtParentLastPositionUseCase: ReorderChildrenAtParentLastPositionUseCase,
@@ -49,9 +51,10 @@ class RemoveDeletedItemUseCase @Inject constructor(
         siblingChildrenItems.forEach { siblingChild ->
             reorderChildrenAtParentLastPositionUseCase(siblingChild)
         }
+        // The given item may be stale (i.e. its parent has just been removed while emptying the bin), read its current parent
         safeItemDeletedRepository.updateSiblingOriginalChildrenParentId(
             parentId = safeItem.id,
-            newParentId = safeItem.parentId,
+            newParentId = safeItemRepository.getSafeItem(safeItem.id).parentId,
         )
 
         val deletedItemsToRemove = safeItemDeletedRepository.findDeletedByIdWithDeletedDescendants(safeItem.id)
