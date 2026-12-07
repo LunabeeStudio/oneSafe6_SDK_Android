@@ -21,12 +21,13 @@ package studio.lunabee.onesafe.storage.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import studio.lunabee.onesafe.storage.model.RoomDoubleRatchetKey
 
 @Dao
 interface DoubleRatchetKeyDao {
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(key: RoomDoubleRatchetKey)
 
     @Query("SELECT data FROM DoubleRatchetKey WHERE id = :id")
