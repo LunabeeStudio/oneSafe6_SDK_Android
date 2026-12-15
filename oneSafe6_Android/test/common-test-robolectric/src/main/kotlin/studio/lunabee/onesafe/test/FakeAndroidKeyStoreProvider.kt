@@ -45,14 +45,16 @@ internal object FakeAndroidKeyStoreProvider {
     private const val AesKeySize: Int = 32
     private val keys: MutableMap<String, SecretKey> = ConcurrentHashMap()
 
-    fun install() {
-        if (Security.getProvider(Name) == null) {
+    /**
+     * Give the test an empty keystore. The provider is never removed: work a test started (the password encryption launched
+     * by the login screen) may still run once the test is over, and fails on a missing keystore with an uncaught exception that
+     * the next test's `runTest` reports. A provider left by another Robolectric sandbox is replaced, its classes are not ours.
+     */
+    fun reset() {
+        if (Security.getProvider(Name) !is Fake) {
+            Security.removeProvider(Name)
             Security.addProvider(Fake())
         }
-    }
-
-    fun uninstall() {
-        Security.removeProvider(Name)
         keys.clear()
     }
 

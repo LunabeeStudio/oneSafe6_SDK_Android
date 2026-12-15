@@ -42,6 +42,12 @@ abstract class OSComposeUnitTest : OSTestResources {
     @get:Rule
     val addActivityToRobolectricRule: TestWatcher = InjectComponentActivityRule()
 
+    /**
+     * @see [DrainMainLooperRule]
+     */
+    @get:Rule
+    val drainMainLooperRule: TestWatcher = DrainMainLooperRule()
+
     protected fun runComposeTest(block: ComposeUiTest.() -> Unit) {
         runActivityComposeTest(ComponentActivity::class.java, block)
     }
