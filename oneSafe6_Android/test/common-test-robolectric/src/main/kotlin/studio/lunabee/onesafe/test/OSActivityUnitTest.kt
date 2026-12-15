@@ -62,14 +62,12 @@ abstract class OSActivityUnitTest<A : FragmentActivity> : OSHiltUnitTest() {
     fun initPlatform() {
         // Direct executor: metadata is loaded before the first composition, without any wait.
         EmojiCompat.init(BundledEmojiCompatConfig(targetContext, Runnable::run))
-        FakeAndroidKeyStoreProvider.install()
         // Like the CI emulator: no enrolled biometric
         Shadow.extract<ShadowBiometricManager>(targetContext.getSystemService(BiometricManager::class.java)).setCanAuthenticate(false)
     }
 
     @After
     fun releasePlatform() {
-        FakeAndroidKeyStoreProvider.uninstall()
         clearFileProviderRoots()
     }
 

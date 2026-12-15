@@ -36,4 +36,16 @@ abstract class OSHiltUnitTest : OSHiltTest(), OSTestResources {
      */
     @get:Rule(order = 1)
     val addActivityToRobolectricRule: TestWatcher = InjectComponentActivityRule()
+
+    /**
+     * @see [DrainMainLooperRule]
+     */
+    @get:Rule(order = 2)
+    val drainMainLooperRule: TestWatcher = DrainMainLooperRule()
+
+    /**
+     * @see [FakeAndroidKeyStoreRule]
+     */
+    @get:Rule(order = 3)
+    val fakeAndroidKeyStoreRule: TestWatcher = FakeAndroidKeyStoreRule()
 }
