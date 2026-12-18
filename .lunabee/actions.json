@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "actions": {
+    "doctor": {
+      "title": "🩺 Doctor",
+      "description": "Check the tools a build needs: git, JDK 21, Android SDK, adb, gradlew, uv.",
+      "command": "./os6 doctor",
+      "risk": "safe"
+    },
+    "run android": {
+      "title": "▶️ Run on Android",
+      "description": "Build, install and start the devBetaDebug app on a device, then capture its log.",
+      "command": "./os6 android",
+      "risk": "safe",
+      "log": "tools/cli/.run/android.log",
+      "params": { "device": { "flag": "--device", "choices": "./os6 devices" } }
+    },
+    "devices": {
+      "title": "📱 Devices",
+      "description": "List the serials of the connected devices usable by --device.",
+      "command": "./os6 devices",
+      "risk": "safe"
+    },
+    "logs android": {
+      "title": "📜 Android logs",
+      "description": "Follow the log of the app started by the last Android run.",
+      "command": "./os6 logs",
+      "risk": "safe",
+      "background": true,
+      "log": "tools/cli/.run/android.log"
+    },
+    "stop android": {
+      "title": "⏹️ Stop on Android",
+      "description": "Force-stop the app on a device and stop its log capture.",
+      "command": "./os6 stop",
+      "risk": "safe",
+      "params": { "device": { "flag": "--device", "choices": "./os6 devices" } }
+    },
+    "clear android": {
+      "title": "🧹 Clear app data",
+      "description": "Wipe the app data on a device (the app is killed) and stop its log capture. No build, no install.",
+      "command": "./os6 clear",
+      "risk": "safe",
+      "params": { "device": { "flag": "--device", "choices": "./os6 devices" } }
+    },
+    "actions android": {
+      "title": "🧰 Dev actions",
+      "description": "List the dev actions (onesafedev:// deeplinks) the app on a device accepts.",
+      "command": "./os6 action --list",
+      "risk": "safe",
+      "params": { "device": { "flag": "--device", "choices": "./os6 devices" } }
+    }
+  }
+}
